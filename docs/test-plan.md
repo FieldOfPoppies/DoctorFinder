@@ -34,6 +34,16 @@ Tests are written before implementation. Names below are the intended test cases
 19. Invalid PLZ shows a visible German error and does not call the source.
 20. Switching PLZ shows only that PLZ's rows.
 
+## Iteration 5 — offline pilot snapshot
+
+21. `plzFromAddress` finds a postcode in a detail-page address.
+22. `doctorId` is stable for name/address/phone and changes when any of them changes.
+23. `parseListPage` extracts row indices, detail buttons and paginator count from a saved KVS list page.
+24. `paginatorHtml`/`paginatorState` extract the next table fragment and ViewState from a PrimeFaces AJAX update.
+25. `mergeDoctors` deduplicates by id and keeps PT times from the filtered search.
+26. `SnapshotSource.search` returns only doctors whose address PLZ matches, without mutating the snapshot.
+27. The bundled snapshot contains only pilot PLZs, at least one PT timespan, and 21 doctors for `01187`.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload.

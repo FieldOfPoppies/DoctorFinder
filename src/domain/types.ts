@@ -44,3 +44,9 @@ export interface ParseResult {
   state: AppState;
   valid: boolean;
 }
+
+export interface Snapshot {
+  generatedAt: string;
+  source: string;
+  doctors: DoctorRecord[];
+}

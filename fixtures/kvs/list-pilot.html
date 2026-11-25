@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+  <body>
+    <div id="listForm:tabs:table" class="ui-datatable ui-widget">
+      <div class="ui-datatable-tablewrapper">
+        <table role="grid">
+          <tbody id="listForm:tabs:table_data">
+            <tr data-ri="0" class="ui-widget-content ui-datatable-even table-row">
+              <td class="column detail"><button name="listForm:tabs:table:0:showDetail">Details</button></td>
+              <td class="column name">Dr. med. Adam, Kristin</td>
+              <td class="column postal">01239</td>
+              <td class="column location">Prohliser Allee 10 Dresden Telefon: 0351 488539970</td>
+              <td class="column specialism">FÄ f. Psychiatrie u. Psychotherapie</td>
+            </tr>
+            <tr data-ri="1" class="ui-widget-content ui-datatable-odd table-row">
+              <td class="column detail"><button name="listForm:tabs:table:1:showDetail">Details</button></td>
+              <td class="column name">Dr. med. Beispiel, Hans</td>
+              <td class="column postal">01307</td>
+              <td class="column location">Fetscherstr. 74 Dresden Telefon: 0351 4587085</td>
+              <td class="column specialism">FÄ f. Psychotherapeut. Medizin</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      PrimeFaces.cw("DataTable", "widget_listForm_tabs_table", {
+        id: "listForm:tabs:table",
+        paginator: { rows: 7, rowCount: 2, page: 0 }
+      });
+    </script>
+  </body>
+</html>

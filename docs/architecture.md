@@ -5,9 +5,11 @@
 The app is a static single-page web app. All user data lives in `localStorage`; all KVS access sits behind one interface so the UI never knows where doctors come from.
 
 ```
-fixtures/ (saved KVS HTML + expected JSON)
+fixtures/ (saved KVS HTML, PLZ list, expected JSON)
         ↓
-src/data/  DoctorSource interface, FixtureSource, (later) ProxySource
+scripts/generate-snapshot.ts (dev-time KVS queries, writes src/data/snapshot.json)
+        ↓
+src/data/  DoctorSource interface, FixtureSource, SnapshotSource
         ↓
 src/domain/ pure functions: validate PLZ, merge refresh, sort, row view model
         ↓
@@ -34,15 +36,18 @@ interface DoctorSource {
 }
 ```
 
-- `FixtureSource` returns pre-parsed `DoctorRecord[]` from `fixtures/doctors/*.json` (generated from saved KVS HTML snapshots). It is deterministic and works offline.
-- `ProxySource` (later) calls a small HTTP endpoint `/api/doctors?plz=...`. The proxy owns the KVS session: GET the search page, carry `JSESSIONID` and `javax.faces.ViewState`, POST `searchForm:plz_input`, `searchForm:specialismRoot=...psychotherapist`, `searchForm:consultationType_input=1` ("Telefonische Erreichbarkeit (PT)") and the checked day/time boxes, read the result table, then POST each row's `showDetail` button to read "Telefonische Erreichbarkeit (PT)" from the detail page.
+- `FixtureSource` returns pre-parsed `DoctorRecord[]` from `fixtures/doctors.json` and is used in unit tests.
+- `SnapshotSource` reads the bundled `src/data/snapshot.json` and filters doctors by the PLZ parsed from their address. It is the runtime source: deterministic and fully offline.
+- `scripts/generate-snapshot.ts` runs only during development: for each PLZ it GETs the KVS search page, carries `JSESSIONID` and `javax.faces.ViewState`, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf` (plain, then with `searchForm:consultationType_input=1`), follows redirects manually with the same cookie, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail`, deduplicates by id hash and writes the snapshot. It is rate-limited and supports `PLZ_ONLY=01187` for pilot runs.
 - The UI and domain code do not change when the adapter changes.
 
 KVS markup facts observed on 2026-11-25:
 
-- search form posts to `/arztsuche/pages/search.jsf;jsessionid=...` with hidden `javax.faces.ViewState`;
+- search form action contains `;jsessionid=...`, but the browser posts to `/arztsuche/pages/search.jsf` without it; replaying the action URL with the suffix fails;
 - the psychotherapist radio value is `search.subject.specialismRoot.psychotherapist`;
-- PLZ alone returned no results in a scripted POST (the autocomplete hidden field `searchForm:location-postal-combination` is set by JavaScript); using `Ort` worked. This needs investigation before the proxy is built.
+- the working POST includes `searchForm=searchForm`, all select values, `searchForm:searchButton=` and `javax.faces.ViewState`; omitting the button silently re-renders the search page;
+- PLZ-only search works when that exact form is replayed; `01187` returns 21 entries over 3 pages of 7, while `01237` returns none;
+- paginator POST is an AJAX request to `list.jsf` with `listForm:tabs:table_first` and returns a CDATA update for `listForm:tabs:table` plus a new ViewState.
 
 ## 4. Persistence
 

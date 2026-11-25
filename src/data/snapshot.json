@@ -1,0 +1,3678 @@
+{
+  "generatedAt": "2026-11-25",
+  "source": "https://frigg.kvs-sachsen.de/arztsuche/ (PLZ-Liste: fixtures/plz-dresden.txt, Psychotherapeut, plain + PT)",
+  "doctors": [
+    {
+      "id": "0056a12f",
+      "name": "Frau Dipl.-Soz.Päd.(BA) Manuela Welling",
+      "address": "Hüblerstr. 26, 01309 Dresden, Mail:info@kjp-welling.de",
+      "phone": "0351 50074312",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 12:15-14:00 Uhr"
+    },
+    {
+      "id": "00cd0b47",
+      "name": "Frau Dipl.-Psych. Anke Paserat",
+      "address": "Arnoldstr. 18, 01307 Dresden, Mail:kontakt@apaserat.de",
+      "phone": "0351 4472340",
+      "specialty": "Psychologische Psychotherapeutin, Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": ""
+    },
+    {
+      "id": "00fe2cb5",
+      "name": "Herr Dr. med. Thomas Simmich",
+      "address": "Brucknerstr. 9, 01309 Dresden, Mail:simmich@psychotherapie-praxis-dresden.de",
+      "phone": "0351 42763981",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr; Mittwoch 13:00-14:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "02227a2c",
+      "name": "Frau Dr. med. Claudia Böttcher",
+      "address": "Bergmannstr. 22, 01309 Dresden",
+      "phone": "0162 8763653",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Dienstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "022cac1a",
+      "name": "Herr Dr. rer. nat. Dipl.-Psych. Stefan Reinhold",
+      "address": "Lockwitzer Str. 18, 01219 Dresden, 0177 8275290",
+      "phone": "0351 4799537",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "02aebbfe",
+      "name": "Frau Dipl.-Psych. Anke Paserat",
+      "address": "Warthaer Str. 112, 01157 Dresden, Mail:kontakt@apaserat.de",
+      "phone": "0351 4219805",
+      "specialty": "Psychologische Psychotherapeutin, Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr; Freitag 13:30-14:15 Uhr"
+    },
+    {
+      "id": "02cecea3",
+      "name": "Frau Dipl.-Psych. Maria Hentschel",
+      "address": "Hans-Böheim-Str. 5, 01309 Dresden, Mail:hentschel.praxis@gmx.de, koehler-psychotherapie@gmx.de",
+      "phone": "0351 31588890",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 13:20-15:00 Uhr; Donnerstag 08:10-09:00 Uhr; Freitag 08:10-09:00 Uhr"
+    },
+    {
+      "id": "02ec0904",
+      "name": "Frau Dipl.-Psych. Nicole Fritsch",
+      "address": "Eichstr. 5, 01309 Dresden, Mail:kontakt@tiefenpsychologie-dresden.de",
+      "phone": "0351 31488048",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 14:00-14:55 Uhr; Donnerstag 14:00-14:55 Uhr"
+    },
+    {
+      "id": "02f44108",
+      "name": "Frau Dipl.-Psych. Claudia Wagler",
+      "address": "Georg-Nerlich-Str. 2, 01307 Dresden",
+      "phone": "0351 42764340",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:10-14:00 Uhr; Dienstag 13:10-14:00 Uhr"
+    },
+    {
+      "id": "03789e4f",
+      "name": "Frau Dipl.-Psych. Yvonne Hänsch",
+      "address": "Alttrachau 35, 01139 Dresden",
+      "phone": "",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:30-08:00 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 07:30-08:00 Uhr; Freitag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "050d6d54",
+      "name": "Frau Dipl.-Psych. Sylvia Weise",
+      "address": "Hohenbusch-Markt 1, 01108 Dresden/OT Weixdorf, Mail:kontakt@psychotherapie-weise.de",
+      "phone": "",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 09:00-10:40 Uhr"
+    },
+    {
+      "id": "0536c06f",
+      "name": "Frau Dipl.-Psych. Jessica Harms-Igel",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 16:00-18:00 Uhr"
+    },
+    {
+      "id": "0578f7c9",
+      "name": "Frau Dipl.-Psych. Babette Hauke",
+      "address": "Niederwaldstraße 23, 01277 Dresden, Mail:info@psychotherapeutische-praxis-babette-hauke.de",
+      "phone": "0351 81085307",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "05faab44",
+      "name": "Frau Lisa Heinze",
+      "address": "Wittenberger Str. 49, 01309 Dresden, 0351 64640746, Mail:kjp.heinze@gmail.com, praxis@familienbande-dresden.de",
+      "phone": "0159 01474814",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:20 Uhr; Mittwoch 12:00-12:40 Uhr; Donnerstag 12:30-13:30 Uhr; Freitag 09:00-09:25 Uhr"
+    },
+    {
+      "id": "06427ad3",
+      "name": "Frau Dipl.-Psych. Esther Weller",
+      "address": "Rähnitzgasse 18, 01097 Dresden, Mail:kiju@praxis-raehnitz.de, weller@praxis-raehnitz.de, Internet:www.praxis-raehnitz.de",
+      "phone": "0351 2167725",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 12:15-13:00 Uhr; Donnerstag 12:00-13:15 Uhr; Freitag 11:30-12:00 Uhr"
+    },
+    {
+      "id": "06d822d5",
+      "name": "Frau Dipl.-Psych. Claudia Beger",
+      "address": "Zentrum für ganzheitliche Schmerzmedizin MVZ GmbH, Cottbuser Str. 29, 01129 Dresden, Mail:kontakt@szdd.de, Internet:https://schmerzmedizin-dresden.de/",
+      "phone": "0351 2177790",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "07030f1d",
+      "name": "Herr Dr. med. Holger Alex",
+      "address": "Bautzener Landstr. 129, 01324 Dresden, 0351 2630220",
+      "phone": "0351 31414878",
+      "specialty": "FA f. Neurologie, FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "07291937",
+      "name": "Frau Dipl.-Psych. Annett Mordt-Stoll",
+      "address": "Goethestr. 18, 01109 Dresden, Mail:info@praxis-mordt-stoll.de, stoll@praxis-mordt-stoll.de",
+      "phone": "0351 40769800",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-15:00 Uhr"
+    },
+    {
+      "id": "0845c9e8",
+      "name": "Frau Dipl.-Psych. Tina Schubert",
+      "address": "Seminarstr. 15, 01067 Dresden, Mail:info@praxis-tina-schubert.de",
+      "phone": "0151 28350922",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Freitag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "08a007af",
+      "name": "Herr Dr. med. Christian Keßner",
+      "address": "Rehefelder Str. 37 c, 01127 Dresden, Mail:info@praxis-kessner.de",
+      "phone": "0351 8489331",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": ""
+    },
+    {
+      "id": "08a91bc0",
+      "name": "Frau Dipl.-Psych. Anett Schink",
+      "address": "Karcherallee 5, 01277 Dresden, Mail:Annett.Schink@web.de",
+      "phone": "0351 2166882",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:30 Uhr; Donnerstag 11:30-12:30 Uhr"
+    },
+    {
+      "id": "08d7b71c",
+      "name": "Herr Dipl.-Psych. Robert Groß",
+      "address": "Bertolt-Brecht-Allee 24, 01309 Dresden",
+      "phone": "0351 65354984",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr; Donnerstag 16:00-17:00 Uhr"
+    },
+    {
+      "id": "095b7538",
+      "name": "Frau Dipl.-Psych. Sybille Schulz",
+      "address": "Loschwitzer Str. 15, 01309 Dresden",
+      "phone": "0351 47000396",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "0a3a6412",
+      "name": "Herr Karl Armin Wegner",
+      "address": "Bautzner Straße 34-36, 01099 Dresden",
+      "phone": "0152 22419883",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Freitag 12:30-14:30 Uhr"
+    },
+    {
+      "id": "0ad3402e",
+      "name": "Frau Dr. paed. Patricia Wurll",
+      "address": "Rudolf-Leonhard-Str. 7, 01097 Dresden, Mail:patricia_wurll@web.de",
+      "phone": "0351 89960046",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 09:00-12:20 Uhr"
+    },
+    {
+      "id": "0b2b8285",
+      "name": "Frau Dipl.-Psych. Anke Winter",
+      "address": "Bergmannstr. 22, 01309 Dresden",
+      "phone": "0351 2069574",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Freitag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "0b2e0e58",
+      "name": "Frau Dipl.-Psych. Fatima Thomas",
+      "address": "Mary-Krebs-Str. 1, 01219 Dresden, Mail:info@psychotherapie-thomas.com",
+      "phone": "0351 4700362",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Dienstag 08:00-09:00 Uhr; Donnerstag 08:00-09:00 Uhr; Freitag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "0b3d58a4",
+      "name": "Frau Dipl.-Soz.arb./Soz.päd.(FH) Ursula Karpf",
+      "address": "Bergstr. 70, 01069 Dresden, Mail:info@vt-unger.de",
+      "phone": "0351 64756442",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 10:00-12:30 Uhr"
+    },
+    {
+      "id": "0b604feb",
+      "name": "Herr Dipl.-Psych. Lars Jacobsen",
+      "address": "Louisenstr. 66, 01099 Dresden",
+      "phone": "0351 4469595",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 17:50-18:40 Uhr; Mittwoch 11:00-11:50 Uhr"
+    },
+    {
+      "id": "0ba1e680",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Petra Krause",
+      "address": "Stralsunder Str. 16, 01109 Dresden, Mail:krause@krause-psychotherapie.de, Internet:www.krause-psychotherapie.de",
+      "phone": "0351 8116300",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 08:00-09:45 Uhr; Donnerstag 08:00-09:45 Uhr"
+    },
+    {
+      "id": "0bf0e8c9",
+      "name": "Frau Dr. med. Kristina Voigtmann",
+      "address": "Bärensteiner Str. 8, 01277 Dresden, Mail:praxis.voigtmann@t-online.de",
+      "phone": "0351 31209499",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "0c25e02f",
+      "name": "Herr Dipl.-Psych. Andreas Huke",
+      "address": "Fichtenstr. 19, 01097 Dresden, Mail:kontakt@praxis-huke.de",
+      "phone": "0351 3177702",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 19:30-20:20 Uhr; Dienstag 12:30-13:20 Uhr; Donnerstag 15:00-15:50 Uhr"
+    },
+    {
+      "id": "0d8015ef",
+      "name": "Herr Dr. phil. Dipl.-Psych. Martin Arnold",
+      "address": "Friedensstr. 2f, 01097 Dresden, Mail:praxis@psychotherapie-dresden-neustadt.de",
+      "phone": "0351 20874458",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "0d8e2b88",
+      "name": "Herr Dipl.-Psych. Reiner Kroymann",
+      "address": "Liebigstr. 23, 01187 Dresden, Mail:info@ppp-dresden.de, Internet:www.ppp-dresden.de",
+      "phone": "0351 4793394",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 08:30-12:00 Uhr; Dienstag 08:30-12:00 Uhr; Donnerstag 08:30-12:00 Uhr; Freitag 08:30-12:00 Uhr"
+    },
+    {
+      "id": "0ddcafd2",
+      "name": "Frau Dipl.-Psych. Fränze Frenzel",
+      "address": "Kaitzer Str. 106, 01187 Dresden, Mail:frenzel@pltz-dresden.de",
+      "phone": "0351 4768245",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-08:50 Uhr; Mittwoch 18:00-18:30 Uhr; Freitag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "0df71d7c",
+      "name": "Herr Dr. med. univ. Philipp Keßner",
+      "address": "Rehefelder Str. 37 c, 01127 Dresden, Mail:info@praxis-kessner.de",
+      "phone": "0351 8489331",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "0df855d9",
+      "name": "Herr Rutger Nagel",
+      "address": "Archivstr. 21, 01097 Dresden",
+      "phone": "0178 1646212",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:35-13:00 Uhr; Dienstag 12:35-13:00 Uhr; Mittwoch 12:35-13:00 Uhr; Donnerstag 12:35-13:00 Uhr"
+    },
+    {
+      "id": "0e0ed130",
+      "name": "Frau Dipl.-Psych. Bettina Weigel",
+      "address": "Körnerplatz 7, 01326 Dresden",
+      "phone": "0351 2631400",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 07:40-08:05 Uhr; Mittwoch 07:40-08:05 Uhr; Donnerstag 07:40-08:05 Uhr; Freitag 07:40-08:05 Uhr"
+    },
+    {
+      "id": "0e416126",
+      "name": "Frau Elisa Helbig",
+      "address": "Obergraben 10, 01097 Dresden, Mail:helbig@psychotherapie-hergesell.de, Internet:www.psychotherapie-hergesell.de",
+      "phone": "0351 84031441",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:50-14:00 Uhr; Dienstag 11:50-14:00 Uhr"
+    },
+    {
+      "id": "0e4dfe92",
+      "name": "Frau Dipl.-Päd. Sandra Weise",
+      "address": "Melanchthonstr. 7, 01099 Dresden, Mail:praxis@verhaltensweise-dresden.de",
+      "phone": "0351 6557365",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 12:00-12:25 Uhr; Dienstag 12:00-12:25 Uhr; Mittwoch 12:00-12:25 Uhr; Donnerstag 12:00-12:25 Uhr"
+    },
+    {
+      "id": "0fa228e5",
+      "name": "Frau Dipl.-Psych. Juliane Hartmann",
+      "address": "Wittenberger Str. 49, 01309 Dresden, 0351 64640746, Mail:kjp-hartmann@gmx.de, praxis@familienbande-dresden.de",
+      "phone": "01578 7263331",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:20 Uhr; Mittwoch 12:00-12:40 Uhr; Donnerstag 12:30-13:30 Uhr; Freitag 09:00-09:25 Uhr"
+    },
+    {
+      "id": "10ddb334",
+      "name": "Herr Dipl.-Psych. Axel Eilenberg",
+      "address": "Stephensonstr. 39, 01257 Dresden, Mail:praxis-eilenberg@gmx.de",
+      "phone": "0351 65867767",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 12:00-13:00 Uhr; Donnerstag 11:20-12:00 Uhr"
+    },
+    {
+      "id": "1135f0e6",
+      "name": "Frau Dana Barbakow",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 89961100",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-11:50 Uhr; Mittwoch 11:00-11:50 Uhr"
+    },
+    {
+      "id": "1196621f",
+      "name": "Frau Dipl.Soz.arb./Soz.päd. Cornelia Kersting",
+      "address": "Otto-Harzer-Straße 6, 01156 Dresden",
+      "phone": "0351 4178297",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Freitag 09:15-10:00 Uhr"
+    },
+    {
+      "id": "12880887",
+      "name": "Frau Dr. med. Simone Hamisch",
+      "address": "Gompitzer Höhe 1, 01156 Dresden",
+      "phone": "0351 4116565",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "12f69f16",
+      "name": "Frau Dipl.-Psych. Susanne Baumbach",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 30959619",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 07:50-08:30 Uhr"
+    },
+    {
+      "id": "12fa4105",
+      "name": "Frau Dipl.-Psych. Jeannette Mätzold",
+      "address": "Forststraße 18, 01099 Dresden, Mail:anfrage@psychologen-dresden.de",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 15:00-16:00 Uhr; Donnerstag 14:00-14:40 Uhr"
+    },
+    {
+      "id": "130fb53e",
+      "name": "Frau Dipl.-Psych. Franziska Köppe",
+      "address": "Kyffhäuserstr. 28, 01309 Dresden",
+      "phone": "0351 26296212",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "13ba6580",
+      "name": "Frau Dr. med. Denise Heinke",
+      "address": "Schubertstr. 41, 01307 Dresden, Mail:info@praxis-am-waldpark.de",
+      "phone": "0351 20525407",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie, FÄ f. Neurologie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "14049df4",
+      "name": "Frau Dr. rer. medic. Bettina Ripke",
+      "address": "Nicodéstr. 1, 01465 Dresden/OT Langebrück",
+      "phone": "035201 789892",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 13:00-14:00 Uhr; Freitag 08:00-08:40 Uhr"
+    },
+    {
+      "id": "1499aec9",
+      "name": "Frau Dipl.-Psych. Univ. Tanja Tschinkl",
+      "address": "Ermelstraße 31, 01277 Dresden",
+      "phone": "0351 2543672",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 14:00-15:00 Uhr; Mittwoch 14:00-14:40 Uhr; Donnerstag 13:10-14:00 Uhr; Freitag 13:10-14:00 Uhr"
+    },
+    {
+      "id": "14b01241",
+      "name": "Frau Dipl.-Psych. Birgit Nündel",
+      "address": "Sebnitzer Str. 52, 01099 Dresden",
+      "phone": "0351 26743925",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "1554ae8a",
+      "name": "Frau Dr. med. Svetlana Yarina",
+      "address": "Fetscherplatz 2 a, 01307 Dresden",
+      "phone": "0351 42780555",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Donnerstag 08:00-09:00 Uhr; Freitag 17:00-18:00 Uhr"
+    },
+    {
+      "id": "16535209",
+      "name": "Frau Dipl.-Psych. Elisabeth Krause",
+      "address": "Stralsunder Str. 16, 01109 Dresden, Mail:krause@krause-psychotherapie.de, Internet:www.krause-psychotherapie.de",
+      "phone": "0351 8116300",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 08:30-10:15 Uhr; Donnerstag 08:30-10:15 Uhr"
+    },
+    {
+      "id": "166e6209",
+      "name": "Frau Ingrid Rost",
+      "address": "Bergmannstr. 11, 01309 Dresden",
+      "phone": "0351 3744984",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:30-14:00 Uhr; Dienstag 16:00-16:30 Uhr; Mittwoch 12:00-12:30 Uhr; Freitag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "16874d82",
+      "name": "Frau Antje Dietzsch",
+      "address": "Emil-Ueberall-Str. 22, 01159 Dresden",
+      "phone": "0351 4245200",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 11:00-13:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "16aa2f07",
+      "name": "Frau Dipl.-Psych. Christiane Tzschacksch",
+      "address": "Wolfshügelstr. 20, 01324 Dresden, Mail:info@praxis-tzschacksch.de",
+      "phone": "0351 6528989",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:30-12:20 Uhr; Mittwoch 15:10-16:00 Uhr"
+    },
+    {
+      "id": "1767faae",
+      "name": "Frau Dipl.-Psych. Almut Leibbrand",
+      "address": "Theresienstraße 11, 01097 Dresden, Mail:almutleibbrand@gmail.com",
+      "phone": "01577 9741761",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 13:00-14:00 Uhr; Mittwoch 13:00-14:00 Uhr"
+    },
+    {
+      "id": "17c9724f",
+      "name": "Frau Dipl.-Psych. Univ. Elke Finger-Rütz",
+      "address": "Behrischstr. 29, 01277 Dresden, Mail:pt.finger@posteo.de",
+      "phone": "0351 31268811",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Mittwoch 14:30-15:10 Uhr"
+    },
+    {
+      "id": "18a41c31",
+      "name": "Frau Dipl.-Psych. Anna-Therese Windisch",
+      "address": "Bautzner Straße 36, 01099 Dresden, Mail:kontakt@impuls-dresden.de",
+      "phone": "0351 8106850",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "18ba0f5d",
+      "name": "Frau Jana Weyers",
+      "address": "Käthe-Kollwitz-Ufer 23, 01307 Dresden",
+      "phone": "0162 2985036",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 11:00-12:00 Uhr; Mittwoch 11:00-11:40 Uhr"
+    },
+    {
+      "id": "18db5f58",
+      "name": "Frau Dipl.-Psych. Mandy Drauschke",
+      "address": "Forststraße 18, 01099 Dresden, Mail:anfrage@psychologen-dresden.de",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Freitag 10:00-11:00 Uhr"
+    },
+    {
+      "id": "18f5179a",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Eike Bochmann",
+      "address": "Hohe Str. 125, 01187 Dresden, Mail:eike.bochmann@gmx.de",
+      "phone": "0351 4276993",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 06:45-08:00 Uhr; Dienstag 06:45-07:30 Uhr; Donnerstag 06:45-07:30 Uhr; Freitag 06:45-07:30 Uhr"
+    },
+    {
+      "id": "1a4a1b85",
+      "name": "Frau Linda Winger",
+      "address": "Hans-Böheim-Str. 5, 01309 Dresden, 0351 65697050, Mail:schmidt@psychotherapie-kj.de, boesenberg@psychotherapie-kj.de",
+      "phone": "0351 65696310",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 10:00-11:40 Uhr"
+    },
+    {
+      "id": "1a846469",
+      "name": "Frau Dr. med. Claudia Pretzsch",
+      "address": "Boxdorfer Str. 10, 01129 Dresden",
+      "phone": "0351 8473086",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Mittwoch 11:20-13:00 Uhr"
+    },
+    {
+      "id": "1add913f",
+      "name": "Frau Dr. med. Johanna Kunze",
+      "address": "Anton-Graff-Str. 17, 01309 Dresden, Mail:praxis@johanna-kunze.de",
+      "phone": "0172 3810012",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": "Dienstag 10:00-12:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "1b4ab2a9",
+      "name": "Frau Clarissa Szel",
+      "address": "Bischofsweg 1, 01097 Dresden, Mail:gerth@praxis-helbig.de, Internet:www.praxis-helbig.de",
+      "phone": "0351 8996931",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:30-16:00 Uhr; Dienstag 12:30-16:00 Uhr; Mittwoch 09:00-16:00 Uhr; Donnerstag 08:00-12:00 Uhr"
+    },
+    {
+      "id": "1b62dd8c",
+      "name": "Frau Dipl.-Psych. Grit-Sandra Hans",
+      "address": "Wiener Str. 80B, 01219 Dresden, 0351 2089040, Mail:hans-grit@posteo.de",
+      "phone": "0176 70442605",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:25-08:00 Uhr; Mittwoch 07:25-08:00 Uhr; Donnerstag 08:25-09:00 Uhr; Freitag 07:25-08:00 Uhr"
+    },
+    {
+      "id": "1c43c0b8",
+      "name": "Frau Dipl.-Psych. Helga Spörl",
+      "address": "Gustav-Adolf-Str. 7, 01219 Dresden",
+      "phone": "0351 4765450",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 13:00-14:00 Uhr; Mittwoch 13:00-14:00 Uhr"
+    },
+    {
+      "id": "1c6935c8",
+      "name": "Frau Dipl.-Psych. Dipl.-Päd. Renate-Maria Besier",
+      "address": "Ludwig-Richter-Str. 4, 01326 Dresden, Mail:Renate-Maria.Besier@gmx.de",
+      "phone": "0351 2633727",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Dienstag 08:00-09:00 Uhr; Mittwoch 08:00-09:00 Uhr; Donnerstag 13:00-15:00 Uhr; Freitag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "1c960c91",
+      "name": "Frau Kai-Annabelle Pötzsch",
+      "address": "Schützengasse 12, 01067 Dresden, Mail:mail@psychotherapie-poetzsch.de",
+      "phone": "0174 2887740",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "1d150114",
+      "name": "Frau Dr. med. Kathrin Tantzscher",
+      "address": "Schützengasse 13, 01067 Dresden, Mail:mail@tantzscher-therapeuten.com",
+      "phone": "0351 8772340",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Mittwoch 12:00-13:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "1d2517eb",
+      "name": "Frau Sylvia Richter",
+      "address": "Altstrehlen 3, 01219 Dresden",
+      "phone": "0351 47960920",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:20-12:00 Uhr; Dienstag 11:20-12:00 Uhr; Mittwoch 11:20-12:00 Uhr; Donnerstag 11:20-12:00 Uhr; Freitag 12:00-12:40 Uhr"
+    },
+    {
+      "id": "1d36bb96",
+      "name": "Herr Matthias Fülle",
+      "address": "Naumannstr. 3, 01309 Dresden, Mail:psychiater.blasewitz@yahoo.de",
+      "phone": "0351 31403711",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "1e05af02",
+      "name": "Frau Dipl.-Sozialpäd. Claudia Pintarelli",
+      "address": "Berthold-Haupt-Str. 82, 01259 Dresden",
+      "phone": "0351 40461034",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Dienstag 09:00-10:00 Uhr; Mittwoch 09:00-10:00 Uhr; Donnerstag 12:00-13:00 Uhr; Freitag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "1e85b927",
+      "name": "Herr Dipl.-Psych. Bernd Bley",
+      "address": "Thomaestr. 58, 01307 Dresden",
+      "phone": "0351 45696417",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:20-13:00 Uhr; Dienstag 12:20-13:00 Uhr"
+    },
+    {
+      "id": "1efce859",
+      "name": "Frau Dipl.-Psych. Daniela-Susanne Riede",
+      "address": "Bautzner Landstr. 1 b, 01324 Dresden, 0163 6976012",
+      "phone": "0351 6465925",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 16:00-17:00 Uhr; Freitag 15:00-15:30 Uhr"
+    },
+    {
+      "id": "1f2e8eb6",
+      "name": "Frau Katharina Müller",
+      "address": "Hopfgartenstr. 16, 01307 Dresden",
+      "phone": "0351 4590072",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "1f4ee571",
+      "name": "Herr M.A. Dipl.-Sozialarb./Sozialpäd.(FH) Cornelius Fiedler",
+      "address": "Bautzner Landstr. 90, 01324 Dresden, Mail:info@therapie-fiedler.de",
+      "phone": "0351 65297048",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 10:00-12:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "20de9dd5",
+      "name": "Herr Dr. med. Erik Tantzscher",
+      "address": "Schützengasse 13, 01067 Dresden, Mail:mail@tantzscher-therapeuten.com",
+      "phone": "0351 8772340",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Mittwoch 13:00-14:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 13:00-13:30 Uhr"
+    },
+    {
+      "id": "2129f923",
+      "name": "Frau Dr. med. Corinna Tietze",
+      "address": "Nieritzstr. 12, 01097 Dresden",
+      "phone": "0351 6568710",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Dienstag 12:50-14:00 Uhr; Freitag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "212b8ac4",
+      "name": "Frau Dipl.-Psych. Uta Weber",
+      "address": "Marienallee 2, 01099 Dresden, Mail:praxis.weber@gmx.de",
+      "phone": "0351 6523995",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-08:30 Uhr; Dienstag 08:00-08:30 Uhr; Mittwoch 07:50-08:30 Uhr"
+    },
+    {
+      "id": "213f9189",
+      "name": "Frau Dipl.-Psych. Antje Bieback",
+      "address": "Wilder-Mann-Str. 45, 01129 Dresden, Mail:bieback-psychotherapie@posteo.de",
+      "phone": "0351 84033077",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 15:00-15:50 Uhr; Mittwoch 12:30-12:55 Uhr; Freitag 14:30-14:55 Uhr"
+    },
+    {
+      "id": "222a58f8",
+      "name": "Herr MUDr. Alexander Nawka",
+      "address": "Hopfgartenstr. 16, 01307 Dresden",
+      "phone": "0351 4590072",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "22505283",
+      "name": "Frau Katarzyna Dreger-Zemmrich",
+      "address": "Goetheallee 5, 01309 Dresden, Mail:kjp.zemmrich@gmail.com",
+      "phone": "0351 31254705",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 12:00-14:00 Uhr; Freitag 09:30-11:00 Uhr"
+    },
+    {
+      "id": "225c7ff5",
+      "name": "Frau Dipl.-Psych. Clara Arnhold",
+      "address": "Zum Hutbergblick 4, 01328 Dresden, Mail:psychotherapie@praxis-arnold.de",
+      "phone": "0351 42692049",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 18:00-18:30 Uhr; Mittwoch 18:00-18:30 Uhr; Freitag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "22690162",
+      "name": "Frau Dipl.-Psych. Franziska Oehmig",
+      "address": "Rabenauer Str. 1, 01159 Dresden, Mail:kontakt@psychotherapie-oehmig.de",
+      "phone": "0351 4120400",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-09:30 Uhr; Dienstag 13:00-14:00 Uhr; Mittwoch 08:30-09:00 Uhr"
+    },
+    {
+      "id": "22cc6ca6",
+      "name": "Frau Susanne Beese",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:info@psychotherapie-beese.de",
+      "phone": "",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "23223c61",
+      "name": "Frau Dipl.-Psych. Ute Laufer",
+      "address": "Hartigstr. 12, 01127 Dresden",
+      "phone": "0351 32947605",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 10:00-12:30 Uhr"
+    },
+    {
+      "id": "232720f0",
+      "name": "Frau Dipl.-Med. Birgitta Skorupa",
+      "address": "Bautzner Landstr. 17, 01324 Dresden, Mail:info@praxis-skorupa.de, kontakt@praxis-skorupa.de",
+      "phone": "0351 8626789",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Mittwoch 08:00-09:00 Uhr; Donnerstag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "24e4cc80",
+      "name": "Frau Mag.rer.nat.Mag.phil. Damaris Ehninger",
+      "address": "Sachsenwerkstraße 71, 01257 Dresden, Mail:post@kjp-seestern.de",
+      "phone": "0351 65696339",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 12:00-12:40 Uhr; Dienstag 11:00-12:00 Uhr; Mittwoch 11:00-12:40 Uhr"
+    },
+    {
+      "id": "2547cbb4",
+      "name": "Frau Dr. med. Ines Richter-Kuhn",
+      "address": "Bayreuther Str. 30, 01187 Dresden",
+      "phone": "0170 5070702",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Dienstag 13:00-13:30 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "26e2d2d1",
+      "name": "Herr Dr.rer.medic.DP Christoph Schilling",
+      "address": "Schweriner Str. 48, 01067 Dresden",
+      "phone": "0351 27807756",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 16:00-19:30 Uhr"
+    },
+    {
+      "id": "270fe7dd",
+      "name": "Frau Dr. rer. medic. Britta Martina Kindler",
+      "address": "Striesener Str. 39, 01307 Dresden, Mail:Kontakt@PraxisDrKindler.de",
+      "phone": "0351 56372485",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 16:00-17:40 Uhr"
+    },
+    {
+      "id": "2794ca4e",
+      "name": "Frau Dipl.-Psych. Desislava Karanedialkova-Schwager",
+      "address": "Friedensstr. 2f, 01097 Dresden, Mail:praxis@psychotherapie-dresden-neustadt.de",
+      "phone": "0351 20874458",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "2812539d",
+      "name": "Herr Dipl.-Psych. Mario Müller",
+      "address": "Hohe Str. 61, 01187 Dresden, Mail:mail@psychologischepraxisdresden.de",
+      "phone": "0351 4772963",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 09:35-10:00 Uhr; Dienstag 09:35-10:00 Uhr; Mittwoch 09:35-10:00 Uhr; Donnerstag 09:35-10:00 Uhr; Freitag 09:35-10:00 Uhr"
+    },
+    {
+      "id": "28808d10",
+      "name": "Frau Dipl.-Psych. Aisha Majeed",
+      "address": "Pfotenhauerstr. 50, 01307 Dresden, Mail:praxis.pfeifer@posteo.de",
+      "phone": "0351 82423559",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-14:10 Uhr; Mittwoch 13:40-15:20 Uhr"
+    },
+    {
+      "id": "2888a754",
+      "name": "Frau Dr. med. Antje Kane",
+      "address": "Kändlerstr. 36, 01129 Dresden",
+      "phone": "0351 79201543",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 14:50-15:20 Uhr; Dienstag 14:50-15:20 Uhr; Mittwoch 10:50-11:30 Uhr"
+    },
+    {
+      "id": "291ef3bb",
+      "name": "Frau Dipl.-Psych. Mirjam Köhler",
+      "address": "Hans-Böheim-Str. 5, 01309 Dresden, Mail:hentschel.praxis@gmx.de, koehler-psychotherapie@gmx.de",
+      "phone": "0351 31588890",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 13:20-15:00 Uhr; Donnerstag 08:10-09:00 Uhr; Freitag 08:10-09:00 Uhr"
+    },
+    {
+      "id": "2a0f8830",
+      "name": "Herr Dr. med. Roland Just",
+      "address": "Erna-Berger-Str. 3, 01097 Dresden",
+      "phone": "0351 8014610",
+      "specialty": "FA f. Neurologie, FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "2a7dc744",
+      "name": "Frau Dipl.-Psych. Sabrina Heidrich",
+      "address": "Loschwitzer Str. 21 A, 01309 Dresden, Mail:praxis@psychotherapie-heidrich.de",
+      "phone": "0351 3360523",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:00 Uhr; Mittwoch 11:30-12:00 Uhr; Donnerstag 11:30-12:10 Uhr"
+    },
+    {
+      "id": "2b43bdf2",
+      "name": "Frau Dipl.-Psych. Elke Uhle",
+      "address": "Pillnitzer Landstr. 33, 01326 Dresden, Mail:praxis.uhle@posteo.de",
+      "phone": "0351 26562422",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "2b715efe",
+      "name": "Frau Dipl.-Psych. Kathrin Löschner",
+      "address": "Bautzner Str. 36, 01099 Dresden, Mail:kontakt@impuls-dresden.de",
+      "phone": "0351 8106850",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "2b941c5d",
+      "name": "Frau Dipl.-Heilpäd.(FH) Eva Kral",
+      "address": "Sachsenwerkstraße 71, 01257 Dresden, Mail:post@kjp-seestern.de",
+      "phone": "0351 65696339",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 12:00-12:40 Uhr; Dienstag 11:00-12:00 Uhr; Mittwoch 11:00-12:40 Uhr"
+    },
+    {
+      "id": "2c15ab6b",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Kerstin Naumann",
+      "address": "Bürgerstr. 52, 01127 Dresden, Mail:praxis.kerstin.naumann@gmx.de",
+      "phone": "0351 8438006",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:00-10:30 Uhr; Dienstag 10:00-10:30 Uhr; Mittwoch 10:00-10:30 Uhr; Donnerstag 10:00-10:30 Uhr; Freitag 10:00-10:30 Uhr"
+    },
+    {
+      "id": "2c7506e7",
+      "name": "Frau Dipl.-Psych. Antje Gaudig",
+      "address": "Johannes-Brahms-Str. 33, 01259 Dresden",
+      "phone": "0152 53070407",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 16:20-18:00 Uhr"
+    },
+    {
+      "id": "2cf6a695",
+      "name": "Frau Dipl.-Psych. Birgit Müller-Miething",
+      "address": "Martin-Luther-Str. 17, 01099 Dresden, Mail:praxis_mueller_miething@arcor.de",
+      "phone": "0351 20861388",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 13:00-13:30 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 13:00-13:30 Uhr"
+    },
+    {
+      "id": "2d2252af",
+      "name": "Frau Dipl.-Psych. Antje Schliebitz",
+      "address": "Medizinisches Versorgungszentrum, am Universitätsklinikum Carl Gustav Carus Dresden GmbH, Fetscherstr. 74, 01307 Dresden, 0351 4587448, 0351 4585704, Mail:info@mvzdresden.de",
+      "phone": "0351 4583297",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 10:00-12:00 Uhr"
+    },
+    {
+      "id": "2d559617",
+      "name": "Frau Franziska Berndt",
+      "address": "Karcherallee 5, 01277 Dresden",
+      "phone": "0351 2165294",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-13:30 Uhr; Mittwoch 10:30-11:00 Uhr"
+    },
+    {
+      "id": "2dbe2a4f",
+      "name": "Herr Dipl.-Psych. Univ. Philipp Gaul",
+      "address": "Fritz-Reuter-Str. 10b, 01097 Dresden",
+      "phone": "0351 27474103",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr; Freitag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "2e01dd97",
+      "name": "Herr Dipl.-Psych. Guido Weißhahn",
+      "address": "Holzhofgasse 9, 01099 Dresden, Mail:weisshahn@holzhofgasse.de, Internet:www.holzhofgasse.de",
+      "phone": "0351 89960513",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 08:20-10:00 Uhr; Dienstag 08:20-10:00 Uhr"
+    },
+    {
+      "id": "2e0da2e4",
+      "name": "Frau Dipl.-Psych. Anja Saegeling",
+      "address": "Carolinenstr. 8, 01097 Dresden, Mail:kontakt@psychotherapie-saegeling.de",
+      "phone": "0351 27274468",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Mittwoch 08:00-08:45 Uhr"
+    },
+    {
+      "id": "2eff72db",
+      "name": "Frau Dipl.-Psych. Ute Weißbach",
+      "address": "Tittmannstr. 35, 01309 Dresden",
+      "phone": "0351 8022561",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:30-08:00 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "30714501",
+      "name": "Frau Dr. med. Kristin Schierz",
+      "address": "Sternplatz 15, 01067 Dresden, Mail:info@praxis-schierz.de",
+      "phone": "0351 4906493",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "30c1bc11",
+      "name": "Frau Dr. med. Maria-Ioanna Stappenbeck",
+      "address": "Rähnitzgasse 17, 01097 Dresden, Mail:dr.maria-ioanna.stappenbeck@live.de",
+      "phone": "0176 38822234",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 10:00-10:50 Uhr; Mittwoch 10:00-10:50 Uhr; Donnerstag 10:00-10:50 Uhr; Freitag 10:00-10:50 Uhr"
+    },
+    {
+      "id": "30f188d8",
+      "name": "Frau Julie Kraatz",
+      "address": "Sachsenwerkstraße 71, 01257 Dresden, Mail:post@kjp-seestern.de",
+      "phone": "0351 65696339",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 11:00-12:00 Uhr; Mittwoch 11:00-13:40 Uhr; Donnerstag 12:00-12:40 Uhr"
+    },
+    {
+      "id": "31b24dc3",
+      "name": "Herr Dipl.-Psych. Sieghard Sommer",
+      "address": "Bautzner Str. 9, 01099 Dresden, Mail:kontakt@praxis-sommer.net",
+      "phone": "0351 8951004",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Dienstag 08:00-09:00 Uhr; Mittwoch 08:00-09:00 Uhr; Donnerstag 08:00-09:00 Uhr; Freitag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "323a1629",
+      "name": "Frau Dipl.-Psych. Anne Frenzel-Hunt",
+      "address": "Warthaer Str. 112, 01157 Dresden, Mail:kontakt@apaserat.de",
+      "phone": "0351 4219805",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr; Freitag 13:30-14:15 Uhr"
+    },
+    {
+      "id": "3321dc20",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Christiane Matthes",
+      "address": "Königsbrücker Str. 73a, 01099 Dresden",
+      "phone": "0351 3146440",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:50-13:00 Uhr; Dienstag 11:50-13:00 Uhr; Donnerstag 11:50-13:00 Uhr"
+    },
+    {
+      "id": "33e02356",
+      "name": "Frau Dipl.-Psych. Johanna Hänig",
+      "address": "MVZ Friedrichstadt, Friedrichstr. 41, 01067 Dresden",
+      "phone": "0351 4804510",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 16:00-17:00 Uhr"
+    },
+    {
+      "id": "34997370",
+      "name": "Frau Dr. rer. medic. Jana Meinzenbach",
+      "address": "Flensburger Str. 96, 01157 Dresden",
+      "phone": "0351 45409548",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-16:30 Uhr"
+    },
+    {
+      "id": "3541fd01",
+      "name": "Frau Dipl.-Psych. Susanne Schulz",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:schulz@psychotherapie-trachau.de, kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "36719ef0",
+      "name": "Frau Senta Bechmann",
+      "address": "Hechtstr. 23, 01097 Dresden, Mail:bechmann@psychotherapie-im-hecht.de",
+      "phone": "0351 84716045",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:05-12:55 Uhr; Donnerstag 12:05-12:55 Uhr"
+    },
+    {
+      "id": "36eab6fb",
+      "name": "Frau Dipl.-Psych. Univ. Aila Strauß",
+      "address": "Krenkelstr. 22, 01309 Dresden, Mail:info@psychotherapie-strauss.de",
+      "phone": "0351 3401145",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 10:30-11:20 Uhr; Donnerstag 14:00-14:50 Uhr"
+    },
+    {
+      "id": "37f62fab",
+      "name": "Herr Dipl.-Psych. Jörg Wolf",
+      "address": "Martin-Luther-Platz 1, 01099 Dresden, Mail:j.wolf.dd@t-online.de",
+      "phone": "0351 8047260",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 09:25-10:00 Uhr; Mittwoch 09:25-10:00 Uhr; Donnerstag 09:25-10:00 Uhr; Freitag 09:25-10:00 Uhr"
+    },
+    {
+      "id": "3802fcfd",
+      "name": "Frau Katrin Gorille",
+      "address": "Tzschimmerstr. 38, 01309 Dresden, Mail:praxis-gorille@gmx.de",
+      "phone": "0351 31233602",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 14:10-15:30 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "384ebbf0",
+      "name": "Frau Dr. rer. nat. Katrin Hummel",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 89961100",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-11:50 Uhr; Mittwoch 11:00-11:50 Uhr"
+    },
+    {
+      "id": "3a11acd2",
+      "name": "Herr Dr. med. Norbert Wehr",
+      "address": "Heinrichstr. 8, 01097 Dresden, Mail:kontakt@praxis-dr-wehr.de",
+      "phone": "0351 41893897",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Mittwoch 12:00-15:00 Uhr"
+    },
+    {
+      "id": "3ac72b2f",
+      "name": "Frau Dipl.-Psych. Anne Seifert",
+      "address": "Zentrum für ganzheitliche Schmerzmedizin MVZ GmbH, Cottbuser Str. 29, 01129 Dresden, Mail:kontakt@szdd.de, Internet:https://schmerzmedizin-dresden.de/",
+      "phone": "0351 2177790",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:00-12:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "3ae896bd",
+      "name": "Frau Dipl.-Psych. Thekla Bartelt",
+      "address": "Hauptstraße 36, 01097 Dresden, Mail:kulke@psychotherapie-hauptstrasse.de",
+      "phone": "0351 3144866",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-13:00 Uhr; Donnerstag 09:00-12:00 Uhr"
+    },
+    {
+      "id": "3b53eda6",
+      "name": "Frau Dipl.-Psych. Annegret Schlosser",
+      "address": "Wolfshügelstr. 20, 01324 Dresden, Mail:info@praxis-tzschacksch.de",
+      "phone": "0351 6528989",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 14:00-14:50 Uhr; Freitag 11:00-11:50 Uhr"
+    },
+    {
+      "id": "3bcc9225",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Kathrin Heinek",
+      "address": "Hüblerstr. 4, 01309 Dresden, 0157 54276029, Mail:wohlfahrt-kjp@gmx.de, heinek-praxis@gmx.de",
+      "phone": "0351 85189237",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Montag 17:00-18:40 Uhr"
+    },
+    {
+      "id": "3c907b52",
+      "name": "Herr Dipl.-Psych. Stephan Pohl",
+      "address": "Glacisstr. 24, 01099 Dresden, Mail:praxis-pohl@freenet.de",
+      "phone": "0351 6567752",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr; Freitag 14:15-15:00 Uhr"
+    },
+    {
+      "id": "3da94ec4",
+      "name": "Frau Dipl.-Psych. Claudia Schneider",
+      "address": "Bertolt-Brecht-Allee 24, 01309 Dresden, Mail:pt-praxis-schneider@posteo.de, Internet:https://pt-praxis-schneider.de",
+      "phone": "0351 64754908",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-13:00 Uhr; Dienstag 13:00-13:30 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "3e4fcb5a",
+      "name": "Frau Dipl.-Psych. Franziska Schröder",
+      "address": "Königsbrücker Str. 54, 01099 Dresden, Mail:praxis.franziska.schroeder@gmail.com",
+      "phone": "0351 88949849",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 07:30-08:00 Uhr; Donnerstag 07:20-08:00 Uhr"
+    },
+    {
+      "id": "3ee1cf37",
+      "name": "Herr Dr. med. Christian Weisheit",
+      "address": "Konkordienstr. 43, 01127 Dresden, 0351 30964101",
+      "phone": "0351 30933095",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Donnerstag 13:30-14:30 Uhr; Freitag 11:15-12:05 Uhr"
+    },
+    {
+      "id": "42a27274",
+      "name": "Frau Dipl.-Med. Kerstin Korall",
+      "address": "MVZ Friedrichstadt, Friedrichstr. 41, 01067 Dresden",
+      "phone": "0351 4804500",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Mittwoch 16:00-17:40 Uhr"
+    },
+    {
+      "id": "43457fb4",
+      "name": "Frau Dipl.-Psych. Karla Mascher",
+      "address": "Medizinisches Versorgungszentrum, am Universitätsklinikum Carl Gustav Carus Dresden GmbH, Fetscherstr. 74, 01307 Dresden, 0351 4587448, 0351 4585704, Mail:info@mvzdresden.de",
+      "phone": "0351 4583297",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 10:00-12:00 Uhr"
+    },
+    {
+      "id": "43603501",
+      "name": "Frau Dr. phil. Berith Möller",
+      "address": "Unterer Kreuzweg 6, 01097 Dresden",
+      "phone": "0351 6557367",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Dienstag 08:00-09:00 Uhr; Mittwoch 08:00-09:00 Uhr; Donnerstag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "4377f1cf",
+      "name": "Frau Dr. rer. medic. Jana Meinzenbach",
+      "address": "Bautzner Str. 15 b, 01099 Dresden, 0351 45409548, Mail:info@praxis-meinzenbach.de",
+      "phone": "0351 32331350",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 09:00-13:00 Uhr"
+    },
+    {
+      "id": "43b0b3a7",
+      "name": "Frau Dipl.-Psych. Sabine Kroymann",
+      "address": "Angelsteg 5, 01309 Dresden, Mail:info@pts-dresden.de",
+      "phone": "0351 44661260",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "43e67563",
+      "name": "Frau Dipl.-Psych. Stephanie Preiß",
+      "address": "Zentrum für ganzheitliche Schmerzmedizin MVZ GmbH, Cottbuser Str. 29, 01129 Dresden, Mail:kontakt@szdd.de, Internet:https://schmerzmedizin-dresden.de/",
+      "phone": "0351 2177790",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-12:00 Uhr; Mittwoch 10:00-11:00 Uhr"
+    },
+    {
+      "id": "4455a47a",
+      "name": "Herr Dipl.-Psych. Martin Cziuppa",
+      "address": "Alaunstraße 71 B, 01099 Dresden, Mail:cziuppa@dpap.de",
+      "phone": "0351 8011548",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "4539bc4b",
+      "name": "Herr Dr. rer. nat. Dipl.-Psych. Frank Schirmer",
+      "address": "Glacisstr. 20 b, 01099 Dresden",
+      "phone": "0351 8033338",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "453b141b",
+      "name": "Frau Dipl.-Psych. Juliane Helbig",
+      "address": "Konkordienstr. 43, 01127 Dresden",
+      "phone": "0351 30971085",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 12:20-14:00 Uhr"
+    },
+    {
+      "id": "455186b5",
+      "name": "Frau Dipl.-Psych. Nicola Kownatzki-Loos",
+      "address": "Oschatzer Str. 15, 01127 Dresden, Mail:Kownatzki-Loos@hotmail.de",
+      "phone": "0351 8494979",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Freitag 13:30-17:00 Uhr"
+    },
+    {
+      "id": "45b9f94b",
+      "name": "Frau Dipl.-Psych. Steffi Busch",
+      "address": "Wolfshügelstraße 20, 01324 Dresden, Mail:info@pt-busch.de",
+      "phone": "0351 2633440",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "45ba1b7d",
+      "name": "Frau Dipl.-Päd. Eva Lautenschläger",
+      "address": "Louisenstr. 3, 01099 Dresden, 0351 81080080, Mail:praxis@kiju-lautenschlaeger.de",
+      "phone": "0163 5326877",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 13:00-16:00 Uhr"
+    },
+    {
+      "id": "46519944",
+      "name": "Frau Dipl.-Psych. Tanja Scharschmidt",
+      "address": "Wiener Str. 80B, 01219 Dresden, Mail:tanja.scharschmidt@googlemail.com",
+      "phone": "0351 16061929",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 13:45-15:00 Uhr; Mittwoch 07:30-08:00 Uhr"
+    },
+    {
+      "id": "46f6f4ac",
+      "name": "Frau Dr.rer.nat. Dipl.-Psych. Manja Metzker",
+      "address": "Alaunstr. 71 b, 01099 Dresden",
+      "phone": "0351 3125005",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:40 Uhr"
+    },
+    {
+      "id": "471fdefb",
+      "name": "Frau Dipl.-Psych. Manuela Harbig",
+      "address": "Friedrich-Wieck-Str. 16, 01326 Dresden, Mail:psychotherapie-harbig@web.de",
+      "phone": "0351 84035437",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Mittwoch 12:00-12:50 Uhr"
+    },
+    {
+      "id": "48b0eeaf",
+      "name": "Frau Dipl.-Psych. Annett Siedlazek",
+      "address": "Bautzner Landstr. 24, 01324 Dresden, Mail:praxis.annett.siedlazek@web.de",
+      "phone": "0351 4022650",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-13:40 Uhr"
+    },
+    {
+      "id": "48e777c1",
+      "name": "Frau Dipl.-Psych. Theda Ohlenbusch-Harke",
+      "address": "Wolfsgasse 7, 01099 Dresden",
+      "phone": "0151 72657711",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "48ef8225",
+      "name": "Frau Dipl.-Soz.Arb./Soz.Päd.(FH) Tina Schneider",
+      "address": "Adlergasse 16, 01067 Dresden",
+      "phone": "0351 26066981",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:00-12:00 Uhr; Mittwoch 11:45-12:15 Uhr; Donnerstag 11:45-12:15 Uhr"
+    },
+    {
+      "id": "4a96825f",
+      "name": "Herr Dipl.-Psych. Sven Spindler",
+      "address": "Glacisstr. 24, 01099 Dresden, Mail:praxis.spindler@gmx.de",
+      "phone": "0351 8894351",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "4b31dcba",
+      "name": "Frau Dipl.-Psych. Elisa Corvey",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:corvey@psychotherapie-trachau.de, kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "4c856cc5",
+      "name": "Herr Dr. rer. medic. Dirk Ritter",
+      "address": "Poststr. 24, 01159 Dresden, Mail:praxis@pt-ritter.de",
+      "phone": "0351 81122777",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 12:00-12:50 Uhr; Freitag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "4c915945",
+      "name": "Frau Dr. med. Beate Schmidt",
+      "address": "Händelallee 2, 01309 Dresden",
+      "phone": "0351 3155420",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 13:00-13:50 Uhr; Dienstag 13:00-13:50 Uhr; Mittwoch 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "4c99dbfa",
+      "name": "Frau Dipl.-Sozialpäd.(FH) Carola Nickl",
+      "address": "Bonhoefferplatz 16, 01159 Dresden, 0174 1661103, Mail:info@kjp-praxis-nickl.de",
+      "phone": "0351 48292780",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 12:10-13:00 Uhr; Donnerstag 12:10-13:00 Uhr"
+    },
+    {
+      "id": "4d82708c",
+      "name": "Frau Dr. rer. nat. Damaris Seifert",
+      "address": "Rähnitzgasse 20, 01097 Dresden",
+      "phone": "0351 41761444",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:40-14:20 Uhr; Mittwoch 16:40-18:20 Uhr"
+    },
+    {
+      "id": "4dbf2dfd",
+      "name": "Herr Dipl.-Psych. Georg Kane",
+      "address": "Kändlerstr. 36, 01129 Dresden, Mail:praxis-kane@tuta.com",
+      "phone": "0351 79201543",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 07:20-08:00 Uhr; Dienstag 10:00-10:30 Uhr; Donnerstag 10:00-10:30 Uhr"
+    },
+    {
+      "id": "50d64ab1",
+      "name": "Frau Dr. rer. nat. Stefanie Kuske",
+      "address": "Medizinisches Versorgungszentrum, am Universitätsklinikum Carl Gustav Carus Dresden GmbH, Fetscherstr. 74, 01307 Dresden, 0351 4587448, 0351 4585704, Mail:info@mvzdresden.de",
+      "phone": "0351 4583297",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 10:00-12:00 Uhr"
+    },
+    {
+      "id": "517877dc",
+      "name": "Herr Dr. med. Frithjof Schüßling",
+      "address": "Wiener Str. 49, 01219 Dresden",
+      "phone": "0351 79688789",
+      "specialty": "FA f. Ki/Ju.psychiatrie -psychoth., Psychotherap. tätiger Arzt",
+      "sourceTimes": "Freitag 08:00-10:30 Uhr"
+    },
+    {
+      "id": "51e9e16e",
+      "name": "Frau Dipl.-Soz.arb./-päd.(FH) Carmen Grüdl",
+      "address": "Nürnberger Str. 39, 01187 Dresden, Mail:gruedcar@gmail.com",
+      "phone": "0351 46677123",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 13:00-14:00 Uhr; Mittwoch 10:30-11:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "52fd9b4d",
+      "name": "Frau Dipl.-Med. Simona Hunkert",
+      "address": "Traubestr. 14, 01277 Dresden",
+      "phone": "0351 3144343",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 17:15-18:15 Uhr; Mittwoch 12:00-12:40 Uhr"
+    },
+    {
+      "id": "53254de4",
+      "name": "Frau Dipl.-Psych. Ruth Mayer",
+      "address": "Leipziger Str. 118, 01127 Dresden, 0351 20868711, Mail:post@dresden-psychotherapie.com, Internet:www.dresden-psychotherapie.com",
+      "phone": "0176 20929190",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Mittwoch 11:50-13:00 Uhr"
+    },
+    {
+      "id": "543cd3a1",
+      "name": "Frau Dr. med. Michelle Walther",
+      "address": "Medizinisch-therapeutisches Versorgungszentrum, Dresden gemeinnützige GmbH, Harthaer Str. 3, 01169 Dresden, Mail:mtvz@ptv-dresden.de, Internet:https://mtvz-dresden.de",
+      "phone": "0351 4964000",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "546ea9c6",
+      "name": "Frau Sabine Jäschke",
+      "address": "Glasewaldtstr. 41, 01277 Dresden",
+      "phone": "0351 65615234",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "576fe35e",
+      "name": "Frau Dipl.-Psych. Univ. Anne Igel",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:igel@psychotherapie-trachau.de, kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "5835d491",
+      "name": "Herr Dr. med. Felix Krusche",
+      "address": "Klarastr. 10, 01099 Dresden",
+      "phone": "0351 3273643",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Dienstag 13:20-15:00 Uhr; Donnerstag 13:20-15:00 Uhr"
+    },
+    {
+      "id": "58ac36e4",
+      "name": "Frau Dipl.-Soz.arb./Soz.päd.(FH) Johanna Fengler",
+      "address": "Bautzner Str. 34/36, 01099 Dresden, Mail:kontakt@impuls-dresden.de",
+      "phone": "0351 8106850",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "594f8f24",
+      "name": "Frau Judith Zawischa",
+      "address": "Patrice-Lumumba-Str. 10, 01217 Dresden, Mail:praxis@psychotherapie-jentsch.de, Internet:www.psychotherapie-jentsch.de",
+      "phone": "0351 4175327",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-12:30 Uhr"
+    },
+    {
+      "id": "597bf072",
+      "name": "Frau Dr. med. Bettina Müller",
+      "address": "August-Bebel-Str. 33, 01219 Dresden, 0700 63876665",
+      "phone": "0351 89999997",
+      "specialty": "FÄ f. Neurologie, FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "5a4bc4d0",
+      "name": "Frau Dipl.-Psych. Grit Ludwig",
+      "address": "Alaunstr. 71B, 01099 Dresden, Internet:www.dpap.de",
+      "phone": "0351 8048414",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 09:00-10:10 Uhr; Donnerstag 09:00-10:10 Uhr"
+    },
+    {
+      "id": "5a51e100",
+      "name": "Frau Dipl.-Psych. Anja Voye",
+      "address": "Karl-Liebknecht-Str. 79, 01109 Dresden, Internet:www.psychotherapie-hellerau.de",
+      "phone": "0351 27807657",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Mittwoch 12:00-12:50 Uhr"
+    },
+    {
+      "id": "5a572918",
+      "name": "Frau Dipl.-Psych. Paula von Bloh",
+      "address": "Altnaußlitz 10 g, 01159 Dresden, 0351 4107676",
+      "phone": "0351 26703495",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:30 Uhr; Donnerstag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "5a90cfe1",
+      "name": "Frau Dr.rer.nat. Ulrike Völker",
+      "address": "Hoyerswerdaer Str. 22, 01099 Dresden, Mail:kontakt@voelker-psychotherapie.de",
+      "phone": "0351 31390056",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:50-14:00 Uhr; Dienstag 11:50-14:00 Uhr"
+    },
+    {
+      "id": "5a956451",
+      "name": "Frau Dipl.-Psych. Katja Sachse",
+      "address": "Glacisstr. 20 b, 01099 Dresden, Mail:katja.sachse@ppvsa.de",
+      "phone": "0351 8033338",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:00-12:00 Uhr; Mittwoch 10:00-12:00 Uhr; Freitag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "5abb2638",
+      "name": "Herr Dipl.-Päd. Michael Rautenberg",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "5b3f6481",
+      "name": "Frau Dr. med. Patrizia Gerhardt",
+      "address": "Hüblerstr. 21a, 01309 Dresden",
+      "phone": "0351 65615793",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "5bcc1f84",
+      "name": "Frau Dipl.-Päd. Madlen Bösenberg",
+      "address": "Hans-Böheim-Str. 5, 01309 Dresden, Mail:boesenberg@psychotherapie-kj.de",
+      "phone": "0351 65697050",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 10:00-11:40 Uhr"
+    },
+    {
+      "id": "5bd0cb0f",
+      "name": "Frau Sandra Steglich",
+      "address": "Dammweg 15 HH, 01097 Dresden, 0177 8761854",
+      "phone": "0351 81197931",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:40 Uhr"
+    },
+    {
+      "id": "5c69d3c4",
+      "name": "Frau Dipl.-Psych. Janin Keitel",
+      "address": "Obergraben 19, 01097 Dresden, Mail:info@praxis-keitel.de",
+      "phone": "0155 67155374",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:30-11:00 Uhr; Donnerstag 11:00-13:00 Uhr"
+    },
+    {
+      "id": "5cdc77a1",
+      "name": "Frau Dr. med. Marina Sparmann",
+      "address": "August-Bebel-Str. 33, 01219 Dresden",
+      "phone": "0351 89999997",
+      "specialty": "FÄ f. Neurologie, FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "5e921a9e",
+      "name": "Frau Dr.rer.nat.Dipl.Psych. Claudia Hanke",
+      "address": "Goethestr. 18, 01109 Dresden",
+      "phone": "0351 8896630",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 08:00-12:00 Uhr"
+    },
+    {
+      "id": "5f114185",
+      "name": "Frau Jitka Slaufova",
+      "address": "Krenkelstr. 22, 01309 Dresden, Mail:mike.ohnesorge@t-online.de, praxis.ohnesorge@gmx.de",
+      "phone": "0351 4413572",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "5f509638",
+      "name": "Frau Dipl.-Psych. Constanze Walzer",
+      "address": "Hüblerstr. 21 a, 01309 Dresden, Mail:pt-praxis-walzer@gmx.de",
+      "phone": "0351 65615727",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:40 Uhr; Donnerstag 12:00-12:30 Uhr; Freitag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "60e5b4e4",
+      "name": "Frau Dipl.-Psych. Veronika Schneider",
+      "address": "Hohe Str. 75, 01187 Dresden, Mail:PraxisV.Schneider@gmx.de",
+      "phone": "0351 4764429",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:30-10:00 Uhr; Mittwoch 09:30-10:00 Uhr; Freitag 09:30-10:00 Uhr"
+    },
+    {
+      "id": "613da272",
+      "name": "Frau Dr. med. Friederike Schott",
+      "address": "Bautzner Str. 147, 01099 Dresden",
+      "phone": "0351 6567830",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "620850d0",
+      "name": "Herr Martin Jäger",
+      "address": "Reinickstr. 9, 01309 Dresden",
+      "phone": "0351 4467451",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "6235a9d1",
+      "name": "Herr Dr. med. Martin Geiger",
+      "address": "MVZ Friedrichstadt, Friedrichstr. 41, 01067 Dresden",
+      "phone": "0351 4804510",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": ""
+    },
+    {
+      "id": "63e749da",
+      "name": "Frau Swantje Stegh",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 30959619",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "64dac892",
+      "name": "Frau Renate Dörner",
+      "address": "Borsbergstr. 11, 01309 Dresden",
+      "phone": "0351 3120441",
+      "specialty": "FÄ f. Psychotherapeut. Medizin",
+      "sourceTimes": "Dienstag 13:00-13:25 Uhr; Mittwoch 13:00-13:25 Uhr; Donnerstag 13:00-13:25 Uhr; Freitag 13:00-13:25 Uhr"
+    },
+    {
+      "id": "653a2cd4",
+      "name": "Herr Martin Epkes",
+      "address": "Hüblerstr. 26, 01309 Dresden, Mail:anmeldung@psychotherapie-epkes.de",
+      "phone": "0351 40276203",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 09:00-11:00 Uhr; Freitag 09:00-10:00 Uhr"
+    },
+    {
+      "id": "656fc83c",
+      "name": "Frau Dipl.-Psych. Birgit Praetsch",
+      "address": "Ludwigstr. 2, 01097 Dresden",
+      "phone": "0351 47727057",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:50 Uhr; Mittwoch 12:00-12:50 Uhr"
+    },
+    {
+      "id": "66ebe9e8",
+      "name": "Herr Dipl.-Psych. Univ. Stephan Schwarz",
+      "address": "Eberswalder Str. 4, 01097 Dresden, Mail:stephan-schwarz@gmx.net",
+      "phone": "0351 20866880",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 12:30-14:10 Uhr"
+    },
+    {
+      "id": "6778fe70",
+      "name": "Frau Dipl.-Psych. Anne Altwein",
+      "address": "Altnaußlitz 10, 01159 Dresden, Mail:psychotherapie-altwein@gmx.de",
+      "phone": "0351 79609709",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "678dba21",
+      "name": "Frau Dipl.-Psych. Ina Anderson-Gläsner",
+      "address": "Wurzener Str. 10, 01127 Dresden",
+      "phone": "0351 8472795",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:35-11:00 Uhr; Dienstag 07:35-08:00 Uhr; Mittwoch 07:35-08:00 Uhr; Donnerstag 07:35-08:00 Uhr"
+    },
+    {
+      "id": "6898b0a3",
+      "name": "Frau Dipl.-Psych. Sylvia Lemke",
+      "address": "Weintraubenstr. 2, 01099 Dresden, Mail:sylvialemke@freenet.de",
+      "phone": "0351 4262721",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "68a5e8da",
+      "name": "Frau Dr. med. Katrin Brandhoff",
+      "address": "Louisenstr. 3, 01099 Dresden, Mail:dr.brandhoff@gmail.com",
+      "phone": "0351 81080081",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Mittwoch 13:00-15:00 Uhr"
+    },
+    {
+      "id": "68d39e89",
+      "name": "Frau Dipl.-Soz.arb./Soz.päd.(FH) Diane Dörr",
+      "address": "Gehestr. 11, 01127 Dresden, Mail:praxis@kjp-doerr.de",
+      "phone": "0351 30929706",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:00-12:45 Uhr; Donnerstag 12:00-12:45 Uhr"
+    },
+    {
+      "id": "68d6cfe8",
+      "name": "Frau Dipl.-Psych. Grit Körner",
+      "address": "Rähnitzgasse 18, 01097 Dresden, Mail:koerner@praxis-raehnitz.de, Internet:www.praxis-raehnitz.de",
+      "phone": "0351 8104466",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:25-12:50 Uhr; Dienstag 12:25-12:50 Uhr; Mittwoch 13:15-13:45 Uhr; Donnerstag 12:25-12:50 Uhr"
+    },
+    {
+      "id": "69fb466c",
+      "name": "Frau Dipl.-Psych. Regina John",
+      "address": "Deubener Straße 9, 01159 Dresden, Internet:www.praxispsychotherapie.de",
+      "phone": "0351 3122583",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "6a67dd00",
+      "name": "Frau Dipl.-Psych. Katrin Schückel",
+      "address": "Fetscherstr. 10, 01307 Dresden, Mail:praxis@psychotherpie-schueckel.de, Internet:www.psychotherpie-schueckel.de",
+      "phone": "0351 3139643",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Dienstag 12:00-14:00 Uhr; Mittwoch 13:30-14:00 Uhr"
+    },
+    {
+      "id": "6ab8804f",
+      "name": "Frau Dipl.-Psych. Susanne Elefant",
+      "address": "Enderstr. 59/Haus A, 01277 Dresden",
+      "phone": "0351 20672423",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:30-13:00 Uhr; Donnerstag 12:30-13:00 Uhr"
+    },
+    {
+      "id": "6b2be706",
+      "name": "Frau Dipl.-Psych. Kathrin Gerstung-Spitzer",
+      "address": "MVZ Dresden-Friedrichstadt, Waltherstr. 22, 01067 Dresden, 0351 8660030",
+      "phone": "0351 48484874",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-09:30 Uhr; Dienstag 09:00-09:30 Uhr; Mittwoch 09:00-09:30 Uhr; Donnerstag 09:00-09:30 Uhr"
+    },
+    {
+      "id": "6bb14efe",
+      "name": "Herr Dipl.-Psych. Leander Dieterich",
+      "address": "Wilder-Mann-Str. 45, 01129 Dresden, Mail:l.dieterich@psychotherapie-wildermann.de",
+      "phone": "0351 84038676",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr; Freitag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "6d42de87",
+      "name": "Herr Dipl.-Sozialpäd. Andreas Meinicke",
+      "address": "Georg-Palitzsch-Str. 12, 01239 Dresden",
+      "phone": "0351 45263805",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Donnerstag 12:40-13:30 Uhr"
+    },
+    {
+      "id": "6d7abd1b",
+      "name": "Frau Dipl.-Psych. Lilith Poppe",
+      "address": "Königsbrücker Str. 62, 01099 Dresden",
+      "phone": "0157 57795809",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Donnerstag 10:20-11:00 Uhr"
+    },
+    {
+      "id": "6dc21c8d",
+      "name": "Frau Martina Annette Rudolph",
+      "address": "MVZ am Waldschlößchen GmbH, Louis-Braille-Straße 5, 01099 Dresden",
+      "phone": "0351 44832021",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:30-13:30 Uhr; Dienstag 12:30-13:30 Uhr"
+    },
+    {
+      "id": "6f9821f8",
+      "name": "Frau Dipl.-Psych. Birgit Sander",
+      "address": "Niederwaldstr. 6, 01309 Dresden, Mail:sanderbirgit@web.de",
+      "phone": "0351 2002900",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 15:50-16:30 Uhr; Mittwoch 08:50-09:30 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "6f9c5ba2",
+      "name": "Frau Dipl-Psych. Julia Schröder",
+      "address": "Freystr. 5, 01259 Dresden, Mail:psychotherapiepraxis-schroeder@t-online.de",
+      "phone": "0351 26994848",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 12:30-14:10 Uhr"
+    },
+    {
+      "id": "712bf0c8",
+      "name": "Frau Lieselotte Leonhardt",
+      "address": "Alttrachau 4, 01139 Dresden, Mail:leonhardt.psychotherapie@posteo.de",
+      "phone": "0178 3110455",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 15:00-15:40 Uhr; Donnerstag 14:00-15:00 Uhr"
+    },
+    {
+      "id": "71558ad6",
+      "name": "Frau Rebecca Jacob",
+      "address": "Bautzner Str. 34/36, 01099 Dresden, Mail:info@rebecca-jacob.com",
+      "phone": "0176 58211565",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "732174bf",
+      "name": "Herr Dipl.-Psych. Hartmut Herzberg",
+      "address": "Schweriner Str. 50, 01067 Dresden, Mail:psychotherapie_praxis@kabelmail.de",
+      "phone": "0351 30906235",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 08:30-09:00 Uhr; Donnerstag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "73296183",
+      "name": "Frau Dipl.-Psych. Maria Heinig",
+      "address": "Justinenstr. 2, 01309 Dresden, Mail:psychotherapie-am-blauen-wunder@gmx.de",
+      "phone": "0351 27500710",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:30 Uhr; Mittwoch 12:00-12:30 Uhr; Donnerstag 12:30-13:00 Uhr"
+    },
+    {
+      "id": "73ee20f0",
+      "name": "Herr Dr. med. Christoph Stappenbeck",
+      "address": "Arndtstr. 9, 01099 Dresden",
+      "phone": "0351 3108394",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "7498f899",
+      "name": "Frau Dipl.-Psych. Ulrike Schuchardt",
+      "address": "Krenkelstr. 22, 01309 Dresden, Mail:info@psychotherapie-strauss.de",
+      "phone": "0351 3401145",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 10:30-11:20 Uhr; Donnerstag 14:00-14:50 Uhr"
+    },
+    {
+      "id": "74c74edc",
+      "name": "Frau Lena Rausseck",
+      "address": "Bergmannstr. 21 (HH), 01309 Dresden",
+      "phone": "0351 20661049",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 11:10-13:00 Uhr; Donnerstag 08:00-09:30 Uhr"
+    },
+    {
+      "id": "750dd9fe",
+      "name": "Frau Dr. med. Ulrike Dreßler",
+      "address": "Zamenhofstr. 65, 01257 Dresden",
+      "phone": "0351 20268595",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "7510d767",
+      "name": "Frau Dipl.-Sozialpäd.(FH) Brigitte Herrmann",
+      "address": "Dammweg 15 HH, 01097 Dresden, Mail:praxis.brigitte.herrmann@email.de",
+      "phone": "0351 81197931",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": ""
+    },
+    {
+      "id": "7534f8d8",
+      "name": "Frau Lisa Tischer",
+      "address": "Oschatzer Str. 16-18, 01127 Dresden",
+      "phone": "0175 1901450",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:30 Uhr; Mittwoch 12:00-12:40 Uhr; Donnerstag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "76627de8",
+      "name": "Frau Dipl.-Psych. Carina Ulbrich",
+      "address": "Bergmannstr. 22, 01309 Dresden",
+      "phone": "0351 2069572",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 07:30-08:00 Uhr; Mittwoch 12:00-12:30 Uhr; Donnerstag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "76fd40e1",
+      "name": "Frau Dr.rer.nat. Elisabeth Klumbies",
+      "address": "Hohe Str. 58, 01187 Dresden",
+      "phone": "0351 4710091",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:10-10:00 Uhr; Mittwoch 12:20-14:00 Uhr; Donnerstag 10:10-11:00 Uhr"
+    },
+    {
+      "id": "77112677",
+      "name": "Frau Dipl.-Psych. Claudia Duda",
+      "address": "Justinenstraße 2, 01309 Dresden, Mail:kontakt@psychotherapie-duda.de",
+      "phone": "0177 5574139",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "77fe0896",
+      "name": "Frau Dipl.-Soz.arb./Soz.päd.(FH) Julia Häcker",
+      "address": "Dammweg 15 HH, 01097 Dresden, 0351 81197931, Mail:info@jh-praxis.de",
+      "phone": "0174 3036406",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:40-12:00 Uhr"
+    },
+    {
+      "id": "78539821",
+      "name": "Frau Dr. med. Heide Knauth",
+      "address": "Voglerstr. 41, 01277 Dresden",
+      "phone": "0351 3120404",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 13:25-14:00 Uhr; Dienstag 13:25-14:00 Uhr; Donnerstag 13:25-14:00 Uhr"
+    },
+    {
+      "id": "788432f4",
+      "name": "Frau Dipl.-Päd. Elke Fischer-Herr",
+      "address": "Hauptstr. 36, 01097 Dresden, Mail:info@fischer-herr.de",
+      "phone": "0351 20688180",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:00-13:40 Uhr"
+    },
+    {
+      "id": "79981832",
+      "name": "Frau Dipl.-Psych. Anke Schneider",
+      "address": "Reinickstraße 9, 01309 Dresden",
+      "phone": "0351 30900081",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "7aa44836",
+      "name": "Frau Dipl.-Psych. Iris Graurock",
+      "address": "Plauenscher Ring Nr. 1, 01187 Dresden",
+      "phone": "0351 4241422",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 13:00-16:20 Uhr"
+    },
+    {
+      "id": "7ad481b1",
+      "name": "Frau Dipl.-Psych. Uta Wiel",
+      "address": "Jakob-Weinheimer-Str. 6, 01465 Dresden/OT Langebrück",
+      "phone": "035201 810463",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:30 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "7b4d47c6",
+      "name": "Frau Dipl.-Psych. Marit Mathis",
+      "address": "Augsburger Straße 83, 01277 Dresden, Mail:psychotherapie-striesen@mail.de",
+      "phone": "0160 99686629",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 08:00-08:30 Uhr; Mittwoch 08:00-08:30 Uhr"
+    },
+    {
+      "id": "7b5aec90",
+      "name": "Herr Dr. rer. nat. Dipl.-Psych. Markus Funke",
+      "address": "Hainsberger Straße 5, 01159 Dresden",
+      "phone": "0351 3146808",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 12:00-12:30 Uhr; Mittwoch 10:00-12:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "7c749b15",
+      "name": "Frau Dr.rer.nat.Dipl.-Psych. Katja Huth",
+      "address": "Königsbrücker Straße 62, 01099 Dresden, Mail:psychotherapie.huth@gmx.de",
+      "phone": "0351 44049535",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "7ce387b3",
+      "name": "Frau Dipl.-Psych. Claudia Melde",
+      "address": "Glacisstr. 24, 01099 Dresden, Mail:info@praxis-melde.de, Internet:www.praxis-melde.de",
+      "phone": "0351 8894350",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "7d41ca17",
+      "name": "Herr Dipl.-Psych./Dipl.Behindertenpädagoge Ansgar Klinitzke",
+      "address": "Dornblüthstr. 30, 01277 Dresden, Mail:praxisklinitzke@gmail.com",
+      "phone": "0151 29760338",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 13:00-14:00 Uhr; Donnerstag 13:00-13:45 Uhr"
+    },
+    {
+      "id": "7d7ceb34",
+      "name": "Herr Dr.rer.medic.Dipl.-Psych. Claus Kulke",
+      "address": "Hauptstraße 36, 01097 Dresden, Mail:kulke@psychotherapie-hauptstrasse.de",
+      "phone": "0351 3144866",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 09:00-13:00 Uhr; Donnerstag 09:00-12:00 Uhr"
+    },
+    {
+      "id": "7e040243",
+      "name": "Frau Dipl.-Soz.Päd.(FH) Kirsten Roscher",
+      "address": "Stürenburgstr. 5, 01326 Dresden",
+      "phone": "0351 2649033",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "7e8a25fc",
+      "name": "Herr Dipl.-Psych. Stefan Uhmann",
+      "address": "Corinthstr. 6, 01219 Dresden, Mail:psychotherapie-uhmann@mailbox.org",
+      "phone": "0351 89664617",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 11:20-13:00 Uhr"
+    },
+    {
+      "id": "7f2e9753",
+      "name": "Frau Dr. med. Katja Lehmann",
+      "address": "Prießnitzstraße 47, 01099 Dresden, Mail:kontakt@psychosomatik-lehmann.de",
+      "phone": "0172 7688790",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Mittwoch 13:00-15:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "7f4b02b2",
+      "name": "Frau Juliane Röthig",
+      "address": "Obergraben 19, 01097 Dresden, Mail:info@praxis-volke.de",
+      "phone": "0155 67151318",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:30-11:00 Uhr; Donnerstag 11:00-13:00 Uhr"
+    },
+    {
+      "id": "8021799e",
+      "name": "Frau Friederike Kömmel",
+      "address": "Bautzner Str. 149, 01099 Dresden, Mail:hall@meevida.de, cmd@meevida.de, Internet:www.meevida.de",
+      "phone": "0351 21927300",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr"
+    },
+    {
+      "id": "8109f322",
+      "name": "Frau Dipl.-Psych. Sabine Henker",
+      "address": "Rißweg 27b, 01324 Dresden",
+      "phone": "0351 30929204",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:10-09:00 Uhr; Dienstag 08:10-09:00 Uhr; Mittwoch 08:10-09:00 Uhr; Donnerstag 08:10-09:00 Uhr"
+    },
+    {
+      "id": "813f58d8",
+      "name": "Frau Dipl.-Psych. Kathrin Pahn",
+      "address": "MVZ Neurologisch-psychiatrisches Gesundheitszentrum Dresden GmbH, Wolfshügelstr. 20, 01324 Dresden, Mail:k.pahn@npz-dresden.de, Internet:https://www.npz-dresden.de",
+      "phone": "0351 2683563",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 15:00-16:00 Uhr; Dienstag 10:30-11:30 Uhr; Mittwoch 14:00-14:30 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "82fb0af5",
+      "name": "Frau Dipl.-Psych. Tina Heiland",
+      "address": "Hohe Str. 61, 01187 Dresden",
+      "phone": "0351 4799310",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "8459a03c",
+      "name": "Frau Dipl.-Psych. Steffi Kämmer",
+      "address": "Friedrichstr. 52, 01067 Dresden, Mail:info@steffikaemmer.de",
+      "phone": "0351 27572306",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-11:50 Uhr; Dienstag 09:20-11:00 Uhr; Mittwoch 15:00-15:50 Uhr"
+    },
+    {
+      "id": "84a81928",
+      "name": "Frau Dipl.-Psych. Jessica Wienhold",
+      "address": "Wittenberger Str. 49, 01309 Dresden, Mail:praxis@familienbande-dresden.de",
+      "phone": "0351 64640746",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:20 Uhr; Mittwoch 12:00-12:40 Uhr; Donnerstag 12:30-13:30 Uhr; Freitag 09:00-09:25 Uhr"
+    },
+    {
+      "id": "85ea3f67",
+      "name": "Frau Dipl.-Psych. Anja Huber",
+      "address": "Medizinisches Versorgungszentrum, am Universitätsklinikum Carl Gustav Carus Dresden GmbH, Fetscherstr. 74, 01307 Dresden, 0351 4587448, 0351 4585704, Mail:psychiatrie-psychotherapie@mvzdresden.de, info@mvzdresden.de",
+      "phone": "0351 4583297",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:50-11:30 Uhr"
+    },
+    {
+      "id": "86f93c57",
+      "name": "Herr Priv.-Doz.Dr.med.habil. Philipp Riedel",
+      "address": "Martin-Luther-Str. 9, 01099 Dresden, Mail:praxis.riedel@magenta.de",
+      "phone": "0351 27299230",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Donnerstag 07:00-08:00 Uhr; Freitag 07:00-08:00 Uhr"
+    },
+    {
+      "id": "871d2db2",
+      "name": "Frau Josefin Mesow",
+      "address": "Obergraben 10, 01097 Dresden, Mail:mesow@psychotherapie-hergesell.de, Internet:www.psychotherapie-hergesell.de",
+      "phone": "0351 84031441",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:50-14:00 Uhr; Dienstag 11:50-14:00 Uhr"
+    },
+    {
+      "id": "88040813",
+      "name": "Herr Dipl.-Psych. Joachim Weller",
+      "address": "Rähnitzgasse 18, 01097 Dresden, Mail:weller@praxis-raehnitz.de, Internet:www.praxis-raehnitz.de",
+      "phone": "0351 2167725",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 12:15-13:00 Uhr; Donnerstag 12:00-13:15 Uhr; Freitag 11:30-12:00 Uhr"
+    },
+    {
+      "id": "880587b4",
+      "name": "Herr Dr. med. Kai Lautenschläger",
+      "address": "Louisenstr. 3, 01099 Dresden, Mail:praxis@psoma-lautenschlaeger.de",
+      "phone": "0351 8106918",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 08:00-13:00 Uhr"
+    },
+    {
+      "id": "88917660",
+      "name": "Frau Dipl.-Psych. Melanie Claus",
+      "address": "Hohe Str. 125, 01187 Dresden, Mail:kontakt@psychotherapie-claus.de",
+      "phone": "0351 4276991",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:00-07:50 Uhr; Donnerstag 07:00-07:50 Uhr"
+    },
+    {
+      "id": "8905747b",
+      "name": "Frau Dipl.-Psych. Heidi Lorenz",
+      "address": "Heinrichstr. 3, 01097 Dresden, Mail:praxis@psychotherapie-lorenz.de",
+      "phone": "0351 8015517",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-11:25 Uhr; Dienstag 11:00-11:25 Uhr; Mittwoch 11:00-11:25 Uhr; Donnerstag 11:00-11:25 Uhr"
+    },
+    {
+      "id": "890a7ea5",
+      "name": "Frau Dipl.-Soz.arb.(FH) Eveline Wendler",
+      "address": "Martin-Luther-Str. 25, 01099 Dresden",
+      "phone": "0351 81056395",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 10:00-11:00 Uhr"
+    },
+    {
+      "id": "899a5e8f",
+      "name": "Frau Dipl.-Psych. Yvonne Hänsch",
+      "address": "Rähnitzgasse 20, 01097 Dresden, Internet:www.y-haensch.de",
+      "phone": "0351 8014111",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:30-08:00 Uhr; Mittwoch 07:30-08:00 Uhr; Donnerstag 07:30-08:00 Uhr; Freitag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "89e557f0",
+      "name": "Herr Dipl.-Psych. Tassilo Hornig",
+      "address": "Pfotenhauerstr. 52, 01307 Dresden, Mail:hornig-praxis@t-online.de",
+      "phone": "0351 64647294",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 14:00-15:00 Uhr; Dienstag 14:00-15:00 Uhr"
+    },
+    {
+      "id": "8ac844a1",
+      "name": "Frau Dipl.-Psych. Simone Kaspar",
+      "address": "Bergmannstr. 21 (HH), 01309 Dresden",
+      "phone": "0351 81074370",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 11:10-13:00 Uhr; Donnerstag 08:00-09:30 Uhr"
+    },
+    {
+      "id": "8ad4e4ea",
+      "name": "Frau Dipl.-Psych. Peggy Onißeit-Lahmer",
+      "address": "Hertelstr. 33, 01307 Dresden, 0351 16061912",
+      "phone": "0176 31641118",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-09:50 Uhr; Mittwoch 09:00-09:50 Uhr"
+    },
+    {
+      "id": "8adbf80b",
+      "name": "Herr Dipl.-Psych. Olaf Altner",
+      "address": "Holzhofgasse 9, 01099 Dresden, Mail:olaf.altner@web.de, Internet:www.holzhofgasse.de",
+      "phone": "0351 89960502",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Donnerstag 10:00-11:40 Uhr"
+    },
+    {
+      "id": "8ae94dbd",
+      "name": "Frau Dipl.-Psych. Franziska Bienert",
+      "address": "Liebigstr. 23, 01187 Dresden, Mail:info@ppp-dresden.de, Internet:www.ppp-dresden.de",
+      "phone": "0351 4793394",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-12:00 Uhr; Dienstag 08:30-12:00 Uhr; Donnerstag 08:30-12:00 Uhr; Freitag 08:30-12:00 Uhr"
+    },
+    {
+      "id": "8b630a2f",
+      "name": "Frau Dipl.-Psych. Anja Pfeifer",
+      "address": "Pfotenhauerstr. 50, 01307 Dresden, Mail:praxis.pfeifer@posteo.de",
+      "phone": "0351 82423559",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-14:10 Uhr; Mittwoch 13:40-15:20 Uhr"
+    },
+    {
+      "id": "8c17fa65",
+      "name": "Frau Nina Offenberg",
+      "address": "Wiener Str. 49, 01219 Dresden",
+      "phone": "0176 62527794",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 08:10-08:50 Uhr; Dienstag 08:10-08:50 Uhr; Donnerstag 08:10-08:50 Uhr; Freitag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "8d6070e8",
+      "name": "Herr Dipl.-Psych. Christian Decker",
+      "address": "Wiener Str. 49, 01219 Dresden, Mail:kontakt@psydresden.de",
+      "phone": "0351 47580240",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 16:30-18:30 Uhr"
+    },
+    {
+      "id": "8e64332a",
+      "name": "Frau Dipl.-Psych. Ulrike Aurig-Böttcher",
+      "address": "Charlottenstr. 12, 01099 Dresden",
+      "phone": "0351 8014117",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 12:20-14:00 Uhr"
+    },
+    {
+      "id": "8e8ccf60",
+      "name": "Frau Corinna Funke-Jensch",
+      "address": "Mockritzer Str. 6, 01219 Dresden, Mail:info@kindertherapie-dresden.com, Internet:www.kindertherapie-dresden.com",
+      "phone": "0351 26635809",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 09:00-10:00 Uhr; Mittwoch 09:00-10:00 Uhr; Donnerstag 18:30-19:00 Uhr; Freitag 09:00-10:00 Uhr"
+    },
+    {
+      "id": "8ee3c1b2",
+      "name": "Frau Dr. phil. Heike Schemmel",
+      "address": "Bautzner Str. 34/36, 01099 Dresden",
+      "phone": "0351 8106850",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "9003949f",
+      "name": "Frau Dr. med. Teresa Bär",
+      "address": "MVZ Friedrichstadt, Friedrichstr. 41, 01067 Dresden, Mail:teresa.baer@klinikum-dresden.de",
+      "phone": "0351 4804500",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Mittwoch 16:00-17:40 Uhr"
+    },
+    {
+      "id": "90b12f4f",
+      "name": "Frau Dipl.-Psych. Manuela Prüfer",
+      "address": "Freischützstr. 5, 01259 Dresden",
+      "phone": "0351 31402248",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr; Donnerstag 10:00-11:00 Uhr"
+    },
+    {
+      "id": "9102ca16",
+      "name": "Frau Dipl.-Psych. Gisela Runde",
+      "address": "Bautzner Landstr. 21, 01324 Dresden, Mail:info@praxis-runde.de",
+      "phone": "0351 79670798",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-14:00 Uhr"
+    },
+    {
+      "id": "9123ceff",
+      "name": "Frau Elke Zießmer",
+      "address": "Hechtstraße 23 (HHrechts), 01097 Dresden, 0351 40426677, Mail:kjp-ziessmer-dd@t-online.de",
+      "phone": "0151 53369390",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:10-09:00 Uhr; Freitag 08:10-09:00 Uhr"
+    },
+    {
+      "id": "917f3e08",
+      "name": "Frau Dipl.-Psych. Elisa Schilde",
+      "address": "Altnaußlitz 10 g, 01159 Dresden",
+      "phone": "0351 4107676",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "920b1560",
+      "name": "Frau Dipl.-Psych. Anne Schiebel",
+      "address": "Reisewitzer Str. 54, 01159 Dresden",
+      "phone": "0351 4829355",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr; Mittwoch 13:00-14:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "92b4446b",
+      "name": "Frau Dipl.-Kunsttherap. Stefanie Giersch",
+      "address": "Melanchthonstr. 7, 01099 Dresden, Mail:praxis@verhaltensweise-dresden.de",
+      "phone": "0351 6557365",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "94645f61",
+      "name": "Frau Dipl.-Psych. Univ. Andrea Wohlfahrt",
+      "address": "Hüblerstr. 4, 01309 Dresden, Mail:wohlfahrt-kjp@gmx.de",
+      "phone": "0351 85189237",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:00-12:30 Uhr; Donnerstag 17:00-19:00 Uhr"
+    },
+    {
+      "id": "958de627",
+      "name": "Herr Dipl.-Psych. Peter Weise",
+      "address": "Ockerwitzer Str. 53, 01157 Dresden, Mail:praxis-weise-dd@web.de",
+      "phone": "0351 44008740",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 13:10-14:00 Uhr; Donnerstag 13:10-14:00 Uhr"
+    },
+    {
+      "id": "95c07c4d",
+      "name": "Frau Katrin Dimmler",
+      "address": "Louisenstr. 3, 01099 Dresden",
+      "phone": "0157 51226995",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 14:00-15:40 Uhr"
+    },
+    {
+      "id": "95f00cf5",
+      "name": "Herr Dr. med. Mathias Antonioli",
+      "address": "Jakob-Weinheimer-Str. 6, 01465 Dresden",
+      "phone": "035201 80004",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": ""
+    },
+    {
+      "id": "9630d304",
+      "name": "Herr Dipl.-Päd. Alexander Wolfram",
+      "address": "Oschatzer Str. 16-18, 01127 Dresden",
+      "phone": "0176 45742928",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 10:00-12:00 Uhr"
+    },
+    {
+      "id": "9675dd5f",
+      "name": "Frau Dipl.-Psych. Christine Temme",
+      "address": "Kretschmerstr. 4, 01309 Dresden, Mail:christine-temme@web.de",
+      "phone": "0351 3129953",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "96a9f583",
+      "name": "Frau Dipl.-Psych. Carolin Zettler",
+      "address": "Radeberger Str. 14 b, 01099 Dresden, Mail:carolin.zettler@psychotherapie-reinhold.de, info@psychotherapie-reinhold.de",
+      "phone": "0351 26270854",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 16:00-17:40 Uhr"
+    },
+    {
+      "id": "96c90edb",
+      "name": "Frau Dr. med. Leonore Bachler",
+      "address": "Bonhoefferplatz 11, 01159 Dresden, Mail:kontakt@praxis-bachler.de",
+      "phone": "0351 30903264",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:30-13:20 Uhr; Dienstag 12:30-13:20 Uhr; Mittwoch 12:30-13:20 Uhr; Donnerstag 12:30-13:20 Uhr"
+    },
+    {
+      "id": "96dbc321",
+      "name": "Herr Dr. med. Hans-Martin Rothe",
+      "address": "Bayreuther Str. 30, 01187 Dresden",
+      "phone": "0351 64825570",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 12:00-12:25 Uhr; Mittwoch 12:00-12:25 Uhr; Donnerstag 12:00-12:25 Uhr"
+    },
+    {
+      "id": "970138c0",
+      "name": "Frau Lisa Bauer",
+      "address": "Glacisstr. 20 b, 01099 Dresden",
+      "phone": "0351 8033338",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "978c2eba",
+      "name": "Herr Dipl.-Psych. Johannes Möbius",
+      "address": "Glacisstr. 20 b, 01099 Dresden, Mail:johannes.moebius@ppvsa.de",
+      "phone": "0351 8033338",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 10:00-12:00 Uhr; Mittwoch 10:00-12:00 Uhr; Freitag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "978ff8d1",
+      "name": "Frau Dipl.-Psych. Anna Müller-Steffens",
+      "address": "Seminarstr. 15, 01067 Dresden, Mail:psychotherapie.muellersteffens@posteo.de",
+      "phone": "0351 32975954",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:30-12:30 Uhr; Freitag 11:30-12:30 Uhr"
+    },
+    {
+      "id": "97db4e89",
+      "name": "Frau Anna Böhm",
+      "address": "Forststraße 18, 01099 Dresden, Mail:anfrage@psychologen-dresden.de",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "98419ba0",
+      "name": "Frau Dr. med. Aslaug Sternisko",
+      "address": "Rugestr. 11, 01069 Dresden",
+      "phone": "0351 3239030",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 14:00-15:00 Uhr; Dienstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "98526da7",
+      "name": "Frau Dr. rer. medic. Carolin Marx-Dick",
+      "address": "Bautzner Str. 149, 01099 Dresden, Mail:hall@meevida.de, cmd@meevida.de, Internet:www.meevida.de",
+      "phone": "0351 21927300",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 14:00-15:00 Uhr; Mittwoch 11:00-12:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "9903ff4f",
+      "name": "Frau Dipl.-Psych. Antje Depta",
+      "address": "Liebigstr. 23, 01187 Dresden, Mail:info@ppp-dresden.de, Internet:www.ppp-dresden.de",
+      "phone": "0351 4793394",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:30-12:00 Uhr; Dienstag 08:30-12:00 Uhr; Donnerstag 08:30-12:00 Uhr; Freitag 08:30-12:00 Uhr"
+    },
+    {
+      "id": "99a45daa",
+      "name": "Frau Dipl.-Psych. Anita Kautz",
+      "address": "An den Jagdwegen 1, 01326 Dresden",
+      "phone": "0351 4766705",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 17:00-18:00 Uhr; Dienstag 17:00-18:00 Uhr; Donnerstag 17:00-18:00 Uhr; Freitag 07:30-08:00 Uhr"
+    },
+    {
+      "id": "9a910273",
+      "name": "Frau Dipl.-Psych. Daniela Schulz",
+      "address": "Alaunstr. 71B, 01099 Dresden, Mail:schulz@dpap.de, Internet:www.dpap.de",
+      "phone": "0351 8048414",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 09:00-10:10 Uhr; Donnerstag 09:00-10:10 Uhr"
+    },
+    {
+      "id": "9aa2be72",
+      "name": "Frau Dipl.-Psych. Annett Quast",
+      "address": "Nieritzstr. 12, 01097 Dresden",
+      "phone": "0351 6568720",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 11:30-11:55 Uhr; Freitag 11:30-11:55 Uhr"
+    },
+    {
+      "id": "9b24b185",
+      "name": "Frau Daniela Pleschinger",
+      "address": "Medizinisch-therapeutisches Versorgungszentrum, Dresden gemeinnützige GmbH, Harthaer Str. 3, 01169 Dresden, Mail:mtvz@ptv-dresden.de, Internet:https://mtvz-dresden.de",
+      "phone": "0351 4964000",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "9b3e7168",
+      "name": "Frau Dipl.-Psych. Sabine Hilligloh",
+      "address": "Nieritzstr. 12, 01097 Dresden",
+      "phone": "0351 6568720",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 14:30-15:30 Uhr; Mittwoch 14:30-15:30 Uhr"
+    },
+    {
+      "id": "9b6c09d0",
+      "name": "Frau Dipl.-Kunsttherap. Evi Selmeier",
+      "address": "Merianplatz 4, 01169 Dresden, Mail:info@praxis-selmeier.de",
+      "phone": "0351 26337313",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 10:00-11:00 Uhr; Donnerstag 12:00-12:40 Uhr"
+    },
+    {
+      "id": "9b6ece0b",
+      "name": "Frau Dr. rer. nat. Antje Tietze",
+      "address": "Rähnitzgasse 20, 01097 Dresden, Mail:psychotherapie.tietze@gmail.com",
+      "phone": "0351 31202700",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:40-13:30 Uhr; Mittwoch 17:30-18:20 Uhr"
+    },
+    {
+      "id": "9bcb0d51",
+      "name": "Frau Dipl.-Päd. Carola Dittmar",
+      "address": "Zwinglistraße 47, 01277 Dresden, Mail:info@psychotherapie-dittmar.de",
+      "phone": "0351 30971188",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "9c6ce8c1",
+      "name": "Frau Dipl.-Psych. Manja Lindner",
+      "address": "Medizinisches Versorgungszentrum, für Neurologie und Psychotherapie Dresden, Großenhainer Str. 163, 01129 Dresden, Mail:mvz-dresden@skhar.sms.sachsen.de",
+      "phone": "0351 79523300",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-10:00 Uhr; Dienstag 08:00-10:00 Uhr"
+    },
+    {
+      "id": "9c7aab54",
+      "name": "Herr Dr. med. Justus Micheel",
+      "address": "Großenhainer Str. 188, 01129 Dresden, Mail:praxis-dr.micheel@posteo.de",
+      "phone": "0351 47975020",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "9dc09539",
+      "name": "Frau Dipl.-Psych. Wiebke Rudloff",
+      "address": "Zentrum für ganzheitliche Schmerzmedizin MVZ GmbH, Cottbuser Str. 29, 01129 Dresden, 0351 21777916, 0157 71723678, Mail:kontakt@szdd.de, Internet:https://schmerzmedizin-dresden.de/",
+      "phone": "0351 2177790",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Dienstag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "9e20ead7",
+      "name": "Frau Dipl.-Psych. Sibylle Kriechenbauer",
+      "address": "MVZ Friedrichstadt, Friedrichstr. 41, 01067 Dresden",
+      "phone": "0351 4804510",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 16:00-17:40 Uhr"
+    },
+    {
+      "id": "9e5c4ecc",
+      "name": "Frau Dipl.-Päd. Sena Ostermann",
+      "address": "Altfrankener Straße 2, 01159 Dresden, Mail:praxis@kjp-ostermann.de",
+      "phone": "0351 26702357",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:00-09:00 Uhr; Dienstag 08:00-09:00 Uhr; Mittwoch 08:00-09:00 Uhr; Freitag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "9f079def",
+      "name": "Herr Ronny Kleint",
+      "address": "Straße des 17. Juni 25, 01257 Dresden, Mail:praxis-kleint@posteo.de",
+      "phone": "0351 32911238",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 09:00-10:40 Uhr; Donnerstag 09:00-10:40 Uhr"
+    },
+    {
+      "id": "9f8183bd",
+      "name": "Frau Dipl.-Psych. Susanne Lüdecke",
+      "address": "Karcherallee 5, 01277 Dresden",
+      "phone": "0351 2165294",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-08:30 Uhr; Dienstag 12:30-13:30 Uhr"
+    },
+    {
+      "id": "a1eb5b8c",
+      "name": "Frau dr. med. Joana Bauer",
+      "address": "Anton-Graff-Str. 31, 01309 Dresden",
+      "phone": "0351 4413010",
+      "specialty": "FÄ f. Neurologie, FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "a3548c25",
+      "name": "Frau Dipl.-Psych. Anett Nicklisch",
+      "address": "Carolinenstraße 8, 01097 Dresden, Mail:info@psychotherapie-nicklisch.de",
+      "phone": "0351 31388333",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 14:00-16:00 Uhr"
+    },
+    {
+      "id": "a3783420",
+      "name": "Frau Dr. med. Gabriele Jatzwauk",
+      "address": "Brucknerstr. 9, 01309 Dresden, Mail:praxis.jatzwauk@t-online.de",
+      "phone": "0351 6569826",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Dienstag 12:20-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "a3a85fd0",
+      "name": "Frau Dipl.-Psych. Annett Kirschgens",
+      "address": "Friedrichstr. 38/40, 01067 Dresden",
+      "phone": "0351 492780",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:00-14:00 Uhr; Dienstag 08:00-14:00 Uhr; Mittwoch 08:00-14:00 Uhr; Donnerstag 08:00-14:00 Uhr; Freitag 08:00-14:00 Uhr"
+    },
+    {
+      "id": "a3d40540",
+      "name": "Herr Dr. med. Gregor Mennicken",
+      "address": "Silberweg 2, 01324 Dresden, Mail:Dr.Mennicken@web.de",
+      "phone": "0351 2632285",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "a527a13b",
+      "name": "Frau Dr.rer.medic.Dipl.-Psych. Kristin Scholz",
+      "address": "Ermelstraße 31, 01277 Dresden",
+      "phone": "0351 2543672",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-08:50 Uhr; Freitag 08:00-08:50 Uhr"
+    },
+    {
+      "id": "a5ecaddf",
+      "name": "Frau Dr.phil.Dipl.-Päd. Anke Lehmann",
+      "address": "Dammweg 15 HH, 01097 Dresden, 0351 81197931, Mail:kijupraxis.lehmann@gmail.com",
+      "phone": "0176 10180673",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:40-12:00 Uhr"
+    },
+    {
+      "id": "a60c3da6",
+      "name": "Herr Thomas Meyer-Deharde",
+      "address": "Eichbuschweg 20, 01328 Dresden, Mail:info@meyer-deharde.de",
+      "phone": "0351 2633669",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": ""
+    },
+    {
+      "id": "a6104969",
+      "name": "Frau Dipl.-Psych. Cornelia Schiebe",
+      "address": "Bautzner Landstr. 17, 01324 Dresden, Mail:schiebe.psychotherapie@t-online.de",
+      "phone": "0351 26563355",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:00-08:00 Uhr; Mittwoch 13:30-14:00 Uhr; Donnerstag 13:30-14:00 Uhr"
+    },
+    {
+      "id": "a67f297d",
+      "name": "Frau Dipl.-Psych. Katja Hergesell",
+      "address": "Obergraben 10, 01097 Dresden, Internet:www.psychotherapie-hergesell.de",
+      "phone": "0351 84031441",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:50-14:00 Uhr; Dienstag 11:50-14:00 Uhr"
+    },
+    {
+      "id": "a69f5de7",
+      "name": "Frau Dipl.-Psych. Katrin Einbock",
+      "address": "Karl-Liebknecht-Str. 79, 01109 Dresden, Internet:www.psychotherapie-hellerau.de",
+      "phone": "0351 27807657",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Mittwoch 12:00-12:50 Uhr"
+    },
+    {
+      "id": "a6db8909",
+      "name": "Herr Dipl.-Psych. Maxim Bannack",
+      "address": "Bürgerstraße 39, 01127 Dresden, Mail:post@neurokon.de",
+      "phone": "0177 8627322",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 08:15-09:00 Uhr; Freitag 08:00-08:30 Uhr"
+    },
+    {
+      "id": "a7631c0d",
+      "name": "Frau Dipl.-Psych. Alexandra Roth",
+      "address": "Jägerstr. 17, 01099 Dresden",
+      "phone": "0152 04544064",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "a7a0165c",
+      "name": "Herr Dipl.-Psych. Joachim Guzy",
+      "address": "Gottfried-Keller-Str. 50, 01157 Dresden",
+      "phone": "0351 4220004",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Donnerstag 12:45-18:00 Uhr"
+    },
+    {
+      "id": "a826f5df",
+      "name": "Frau Dipl.-Päd. Maren Sturm",
+      "address": "Bautzner Str. 34/36, 01099 Dresden, Mail:kontakt@therapie-sturm.de",
+      "phone": "0351 8106850",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:30-12:20 Uhr; Dienstag 08:30-09:20 Uhr"
+    },
+    {
+      "id": "a83ac58d",
+      "name": "Frau Dipl.-Psych. Gesine Hummel",
+      "address": "Wiener Str. 49, 01219 Dresden",
+      "phone": "01520 2921901",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "a9015710",
+      "name": "Herr Dr.rer.nat. Dipl.-Psych. Karsten Böhme",
+      "address": "August-Bebel-Str. 36, 01219 Dresden",
+      "phone": "0351 2682221",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Dienstag 12:00-12:50 Uhr; Mittwoch 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "a92c69a5",
+      "name": "Frau Dipl.-Psych. Dorit Teich",
+      "address": "Bauhofstraße 9, 01159 Dresden, Internet:http://www.praxiswegbegleiter.de",
+      "phone": "0351 82618131",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-10:40 Uhr"
+    },
+    {
+      "id": "aa64c236",
+      "name": "Frau Dr. med. Ines Morich",
+      "address": "Emil-Ueberall-Str. 22, 01159 Dresden",
+      "phone": "0351 4275411",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 09:30-10:00 Uhr; Dienstag 09:00-10:00 Uhr; Mittwoch 09:00-10:00 Uhr"
+    },
+    {
+      "id": "abe838f9",
+      "name": "Frau Dr. paed. Dipl.-Psych. Petrica Seidl",
+      "address": "Zschonerblick 11, 01156 Dresden, Mail:info@praxis-seidl.de, Internet:www.praxis-seidl.de",
+      "phone": "0351 4223802",
+      "specialty": "Psychologische Psychotherapeutin, Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "abebfb9e",
+      "name": "Frau Dipl.-Psych. Eva-Maria Kaltofen",
+      "address": "Renkstraße 1, 01069 Dresden",
+      "phone": "0351 4724197",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:00-08:30 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 13:00-14:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "ace94c91",
+      "name": "Frau Dr. phil. Dipl.-Psych. Annett Blazek",
+      "address": "Hainewalder Str. 2a, 01324 Dresden",
+      "phone": "0351 26669635",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 11:00-13:20 Uhr; Donnerstag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "ad90eb02",
+      "name": "Frau Dr. phil. Dagmar Luszyk",
+      "address": "MVZ Dresden-Friedrichstadt, Waltherstr. 22, 01067 Dresden, 0351 8660030",
+      "phone": "0351 48484872",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 13:30-14:15 Uhr"
+    },
+    {
+      "id": "adc4d0f3",
+      "name": "Herr Dr. med. Fabrice Beier",
+      "address": "Facharztzentrum am DIAKO MVZ, Bautzner Str. 66, 01099 Dresden",
+      "phone": "0351 8102375",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "ae539195",
+      "name": "Herr Heinrich Vallee",
+      "address": "Stauffenbergallee 5, 01099 Dresden",
+      "phone": "0351 3156787",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Montag 13:00-13:30 Uhr; Dienstag 13:00-13:30 Uhr; Mittwoch 13:00-13:30 Uhr; Donnerstag 13:00-13:30 Uhr; Freitag 13:00-13:30 Uhr"
+    },
+    {
+      "id": "aec5b030",
+      "name": "Frau Dipl.-Psych. Gabriele Stumpf",
+      "address": "Mohnstr. 2, 01127 Dresden, Mail:psychotherapie.stumpf@posteo.de",
+      "phone": "0351 84389634",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:30-10:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 09:30-10:00 Uhr"
+    },
+    {
+      "id": "aef17b7f",
+      "name": "Frau Dipl.-Psych. Susanne Lander",
+      "address": "Radeberger Str. 6, 01099 Dresden, Mail:s.landerpraxis@gmail.com",
+      "phone": "0351 6529788",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-14:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "af0819ec",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Dagmar Jackisch",
+      "address": "Plauenscher Ring 34, 01187 Dresden, Mail:dr.jackisch@t-online.de",
+      "phone": "0351 4247171",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr; Freitag 12:00-12:20 Uhr"
+    },
+    {
+      "id": "af121392",
+      "name": "Herr William Nasif",
+      "address": "Bautzner Str. 147, 01099 Dresden",
+      "phone": "0351 6567830",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "b127190a",
+      "name": "Frau Dipl.-Psych. Susanne Berthold",
+      "address": "Mohnstr. 2, 01127 Dresden, Mail:s-berthold@posteo.de",
+      "phone": "0351 84389634",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:30-10:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 09:30-10:00 Uhr"
+    },
+    {
+      "id": "b1278966",
+      "name": "Frau Dipl.-Psych. Janet Kahler",
+      "address": "Löbtauer Str. 64, 01159 Dresden",
+      "phone": "0351 28749997",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:20-12:00 Uhr; Mittwoch 12:30-13:00 Uhr; Donnerstag 12:30-13:00 Uhr"
+    },
+    {
+      "id": "b3a86e8f",
+      "name": "Herr Dr. rer. nat. Rico Pohling",
+      "address": "Rudolf-Renner-Str. 44, 01159 Dresden, Mail:info@psychotherapie-pohling.de",
+      "phone": "0351 16073432",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Donnerstag 13:00-14:00 Uhr; Freitag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "b3e735ab",
+      "name": "Frau Dipl.-Psych. Frauke Unger",
+      "address": "Bergstr. 70, 01069 Dresden, Mail:info@vt-unger.de",
+      "phone": "0351 64756442",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:30-12:30 Uhr; Donnerstag 15:00-16:00 Uhr"
+    },
+    {
+      "id": "b3ed19ee",
+      "name": "Herr Dr.rer.medic. Cornelius Groß",
+      "address": "Oskar-Mai-Str. 2, 01159 Dresden, Mail:info@ptpraxis-gross.de",
+      "phone": "0351 27810428",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 14:00-14:40 Uhr; Mittwoch 14:00-14:40 Uhr; Freitag 14:00-14:40 Uhr"
+    },
+    {
+      "id": "b4a55199",
+      "name": "Frau Yara Mellin",
+      "address": "Görlitzerstr. 23, 01099 Dresden",
+      "phone": "0351 83987971",
+      "specialty": "FÄ f. Psychotherapeut. Medizin",
+      "sourceTimes": "Dienstag 16:20-17:00 Uhr; Mittwoch 17:30-18:00 Uhr; Donnerstag 15:20-16:00 Uhr"
+    },
+    {
+      "id": "b5159e52",
+      "name": "Frau Fabienne Rimpel",
+      "address": "An der Dreikönigskirche 10, 01097 Dresden, Mail:kontakt@rimpel-psychotherapie.de",
+      "phone": "0155 68795203",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:20-13:00 Uhr; Dienstag 13:20-14:00 Uhr; Mittwoch 12:30-13:00 Uhr"
+    },
+    {
+      "id": "b557db3a",
+      "name": "Frau Dipl.-Med. Kerstin Korall",
+      "address": "Maxim-Gorki-Str. 68, 01129 Dresden",
+      "phone": "0351 30950757",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Mittwoch 11:00-11:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "b59915f7",
+      "name": "Frau Dipl.-Soz.Päd.(FH) Wanda Kokel",
+      "address": "Wehlener Str. 46, 01279 Dresden, Mail:kokel@praxis-tolkewitz.de, Internet:www.praxis-tolkewitz.de",
+      "phone": "0351 21727507",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:00-12:30 Uhr"
+    },
+    {
+      "id": "b5d43043",
+      "name": "Frau Dipl.-Psych. Uta Lütz",
+      "address": "Holzhofgasse 9, 01099 Dresden, Mail:mennicken@holzhofgasse.de, luetz@holzhofgasse.de",
+      "phone": "0351 8951192",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-14:00 Uhr"
+    },
+    {
+      "id": "b5dde1ec",
+      "name": "Frau Susanne Beese",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "b5e2a2c6",
+      "name": "Herr Dr. med. Eckhard Lucke",
+      "address": "Silberweg 2, 01324 Dresden, Mail:mail@praxis-lucke.de",
+      "phone": "0351 2632284",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 08:30-08:55 Uhr; Dienstag 13:10-14:00 Uhr; Donnerstag 13:10-14:00 Uhr; Freitag 08:30-08:55 Uhr"
+    },
+    {
+      "id": "b759a125",
+      "name": "Herr Dr. rer. nat. Matthis Wankerl",
+      "address": "Louisenstr. 3, 01099 Dresden, Mail:termine@wankerl.de",
+      "phone": "0351 81080082",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 13:00-15:00 Uhr"
+    },
+    {
+      "id": "b823d569",
+      "name": "Frau Kerstin Rosenstock",
+      "address": "Georg-Palitzsch-Str. 12, 01239 Dresden",
+      "phone": "0351 2816409",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "b8f29443",
+      "name": "Frau Dipl.-Psych. Charlotte Utta",
+      "address": "Theresienstr. 14, 01097 Dresden",
+      "phone": "0170 2379229",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-09:50 Uhr"
+    },
+    {
+      "id": "b91609e8",
+      "name": "Frau Dipl.-Psych. Karin Bischoff-Krauthäuser",
+      "address": "Am Schillergarten 11, 01277 Dresden, Mail:info@psychotherapie-dresden-blasewitz.de, Internet:www.psychotherapie-dresden-blasewitz.de",
+      "phone": "0351 4051456",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Montag 17:00-18:40 Uhr; Dienstag 17:00-18:40 Uhr"
+    },
+    {
+      "id": "b99ed09d",
+      "name": "Frau Dipl.-Psych. Nicole Striffler",
+      "address": "Radeberger Str. 6, 01099 Dresden",
+      "phone": "0351 6529788",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-14:00 Uhr; Donnerstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "b9af694d",
+      "name": "Frau Dipl.-Psych. Uta Mennicken",
+      "address": "Holzhofgasse 9, 01099 Dresden, Mail:mennicken@holzhofgasse.de, luetz@holzhofgasse.de",
+      "phone": "0351 8951192",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:35-09:00 Uhr; Dienstag 08:35-09:00 Uhr; Mittwoch 08:35-09:00 Uhr; Donnerstag 08:35-09:00 Uhr"
+    },
+    {
+      "id": "ba70d89e",
+      "name": "Herr Dr. med. Uwe Reinhold",
+      "address": "Radeberger Str. 14 b, 01099 Dresden, Mail:info@psychotherapie-reinhold.de",
+      "phone": "0351 26270854",
+      "specialty": "FA f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 16:00-17:40 Uhr"
+    },
+    {
+      "id": "ba7b5722",
+      "name": "Herr Konstantin Warth",
+      "address": "Pfotenhauerstraße 75, 01307 Dresden, Mail:post@praxis-warth.de",
+      "phone": "0351 44039393",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 10:00-13:00 Uhr; Mittwoch 10:00-13:00 Uhr; Donnerstag 10:00-13:00 Uhr"
+    },
+    {
+      "id": "bb7c9ee5",
+      "name": "Frau Dipl.-Psych. Claudia Leonhardt",
+      "address": "Bautzner Str. 13 b, 01099 Dresden, Mail:praxis.leonhardt@posteo.de",
+      "phone": "0351 81074242",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:30-11:00 Uhr; Donnerstag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "bc2c9c9b",
+      "name": "Frau Dipl.-Sozialar./Sozialpäd.(FH) Susann Stöltzner",
+      "address": "Wehlener Str. 46, 01279 Dresden",
+      "phone": "0351 21727507",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 10:00-11:45 Uhr"
+    },
+    {
+      "id": "bdd4eac0",
+      "name": "Frau Dipl.-Psych. Nadja Böhlke",
+      "address": "Angelsteg 5, 01309 Dresden, Mail:info@pts-dresden.de",
+      "phone": "0351 44661260",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "be018d88",
+      "name": "Frau Dr. rer. nat. Antje Triemer",
+      "address": "Karcherallee 5, 01277 Dresden",
+      "phone": "0351 2166883",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 08:15-08:30 Uhr; Dienstag 08:15-08:30 Uhr; Donnerstag 08:15-08:30 Uhr; Freitag 08:15-08:30 Uhr"
+    },
+    {
+      "id": "be51ea4f",
+      "name": "Frau Dipl.-Psych. Angelika Walton-Horn",
+      "address": "Bautzner Straße 34/36, 01099 Dresden",
+      "phone": "0351 26712672",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-14:00 Uhr; Dienstag 12:30-13:50 Uhr"
+    },
+    {
+      "id": "c074359e",
+      "name": "Frau Desiree Hennig",
+      "address": "Medizinisches Versorgungszentrum, am Universitätsklinikum Carl Gustav Carus Dresden GmbH, Fetscherstr. 74, 01307 Dresden, 0351 4587448, 0351 4585704, Mail:psychiatrie-psychotherapie@mvzdresden.de, info@mvzdresden.de",
+      "phone": "0351 4583297",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "c144a5f0",
+      "name": "Herr Dr. rer. nat. Dipl.-Psych. Peter Schuster",
+      "address": "Alaunstr. 71B, 01099 Dresden, Mail:schuster@dpap.de, Internet:www.dpap.de",
+      "phone": "0351 3140120",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-12:30 Uhr; Donnerstag 08:00-11:00 Uhr"
+    },
+    {
+      "id": "c1f383ec",
+      "name": "Frau Dr.phil.nat. Katrin von Consbruch",
+      "address": "Leipziger Str. 118, 01127 Dresden, Mail:consbruch@kvt-dresden.de",
+      "phone": "0351 79525560",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:00-11:50 Uhr; Mittwoch 11:00-11:50 Uhr"
+    },
+    {
+      "id": "c280cf07",
+      "name": "Frau Dipl.-Psych. Wenke Kummer",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 30959619",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Donnerstag 13:00-13:30 Uhr"
+    },
+    {
+      "id": "c2b4bb58",
+      "name": "Frau Dr. phil. Pamela Bretschneider",
+      "address": "Forststraße 18, 01099 Dresden",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "c2cbaa35",
+      "name": "Frau Dr. med. Anja Ettrich",
+      "address": "Naumannstr. 3, 01309 Dresden",
+      "phone": "0351 31221377",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "c506c93c",
+      "name": "Frau Dr.phil.Dipl.-Psych. Steffi Zacharias",
+      "address": "Körnerplatz 7, 01326 Dresden, Mail:praxis@psychotherapie-zacharias.de",
+      "phone": "0351 8893053",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:30 Uhr; Mittwoch 13:30-14:30 Uhr; Donnerstag 13:00-15:00 Uhr"
+    },
+    {
+      "id": "c60abfd6",
+      "name": "Frau Dipl.-Päd. Claudia Singer",
+      "address": "Bonhoefferplatz 11, 01159 Dresden, Mail:praxis.singer@gmx.de",
+      "phone": "0351 21869363",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:10-13:00 Uhr; Donnerstag 13:10-14:00 Uhr"
+    },
+    {
+      "id": "c6eccbfe",
+      "name": "Frau Dr. phil. Katja Pieper",
+      "address": "Pillnitzer Landstr. 4, 01326 Dresden, Mail:info@psychotherapie-pieper.de",
+      "phone": "0351 3140122",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-12:00 Uhr; Donnerstag 11:00-12:00 Uhr"
+    },
+    {
+      "id": "c742a8a5",
+      "name": "Frau Dipl.-Psych. Anke Gaebel",
+      "address": "Gehestraße 17, 01127 Dresden, Mail:kontakt@psychotherapie-gaebel.de",
+      "phone": "0351 30962140",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:30-12:30 Uhr; Mittwoch 11:30-12:30 Uhr"
+    },
+    {
+      "id": "c835294d",
+      "name": "Frau Dipl.-Psych. Evelyn Baumgart",
+      "address": "Augsburger Str. 87, 01277 Dresden, 0351 7954656",
+      "phone": "0174 2065655",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 13:00-13:50 Uhr; Freitag 08:00-08:50 Uhr"
+    },
+    {
+      "id": "c8744a7d",
+      "name": "Frau Olga Rudi",
+      "address": "MVZ Poliklinik Olga-Alexander Rudi, Rosenbergstr. 14, 01277 Dresden, 0351 2502946, Mail:alexander.rudi.internist@web.de, info@mvz-rudi.de",
+      "phone": "0351 2501046",
+      "specialty": "FÄ f. Neurologie, FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "c9137e2a",
+      "name": "Frau Dipl.-Psych. Melanie Fuchs",
+      "address": "Augsburger Str. 87, 01277 Dresden, 0351 7954656, Mail:fuchs-dresden@gmx.de",
+      "phone": "0173 5223826",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 15:00-16:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "c97dc7f2",
+      "name": "Frau B.A. Mona Elsner",
+      "address": "Kronenstr. 14, 01129 Dresden, Mail:kontakt@psychotherapie-trachau.de, Internet:www.psychotherapie-trachau.de",
+      "phone": "0351 82147250",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 09:00-11:00 Uhr; Freitag 09:00-11:00 Uhr"
+    },
+    {
+      "id": "ca0f4d9c",
+      "name": "Frau Dipl.-Psych. Janine Rothermel",
+      "address": "Charlottenstr. 12, 01099 Dresden, 0351 8014117, Mail:rothermel@charlottenpraxis-dresden.de",
+      "phone": "0178 1407720",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Freitag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "ca16fd56",
+      "name": "Frau Dipl.-Psych. Barbara Friedrich",
+      "address": "Robert-Matzke-Str. 15, 01127 Dresden, Mail:info@psychotherapie-friedrich.eu",
+      "phone": "0351 65328360",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:25 Uhr; Dienstag 09:45-11:00 Uhr"
+    },
+    {
+      "id": "ca45bad9",
+      "name": "Frau Dipl.-Psych. Jana von Oheimb-Uppendieck",
+      "address": "Thomas-Mann-Str. 10, 01219 Dresden",
+      "phone": "0160 96784710",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "cc0c0b90",
+      "name": "Frau Dipl.-Psych. Gabriele Born",
+      "address": "Brucknerstr. 4, 01309 Dresden, Mail:born@focusing-dresden.de",
+      "phone": "0351 3139780",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Freitag 09:00-10:00 Uhr"
+    },
+    {
+      "id": "cc92a06f",
+      "name": "Herr Dr. Christian Sommer",
+      "address": "Hüblerstraße 21a, 01309 Dresden, Mail:info@praxis-dr-sommer.com",
+      "phone": "0351 65615792",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "ccb395f6",
+      "name": "Frau Dr. med. Stephanie Ost",
+      "address": "Kesselsdorfer Str. 81, 01159 Dresden, Mail:info@praxis-ost.de",
+      "phone": "0351 4112631",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie, FÄ f. Neurologie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "cce9b424",
+      "name": "Frau Dipl.-Psych. Angela Seeliger",
+      "address": "Rähnitzgasse 18, 01097 Dresden, Mail:seeliger@praxis-raehnitz.de, Internet:www.praxis-raehnitz.de",
+      "phone": "0351 8104466",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:25-12:50 Uhr; Dienstag 12:25-12:50 Uhr; Mittwoch 13:15-13:45 Uhr; Donnerstag 12:25-12:50 Uhr"
+    },
+    {
+      "id": "cd43c025",
+      "name": "Frau Dipl.-Psych. Wera Holzweißig",
+      "address": "Pillnitzer Landstr. 68, 01326 Dresden, Mail:mholzweissig@t-online.de, Internet:www.praxis-wera-holzweissig.de",
+      "phone": "0351 2666428",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:10-08:00 Uhr; Dienstag 07:10-08:00 Uhr; Mittwoch 07:10-08:00 Uhr; Donnerstag 13:10-14:00 Uhr"
+    },
+    {
+      "id": "cd6644db",
+      "name": "Frau Dipl.-Päd. Stefanie Bröhl",
+      "address": "Nürnberger Str. 39, 01187 Dresden",
+      "phone": "0351 46677123",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 11:30-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 11:30-13:00 Uhr"
+    },
+    {
+      "id": "cf76e0c4",
+      "name": "Frau Dipl.-Psych. Ivonne Oelsner",
+      "address": "Windbergstr. 22, 01189 Dresden, Mail:info@psychotherapie-oelsner.de",
+      "phone": "0351 6411550",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:30 Uhr; Mittwoch 13:00-14:30 Uhr; Freitag 08:00-08:30 Uhr"
+    },
+    {
+      "id": "d0e3c765",
+      "name": "Frau Dipl.-Psych. Anke Möbius",
+      "address": "Stauffenbergallee 5B, 01099 Dresden, Mail:info@psychotherapie-moebius.de",
+      "phone": "0351 3210312",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 08:00-08:30 Uhr; Donnerstag 08:00-08:30 Uhr"
+    },
+    {
+      "id": "d1a17977",
+      "name": "Frau Dipl.-Psych. Univ. Petra Reisinger",
+      "address": "Münchner Platz 1, 01187 Dresden, Mail:petra.reisinger@t-online.de",
+      "phone": "0351 4794896",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:30-13:10 Uhr; Dienstag 12:00-12:30 Uhr; Mittwoch 12:00-12:30 Uhr"
+    },
+    {
+      "id": "d3a8c90d",
+      "name": "Herr Dr.rer.medic.DP Erik Hausstädtler",
+      "address": "Oskar-Mai-Str. 27, 01159 Dresden",
+      "phone": "0351 65239174",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 16:00-18:00 Uhr"
+    },
+    {
+      "id": "d3e8bbc2",
+      "name": "Frau Dipl.-Psych. Anna Träder",
+      "address": "Louisenstr. 66, 01099 Dresden",
+      "phone": "0351 4469595",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 17:50-18:40 Uhr; Freitag 09:00-09:50 Uhr"
+    },
+    {
+      "id": "d4b627b7",
+      "name": "Herr Dipl.-Psych. Armin Morich",
+      "address": "Emil-Ueberall-Str. 22, 01159 Dresden",
+      "phone": "0351 4213393",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 10:00-10:40 Uhr; Dienstag 10:00-10:40 Uhr; Mittwoch 10:00-10:40 Uhr; Donnerstag 10:00-10:40 Uhr; Freitag 10:00-10:40 Uhr"
+    },
+    {
+      "id": "d4bfe01a",
+      "name": "Frau Dr.rer.nat.Dipl.-Psych. Kathleen Uhlig",
+      "address": "Bamberger Str. 43, 01187 Dresden",
+      "phone": "0351 46676848",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Dienstag 13:30-14:10 Uhr; Mittwoch 11:00-12:00 Uhr"
+    },
+    {
+      "id": "d4df3ee1",
+      "name": "Frau Dipl.-Psych. Martina Potz",
+      "address": "Oybiner Str. 30, 01324 Dresden",
+      "phone": "0351 5639272",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 19:00-20:00 Uhr; Dienstag 08:00-09:00 Uhr; Donnerstag 08:00-09:00 Uhr; Freitag 08:00-09:00 Uhr"
+    },
+    {
+      "id": "d6be997d",
+      "name": "Frau Dr. rer. medic. Sarina Hadji",
+      "address": "Dürerstraße 53, 01307 Dresden, Mail:kontakt@therapie-hadji.de, Internet:www.therapie-hadji.de",
+      "phone": "0176 21541918",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Freitag 12:45-13:35 Uhr"
+    },
+    {
+      "id": "d6d5834d",
+      "name": "Herr Dr. phil. Dipl.-Psych. Rolf Leibbrand",
+      "address": "Theresienstr. 11, 01097 Dresden, Mail:rolf.leibbrand@web.de",
+      "phone": "0351 8119300",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "d721991d",
+      "name": "Frau Dr. med. Sabine Funk",
+      "address": "Glacisstr. 11, 01099 Dresden",
+      "phone": "0351 81037444",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Dienstag 12:50-15:00 Uhr; Donnerstag 11:50-13:00 Uhr"
+    },
+    {
+      "id": "d725125e",
+      "name": "Frau Dipl.-Psych. Andrea Chwastek",
+      "address": "Justinenstr. 2, 01309 Dresden, Mail:psychotherapie-am-blauen-wunder@gmx.de",
+      "phone": "0351 27500710",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "d88dbdfb",
+      "name": "Frau Dr.rer.medic.Dipl.-Psych. Anja Sollich",
+      "address": "Lewickistr. 41, 01279 Dresden",
+      "phone": "0351 3146788",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 07:40-11:00 Uhr"
+    },
+    {
+      "id": "d987558d",
+      "name": "Frau Dipl.-Psych. Claudia Matthes",
+      "address": "Königsbrücker Str. 73a, 01099 Dresden",
+      "phone": "0351 3146440",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": ""
+    },
+    {
+      "id": "d98dcfbf",
+      "name": "Frau Anne Eckert",
+      "address": "Wehlener Straße 46, 01279 Dresden",
+      "phone": "",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 10:00-11:45 Uhr"
+    },
+    {
+      "id": "daa3c241",
+      "name": "Frau Dr. rer. nat. Stephanie Santel",
+      "address": "Karl-Liebknecht-Str. 58, 01109 Dresden",
+      "phone": "0351 8896634",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 07:30-07:55 Uhr; Dienstag 07:30-07:55 Uhr; Mittwoch 07:30-07:55 Uhr; Donnerstag 07:30-07:55 Uhr"
+    },
+    {
+      "id": "daefe464",
+      "name": "Frau Dr. med. Natalia Müller",
+      "address": "Borsbergstr. 14, 01309 Dresden",
+      "phone": "0351 20299844",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": "Dienstag 13:30-14:30 Uhr; Donnerstag 11:30-12:00 Uhr; Freitag 09:30-10:00 Uhr"
+    },
+    {
+      "id": "dc0d2b61",
+      "name": "Herr Dipl.-Sozialarb./Sozialpäd.(FH) Rainer Brüggert",
+      "address": "Mockritzer Str. 6, 01219 Dresden, Mail:info@kindertherapie-dresden.com, Internet:www.kindertherapie-dresden.com",
+      "phone": "0351 26991240",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Freitag 08:40-12:00 Uhr"
+    },
+    {
+      "id": "dc3a0861",
+      "name": "Frau Dipl.-Psych. Bianca Jahns",
+      "address": "Forststraße 18, 01099 Dresden, Mail:anfrage@psychologen-dresden.de",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 10:00-11:00 Uhr; Mittwoch 10:00-11:30 Uhr"
+    },
+    {
+      "id": "dc922733",
+      "name": "Herr Dipl.-Med. Rolf Hofmann",
+      "address": "Heideweg 8d, 01109 Dresden, Mail:rolf@praxis-hofmann.de, service@praxis-hofmann.de",
+      "phone": "01525 4642887",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "dcd39043",
+      "name": "Frau M.A. Rebecca Ludwig",
+      "address": "Stollestr. 24a, 01159 Dresden, Mail:rludwig.kjp@gmx.de",
+      "phone": "0151 46788772",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 10:30-12:30 Uhr"
+    },
+    {
+      "id": "dd1e1c4b",
+      "name": "Frau Dipl.-Psych. Juana Hänig",
+      "address": "Alttrachau 7, 01139 Dresden",
+      "phone": "0351 47594410",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 11:30-12:10 Uhr; Donnerstag 11:30-12:10 Uhr; Freitag 11:30-12:10 Uhr"
+    },
+    {
+      "id": "ddf666df",
+      "name": "Herr Dipl.-Psych. Holger Steinfurth",
+      "address": "Buchenstr. 20 HH, 01097 Dresden",
+      "phone": "0351 4568382",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 13:00-13:50 Uhr; Donnerstag 13:00-13:50 Uhr"
+    },
+    {
+      "id": "df738764",
+      "name": "Frau Dipl.-Psych. Claudia Reinicke",
+      "address": "Stürenburgstr. 5, 01326 Dresden",
+      "phone": "0351 2649033",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Mittwoch 09:00-13:00 Uhr"
+    },
+    {
+      "id": "dfa1db2f",
+      "name": "Frau Dr. med. Karin Walz",
+      "address": "Loschwitzer Str. 15a, 01309 Dresden",
+      "phone": "0351 65619876",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 12:10-13:00 Uhr; Mittwoch 12:10-13:00 Uhr"
+    },
+    {
+      "id": "dfba4e07",
+      "name": "Frau Dr. rer. nat. Dipl.-Psych. Katharina Rudolf",
+      "address": "Lockwitzer Str. 18, 01219 Dresden",
+      "phone": "0351 4721830",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "e06fdc4e",
+      "name": "Frau Dipl.-Päd. Linda Kawelke",
+      "address": "Hartigstraße 12, 01127 Dresden, Mail:anfrage@kjp-kawelke.de",
+      "phone": "0351 32951105",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 12:00-12:25 Uhr; Mittwoch 12:00-12:25 Uhr; Donnerstag 12:00-12:25 Uhr; Freitag 12:00-12:25 Uhr"
+    },
+    {
+      "id": "e156de30",
+      "name": "Frau Dr. med. Bärbel Wege",
+      "address": "Bergbahnstr. 2b, 01324 Dresden, 0351 2654401",
+      "phone": "0176 51669298",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 15:00-15:50 Uhr; Dienstag 16:00-16:30 Uhr; Mittwoch 16:00-16:30 Uhr; Donnerstag 16:00-16:30 Uhr; Freitag 16:00-17:00 Uhr"
+    },
+    {
+      "id": "e1b8830f",
+      "name": "Frau Dr. med. Uta Kempermann",
+      "address": "August-Bebel-Str. 33, 01219 Dresden",
+      "phone": "0351 89999997",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "e1d1d671",
+      "name": "Herr Dipl.-Psych. Klaus Dilcher",
+      "address": "MVZ am Waldschlößchen GmbH, Louis-Braille-Straße 5, 01099 Dresden",
+      "phone": "0351 44832021",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 12:30-13:30 Uhr; Dienstag 12:30-13:30 Uhr"
+    },
+    {
+      "id": "e1ec17ba",
+      "name": "Frau Grit Rößger",
+      "address": "Liebigstr. 23, 01187 Dresden",
+      "phone": "0351 4793394",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "e208447f",
+      "name": "Frau Dr. med. Anke Mennenga",
+      "address": "Schubertstr. 41, 01307 Dresden",
+      "phone": "0351 20525407",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie, FÄ f. Neurologie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "e24bae16",
+      "name": "Frau Dipl.-Kunsttherapeutin Dorothea Sonntag",
+      "address": "Zittauer Str. 15, 01099 Dresden, Mail:praxis-sonntag@gmx.de",
+      "phone": "0351 6524707",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Donnerstag 09:50-13:10 Uhr"
+    },
+    {
+      "id": "e260f3a7",
+      "name": "Frau Julia Poch",
+      "address": "Antonstr. 2, 01097 Dresden, Mail:psychosomatik.poch@gmail.com",
+      "phone": "0160 98248710",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 08:00-08:50 Uhr; Dienstag 08:00-08:50 Uhr; Mittwoch 08:00-08:50 Uhr; Donnerstag 08:00-08:50 Uhr"
+    },
+    {
+      "id": "e27d807b",
+      "name": "Herr Dipl.-Päd. Markus Heinrich",
+      "address": "Bautzner Landstr. 90, 01324 Dresden, Mail:kjp-praxis-heinrich@posteo.de",
+      "phone": "0351 48488907",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-10:00 Uhr; Freitag 09:00-10:30 Uhr"
+    },
+    {
+      "id": "e3c9e6d8",
+      "name": "Frau Dipl.-Psych. Anita Schrader",
+      "address": "Mohnstr. 2, 01127 Dresden, Mail:s-berthold@posteo.de",
+      "phone": "0351 84389634",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 09:30-10:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 13:00-14:00 Uhr; Freitag 09:30-10:00 Uhr"
+    },
+    {
+      "id": "e3f4b764",
+      "name": "Herr Dipl.-Psych. Thomas Zimmer",
+      "address": "Justinenstr. 2, 01309 Dresden, Mail:psychotherapie-am-blauen-wunder@gmx.de",
+      "phone": "0351 27500710",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 12:30-13:00 Uhr; Mittwoch 12:00-13:00 Uhr; Donnerstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "e3f599a4",
+      "name": "Frau Dipl.-Psych. Katrin Helbig",
+      "address": "Bischofsweg 1, 01097 Dresden, Mail:gerth@praxis-helbig.de, Internet:www.praxis-helbig.de",
+      "phone": "0351 8996607",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 13:00-14:40 Uhr"
+    },
+    {
+      "id": "e7f9ccf2",
+      "name": "Frau Dipl.-Psych. Anja Möbius",
+      "address": "Brucknerstr. 4, 01309 Dresden, Mail:psychpraxismoebius@gmail.com",
+      "phone": "0351 31379294",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:50-14:00 Uhr; Dienstag 14:50-15:00 Uhr; Mittwoch 08:30-12:30 Uhr; Donnerstag 14:50-15:00 Uhr"
+    },
+    {
+      "id": "e852e491",
+      "name": "Frau Dipl.-Psych. Erdmute Satlow",
+      "address": "Hauptstraße 36, 01097 Dresden, Mail:satlow@psychotherapie-hauptstrasse.de, kulke@psychotherapie-hauptstrasse.de",
+      "phone": "0351 3144866",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-13:00 Uhr; Donnerstag 09:00-12:00 Uhr"
+    },
+    {
+      "id": "e9b0a344",
+      "name": "Frau Dr. med. Lisa Dahlweid",
+      "address": "Behrischstr. 29, 01277 Dresden, Mail:praxis.dahlweid@gmail.com",
+      "phone": "0351 31902252",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Montag 15:00-15:40 Uhr; Dienstag 11:00-12:00 Uhr"
+    },
+    {
+      "id": "ea206c7b",
+      "name": "Herr Dipl.-Psych. Oliver Heger",
+      "address": "Poststr. 34, 01159 Dresden, Mail:kontakt@praxis-heger.net",
+      "phone": "0176 11645717",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 12:40-13:30 Uhr; Donnerstag 12:40-13:30 Uhr"
+    },
+    {
+      "id": "eb8ffa50",
+      "name": "Frau Theresa Johanna Hilbert",
+      "address": "Zentrum für ganzheitliche Schmerzmedizin MVZ GmbH, Cottbuser Str. 29, 01129 Dresden, 0351 21777916, Mail:kontakt@szdd.de, Internet:https://schmerzmedizin-dresden.de/",
+      "phone": "0351 2177790",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:30-13:00 Uhr; Donnerstag 13:00-14:30 Uhr; Freitag 13:00-14:30 Uhr"
+    },
+    {
+      "id": "eb91bfe2",
+      "name": "Frau Dipl.-Soz.arb./Soz.päd.(FH) Doreen Opfer",
+      "address": "Hartigstr. 12, 01127 Dresden",
+      "phone": "0351 32947606",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 09:00-11:30 Uhr"
+    },
+    {
+      "id": "ecbdf95f",
+      "name": "Frau Dr. rer. medic. Nora Merker",
+      "address": "Forststraße 18, 01099 Dresden, Mail:anfrage@psychologen-dresden.de",
+      "phone": "0351 41880078",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "ed3c6d75",
+      "name": "Frau Beatrice Jost",
+      "address": "Hauptstraße 36, 01097 Dresden, Mail:jost@psychotherapie-hauptstrasse.de, kulke@psychotherapie-hauptstrasse.de",
+      "phone": "0351 3144866",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 09:00-13:00 Uhr; Donnerstag 09:00-12:00 Uhr"
+    },
+    {
+      "id": "edf232d7",
+      "name": "Herr Dipl.-Soz.-Päd.(FH) Thomas Trepte",
+      "address": "Omsewitzer Ring 76, 01169 Dresden, Mail:praxistt@gmx.de",
+      "phone": "0351 21777595",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 10:50-12:00 Uhr; Mittwoch 10:50-12:00 Uhr; Freitag 11:00-12:00 Uhr"
+    },
+    {
+      "id": "ee7d166b",
+      "name": "Herr Dr.rer.nat.Dipl.-Psych. Thomas Hübner",
+      "address": "Thomas-Mann-Str. 10, 01219 Dresden",
+      "phone": "0351 4717375",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr; Freitag 08:30-09:00 Uhr"
+    },
+    {
+      "id": "ef86b3cd",
+      "name": "Herr Dipl.-Psych. Thomas Keil",
+      "address": "Wilder-Mann-Str. 45, 01129 Dresden, Mail:thomaskeil.mail@gmail.com",
+      "phone": "",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 13:30-14:00 Uhr; Donnerstag 10:30-12:00 Uhr"
+    },
+    {
+      "id": "efc99292",
+      "name": "Herr Dr. med. Christian Keßner",
+      "address": "Kurhausstr. 25, 01259 Dresden",
+      "phone": "0351 2073159",
+      "specialty": "Psychotherap. tätiger Arzt",
+      "sourceTimes": "Montag 08:00-12:00 Uhr; Dienstag 11:00-13:00 Uhr"
+    },
+    {
+      "id": "f02f5287",
+      "name": "Herr Dipl.-Psych. Jörg Wolf",
+      "address": "Bautzner Str. 34/36, 01099 Dresden",
+      "phone": "",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": ""
+    },
+    {
+      "id": "f030d84c",
+      "name": "Frau Dipl.-Psych. Marlene Birgit Apley",
+      "address": "Naumannstr. 3, 01309 Dresden, 01590 1124240",
+      "phone": "0351 16088238",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "f265ae57",
+      "name": "Herr Dipl.Soz.Päd. Falk Scholz",
+      "address": "Pfotenhauerstraße 75, 01307 Dresden, Mail:post@praxis-warth.de",
+      "phone": "0351 44039393",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Dienstag 10:00-13:00 Uhr; Mittwoch 10:00-13:00 Uhr; Donnerstag 10:00-13:00 Uhr"
+    },
+    {
+      "id": "f291ff0d",
+      "name": "Frau Anna Uhlig",
+      "address": "Pohlandstr. 30, 01309 Dresden",
+      "phone": "0351 4728582",
+      "specialty": "FÄ f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "f3a8b43d",
+      "name": "Frau Dr. rer. medic. Maud Amlang",
+      "address": "Pillnitzer Landstr. 34, 01326 Dresden",
+      "phone": "0351 31415183",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Donnerstag 12:30-16:00 Uhr"
+    },
+    {
+      "id": "f481f165",
+      "name": "Herr Dr.rer.nat. Johannes Buse",
+      "address": "Rähnitzgasse 18, 01097 Dresden, Mail:weller@praxis-raehnitz.de, Internet:www.praxis-raehnitz.de",
+      "phone": "0351 2167725",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Mittwoch 12:15-13:00 Uhr; Donnerstag 12:00-13:15 Uhr; Freitag 11:30-12:00 Uhr"
+    },
+    {
+      "id": "f4caac6b",
+      "name": "Herr Dipl.-Psych. Frank Morgner",
+      "address": "Oschatzer Str. 15, 01127 Dresden, Mail:Morgner.Frank@t-online.de",
+      "phone": "0351 8494978",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Freitag 13:30-16:50 Uhr"
+    },
+    {
+      "id": "f4cc1b10",
+      "name": "Frau Dr. med. Susanne Erler",
+      "address": "Rähnitzgasse 24, 01097 Dresden, Mail:kontakt@praxis-dr-erler.de",
+      "phone": "0157 54553257",
+      "specialty": "FÄ f. Psychosomat.Med.u.Psychother.",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Dienstag 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr; Freitag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "f56d514a",
+      "name": "Frau Dipl.-Soz.päd. Manuela Rüdiger",
+      "address": "Leipziger Str. 120, 01127 Dresden, Mail:praxis@manuela-ruediger.de",
+      "phone": "0162 8814354",
+      "specialty": "Kinder- u. Jugendlichenpsychoth.",
+      "sourceTimes": "Montag 08:30-09:00 Uhr; Dienstag 08:30-09:00 Uhr; Mittwoch 08:30-09:00 Uhr; Donnerstag 08:30-09:00 Uhr; Freitag 08:40-10:00 Uhr"
+    },
+    {
+      "id": "f59ed5f7",
+      "name": "Frau Dr. med. Christine Schwanitz",
+      "address": "Österreicher Str. 50, 01279 Dresden, Mail:info@praxis-schwanitz.de",
+      "phone": "0351 2154545",
+      "specialty": "Psychotherap. tätige Ärztin",
+      "sourceTimes": "Dienstag 08:00-12:00 Uhr; Mittwoch 14:00-18:00 Uhr; Donnerstag 08:00-12:00 Uhr"
+    },
+    {
+      "id": "f61c3816",
+      "name": "Frau Dipl.-Psych. Katja Deubel",
+      "address": "Prießnitzstr. 6, 01099 Dresden, Mail:Praxis-Deubel@web.de",
+      "phone": "0351 65693969",
+      "specialty": "Psychologische Psychotherapeutin, zur ausschließlichen Behandlung von Kindern und Jugendlichen",
+      "sourceTimes": "Montag 12:00-13:00 Uhr; Dienstag 12:00-13:00 Uhr"
+    },
+    {
+      "id": "f7ec0931",
+      "name": "Frau Dipl.-Psych. Claudia Schwarz",
+      "address": "Rothermundtstr. 6, 01277 Dresden",
+      "phone": "0351 89961100",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 11:00-11:50 Uhr; Mittwoch 11:00-11:50 Uhr"
+    },
+    {
+      "id": "f858a2e4",
+      "name": "Herr Valentin Ziegenrücker",
+      "address": "Hopfgartenstr. 16, 01109 Dresden",
+      "phone": "0351 27180601",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "f9eb2fd3",
+      "name": "Frau Dipl.-Psych. Anna Dill",
+      "address": "Poststr. 34, 01159 Dresden, Mail:kontakt@psychotherapie-dill.de",
+      "phone": "0176 81464123",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:50 Uhr; Donnerstag 12:00-12:50 Uhr"
+    },
+    {
+      "id": "faf2080c",
+      "name": "Frau Dipl.-Psych. Peggy Heymann",
+      "address": "Theresienstraße 14, 01097 Dresden",
+      "phone": "0176 21652930",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Freitag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "fb0fcf9e",
+      "name": "Herr Mike Ohnesorge",
+      "address": "Krenkelstr. 22, 01309 Dresden, Mail:mike.ohnesorge@t-online.de, praxis.ohnesorge@gmx.de",
+      "phone": "0351 4413572",
+      "specialty": "FA f. Psychiatrie u. Psychotherapie",
+      "sourceTimes": ""
+    },
+    {
+      "id": "fba5966e",
+      "name": "Frau Dr. phil. Dipl.-Psych. Heike John",
+      "address": "Chemnitzer Str. 119, 01187 Dresden",
+      "phone": "0351 4519773",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-15:00 Uhr; Donnerstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "fbe2bcad",
+      "name": "Frau Dipl.-Psych. Beate Grünhagen",
+      "address": "Glacisstr. 20 b, 01099 Dresden, Mail:psychotherapie.gruenhagen@web.de",
+      "phone": "0351 26069277",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 13:00-14:00 Uhr; Dienstag 13:00-14:00 Uhr"
+    },
+    {
+      "id": "fc0beb26",
+      "name": "Herr Dipl.-Psych. Dirk Widiger",
+      "address": "Bertolt-Brecht-Allee 24, 01309 Dresden",
+      "phone": "0351 65354984",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Dienstag 16:00-17:40 Uhr"
+    },
+    {
+      "id": "fc1fa555",
+      "name": "Frau Dipl.-Psych. Birgit Hollnagel",
+      "address": "Kaitzer Str. 106, 01187 Dresden, Mail:hollnagel@pltz-dresden.de",
+      "phone": "0351 4768244",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:45-13:30 Uhr; Dienstag 10:30-11:00 Uhr; Mittwoch 12:30-13:00 Uhr"
+    },
+    {
+      "id": "fc3869f8",
+      "name": "Frau Dipl.-Psych. Franziska Zeiß",
+      "address": "Goethestr. 18, 01109 Dresden, Mail:info@praxis-mordt-stoll.de, stoll@praxis-mordt-stoll.de",
+      "phone": "0351 40769800",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Dienstag 10:00-12:00 Uhr"
+    },
+    {
+      "id": "fc43e72e",
+      "name": "Frau Dipl.-Psych. Ines Metzker",
+      "address": "Angelsteg 5, 01309 Dresden",
+      "phone": "0351 31254422",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 10:15-11:00 Uhr; Mittwoch 12:00-13:00 Uhr"
+    },
+    {
+      "id": "fc6ee951",
+      "name": "Frau Dipl.-Psych. Julia Schultz",
+      "address": "Pfotenhauerstr. 112, 01307 Dresden, Mail:kontakt@jschultz-psychotherapie.de",
+      "phone": "0351 31218999",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Montag 12:00-12:30 Uhr; Dienstag 12:00-12:30 Uhr; Mittwoch 12:00-12:30 Uhr; Donnerstag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "fe697fb6",
+      "name": "Frau Dr. rer. medic. Sabine Hürrig-Bibrach",
+      "address": "Königstr. 31, 01097 Dresden, Mail:psychotherapie.huerrig-bibrach@posteo.de",
+      "phone": "0351 20678949",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 09:00-09:50 Uhr; Donnerstag 09:00-09:50 Uhr"
+    },
+    {
+      "id": "fec98f95",
+      "name": "Herr Dipl.-Psych. Ben Krumrey",
+      "address": "Bischofsweg 100, 01099 Dresden, Mail:ben.krumrey@googlemail.com",
+      "phone": "0351 2032234",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": ""
+    },
+    {
+      "id": "ff23bbec",
+      "name": "Frau Dipl.-Psych. Sandra Haronska",
+      "address": "Pfotenhauerstraße 76, 01307 Dresden, Mail:kontakt@psychotherapie-haronska.de",
+      "phone": "0173 2145256",
+      "specialty": "Psychologische Psychotherapeutin",
+      "sourceTimes": "Mittwoch 12:00-12:35 Uhr; Donnerstag 12:00-12:35 Uhr; Freitag 12:00-12:30 Uhr"
+    },
+    {
+      "id": "ffe5877e",
+      "name": "Herr Dipl.-Psych. Rajko Jentsch",
+      "address": "Patrice-Lumumba-Str. 10, 01217 Dresden, Mail:praxis@psychotherapie-jentsch.de, Internet:www.psychotherapie-jentsch.de",
+      "phone": "0351 4175327",
+      "specialty": "Psychologischer Psychotherapeut",
+      "sourceTimes": "Montag 09:00-12:30 Uhr"
+    }
+  ]
+}

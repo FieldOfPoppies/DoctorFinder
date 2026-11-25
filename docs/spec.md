@@ -41,7 +41,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 
 1. Open the page. If a PLZ was used before, its saved list is shown.
 2. Enter a 5-digit PLZ and press "Suchen".
-3. The app loads the therapists for that PLZ (fixture data in v0.1) and shows the table.
+3. The app loads the therapists for that PLZ from the bundled offline snapshot and shows the table.
 4. For each row the user can type notes, correct `Zeiten`, and tick `Erledigt`. Edits are saved immediately.
 5. The user can click the `Erledigt` column header to toggle sorting between "offen zuerst" and "erledigt zuerst".
 6. Entering another PLZ opens that PLZ's own list; returning to the first PLZ restores it with all edits.
@@ -52,7 +52,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | FR-1 | PLZ input | Accepts exactly 5 digits; other input shows a short German error and no search is started. |
-| FR-2 | Load doctors | Given a PLZ, `DoctorSource.search(plz)` returns doctors with `name`, `address`, `phone`, `specialty`, `sourceTimes`. In v0.1 the source is a fixture; a later adapter will use the KVS page. Assumption: the search sets `Art = Telefonische Erreichbarkeit (PT)`, because detail pages only show those times when that filter was used; this limits results to therapists with PT availability. |
+| FR-2 | Load doctors | Given a PLZ, `DoctorSource.search(plz)` returns doctors with `name`, `address`, `phone`, `specialty`, `sourceTimes`. In v0.1 the source is a bundled snapshot generated from the KVS page; updates ship with a new app release. The pilot covers the Dresden PLZs listed in `fixtures/plz-dresden.txt`. Assumption: PT times are merged from a search with `Art = Telefonische Erreichbarkeit (PT)`, because detail pages only show those times when that filter was used. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a detail link/id usable as a stable key. |
 | FR-4 | Per-PLZ lists | Lists are independent; switching PLZ never mixes doctors or edits between PLZs. |
 | FR-5 | Refresh within a PLZ | Assumption: matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list. |
@@ -101,7 +101,7 @@ A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOver
 
 - Toolchain: TypeScript + Vite + Vitest; vanilla DOM, no UI framework. Node is installed by the user (not by this repo).
 - Tests are written before implementation (red → green → refactor). Pure domain logic is tested with no DOM; UI tests are added once a DOM test environment is available.
-- The KVS search is a session-bound JSF/PrimeFaces POST form. Results are server-rendered with a `showDetail` POST button per row, not a plain link. A browser page cannot call it directly (CORS). Therefore v0.1 uses saved fixtures behind a `DoctorSource` interface; a small local/remote proxy adapter can be added later without changing the UI.
+- The KVS search is a session-bound JSF/PrimeFaces POST form. Results are server-rendered with a `showDetail` POST button per row, not a plain link. A browser page cannot call it directly (CORS). The app therefore bundles a dev-time generated snapshot behind a `DoctorSource` interface; a small local/remote proxy adapter can be added later without changing the UI.
 - No user data is sent to a server.
 
 ## 8. Open questions
