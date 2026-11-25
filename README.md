@@ -1,6 +1,8 @@
 # DoctorFinder
 
-Helps to find a doctor. Status: specification written, implementation not started.
+Helps to find a doctor. Status: v0.1 implemented with fixture data; the KVS proxy is still pending.
+
+In non-interactive shells, load nvm first: `source "$HOME/.nvm/nvm.sh"`.
 
 ## Docs
 

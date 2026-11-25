@@ -35,7 +35,7 @@ interface DoctorSource {
 ```
 
 - `FixtureSource` returns pre-parsed `DoctorRecord[]` from `fixtures/doctors/*.json` (generated from saved KVS HTML snapshots). It is deterministic and works offline.
-- `ProxySource` (later) calls a small HTTP endpoint `/api/doctors?plz=...`. The proxy owns the KVS session: GET the search page, carry `JSESSIONID` and `javax.faces.ViewState`, POST `searchForm:plz_input`, `searchForm:specialismRoot=...psychotherapist` and the checked day/time boxes, read the result table, then POST each row's `showDetail` button to read "Telefonische Erreichbarkeit (PT)".
+- `ProxySource` (later) calls a small HTTP endpoint `/api/doctors?plz=...`. The proxy owns the KVS session: GET the search page, carry `JSESSIONID` and `javax.faces.ViewState`, POST `searchForm:plz_input`, `searchForm:specialismRoot=...psychotherapist`, `searchForm:consultationType_input=1` ("Telefonische Erreichbarkeit (PT)") and the checked day/time boxes, read the result table, then POST each row's `showDetail` button to read "Telefonische Erreichbarkeit (PT)" from the detail page.
 - The UI and domain code do not change when the adapter changes.
 
 KVS markup facts observed on 2026-11-25:

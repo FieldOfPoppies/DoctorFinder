@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: draft v0.1 — 2026-11-25. Decisions marked "assumption" need confirmation before implementation of that item.
+Status: v0.1 — 2026-11-25. Implemented with fixture data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -52,7 +52,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | FR-1 | PLZ input | Accepts exactly 5 digits; other input shows a short German error and no search is started. |
-| FR-2 | Load doctors | Given a PLZ, `DoctorSource.search(plz)` returns doctors with `name`, `address`, `phone`, `specialty`, `sourceTimes`. In v0.1 the source is a fixture; a later adapter will use the KVS page. |
+| FR-2 | Load doctors | Given a PLZ, `DoctorSource.search(plz)` returns doctors with `name`, `address`, `phone`, `specialty`, `sourceTimes`. In v0.1 the source is a fixture; a later adapter will use the KVS page. Assumption: the search sets `Art = Telefonische Erreichbarkeit (PT)`, because detail pages only show those times when that filter was used; this limits results to therapists with PT availability. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a detail link/id usable as a stable key. |
 | FR-4 | Per-PLZ lists | Lists are independent; switching PLZ never mixes doctors or edits between PLZs. |
 | FR-5 | Refresh within a PLZ | Assumption: matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list. |

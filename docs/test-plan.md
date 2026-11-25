@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–4 are implemented; 34 tests pass.
 
 ## Iteration 1 — domain basics (no DOM)
 

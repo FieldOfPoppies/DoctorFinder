@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { makeRow, sortRows } from '../../src/domain/rows';
+import type { DoctorRecord, UserEdits } from '../../src/domain/types';
+
+const record: DoctorRecord = {
+  id: 'kvs-1',
+  name: 'Frau Dr. Muster',
+  address: 'Musterstraße 1, 01067 Dresden',
+  phone: '0351 123456',
+  specialty: 'Psychologische Psychotherapie',
+  sourceTimes: 'Mo–Fr 09:00–12:00',
+};
+
+const edits: UserEdits = {
+  notes: '',
+  timesOverride: null,
+  done: false,
+};
+
+describe('makeRow', () => {
+  it('uses the source times when there is no override', () => {
+    const row = makeRow(record, edits);
+    expect(row.zeiten).toBe('Mo–Fr 09:00–12:00');
+  });
+
+  it('uses the override when one exists', () => {
+    const row = makeRow(record, { ...edits, timesOverride: 'Di 16:00' });
+    expect(row.zeiten).toBe('Di 16:00');
+  });
+
+  it('keeps every displayed field', () => {
+    const row = makeRow(record, { ...edits, notes: 'Rückruf', done: true });
+    expect(row).toEqual({
+      id: 'kvs-1',
+      name: 'Frau Dr. Muster',
+      address: 'Musterstraße 1, 01067 Dresden',
+      phone: '0351 123456',
+      specialty: 'Psychologische Psychotherapie',
+      zeiten: 'Mo–Fr 09:00–12:00',
+      notes: 'Rückruf',
+      done: true,
+    });
+  });
+});
+
+describe('sortRows', () => {
+  const open = makeRow(record, edits);
+  const done = makeRow({ ...record, id: 'kvs-2' }, { ...edits, done: true });
+  const openAgain = makeRow({ ...record, id: 'kvs-3' }, edits);
+  const rows = [open, done, openAgain];
+
+  it('keeps the source order by default', () => {
+    expect(sortRows(rows, 'source')).toEqual(rows);
+  });
+
+  it('puts done rows first and keeps the order within each group', () => {
+    expect(sortRows(rows, 'doneFirst').map((row) => row.id)).toEqual([
+      'kvs-2',
+      'kvs-1',
+      'kvs-3',
+    ]);
+  });
+
+  it('puts open rows first and keeps the order within each group', () => {
+    expect(sortRows(rows, 'doneLast').map((row) => row.id)).toEqual([
+      'kvs-1',
+      'kvs-3',
+      'kvs-2',
+    ]);
+  });
+
+  it('does not mutate the input', () => {
+    const copy = [...rows];
+    sortRows(rows, 'doneFirst');
+    expect(rows).toEqual(copy);
+  });
+});
