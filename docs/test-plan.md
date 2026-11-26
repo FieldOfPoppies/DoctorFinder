@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–12 are implemented; the latest full run has 91 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–13 are implemented; the latest full run has 93 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -107,11 +107,18 @@ Tests are written before implementation. Names below are the intended test cases
 68. Editing the multiline `Zeiten` field stores semicolon-separated `timesOverride`.
 69. The `Umkreis` select has a visible label and rejects `1 km`.
 
+## Iteration 13 — KVS errors and clearer progress
+
+70. `parseKvsError` recognizes the KVS "Zu viele Suchergebnisse" page and returns the German limit message.
+71. The UI shows the KVS result-limit error text instead of an empty result.
+72. Streamed `details` progress carries the found page count; the UI shows `✓ N Ergebnisseiten gefunden` and `Arztdetails` as the current step.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
 - Two PLZs keep separate lists but reuse the same global doctor edits.
 - Refresh keeps edits and removes doctors no longer listed from that PLZ.
+- `01187` with `50 km` shows the KVS result-limit error instead of an empty table.
 - Notes, `Zeiten` and `Erledigt` edited in an exported CSV file appear on the matching doctors after import.
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.

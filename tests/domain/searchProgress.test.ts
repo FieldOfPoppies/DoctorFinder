@@ -5,7 +5,12 @@ describe('searchProgress', () => {
   it('labels the current step for visual display', () => {
     expect(progressLabel({ phase: 'connect' })).toContain('Verbindung zur KVS');
     expect(progressLabel({ phase: 'list', current: 2, total: 3 })).toContain('2/3');
-    expect(progressLabel({ phase: 'details', current: 12, total: 54 })).toContain('12/54');
+    expect(progressLabel({ phase: 'details', current: 12, total: 54 })).toContain(
+      'Arztdetails 12/54',
+    );
+    expect(progressLabel({ phase: 'details', current: 12, total: 54 })).not.toContain(
+      'Detailseite',
+    );
   });
 
   it('announces only meaningful phase changes', () => {

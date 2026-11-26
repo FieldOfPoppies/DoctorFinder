@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { actionUrl, ajaxViewState, enableUmkreisFields, paginationFields, searchFields } from '../../server/kvs.ts';
+import {
+  actionUrl,
+  ajaxViewState,
+  enableUmkreisFields,
+  paginationFields,
+  parseKvsError,
+  searchFields,
+} from '../../server/kvs.ts';
 import { readFileSync } from 'node:fs';
 
 const searchHtml = `<form id="searchForm" action="/arztsuche/pages/search.jsf;jsessionid=abc"><input name="javax.faces.ViewState" value="v1"><input name="searchForm:lastName" value=""></form>`;
@@ -32,6 +39,17 @@ describe('KVS form serialization', () => {
 
   it('posts to the search URL without jsessionid', () => {
     expect(actionUrl(searchHtml, 'searchForm')).toBe('https://frigg.kvs-sachsen.de/arztsuche/pages/search.jsf');
+  });
+
+  it('detects the KVS too-many-results error', () => {
+    const errorHtml = `
+      <div>Zu viele Suchergebnisse gefunden</div>
+      <div>Ihre Suchanfrage lieferte mehr als 100 Treffer.</div>
+      <div>Bitte schränken Sie die Suchkriterien stärker ein.</div>
+    `;
+    expect(parseKvsError(errorHtml)).toBe(
+      'Zu viele Suchergebnisse gefunden: Ihre Suchanfrage lieferte mehr als 100 Treffer. Bitte schränken Sie die Suchkriterien stärker ein.',
+    );
   });
 
   it('builds the PrimeFaces pagination request', () => {

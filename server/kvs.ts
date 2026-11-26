@@ -47,6 +47,19 @@ export function ajaxViewState(xml: string): string {
   return match?.[1] ?? '';
 }
 
+export function parseKvsError(html: string): string | null {
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!/Zu viele Suchergebnisse gefunden/i.test(text) || !/mehr als 100 Treffer/i.test(text)) {
+    return null;
+  }
+  return 'Zu viele Suchergebnisse gefunden: Ihre Suchanfrage lieferte mehr als 100 Treffer. Bitte schränken Sie die Suchkriterien stärker ein.';
+}
+
 export function actionUrl(html: string, formId: string): string {
   const { document } = parseHTML(html);
   const action = attr(document.querySelector(`form[id="${formId}"]`), 'action');
@@ -187,6 +200,7 @@ class KvsSession {
     formHtml: string,
     state: string,
     rows: ReturnType<typeof parseListPage>['rows'],
+    pages?: number,
   ): Promise<DoctorRecord[]> {
     const base = { ...formFields(formHtml, 'listForm'), 'javax.faces.ViewState': state };
     const doctors: DoctorRecord[] = [];
@@ -194,7 +208,7 @@ class KvsSession {
       const detailHtml = await this.request(url, { ...base, [row.detailButton]: '' });
       const parsed = parseDoctorDetail(detailHtml, 'pending');
       if (parsed) doctors.push({ ...parsed, id: doctorId(parsed) });
-      this.onProgress?.({ phase: 'details', current: index + 1, total: rows.length });
+      this.onProgress?.({ phase: 'details', current: index + 1, total: rows.length, pages });
       await delay(this.signal);
     }
     return doctors;
@@ -217,22 +231,34 @@ class KvsSession {
       await delay(this.signal);
     }
     const listHtml = await this.request(actionUrl(initial, 'searchForm'), fields);
+    const listError = parseKvsError(listHtml);
+    if (listError) throw new Error(listError);
     await delay(this.signal);
     const listUrl = actionUrl(listHtml, 'listForm');
     const first = parseListPage(listHtml);
     const pages = Math.max(1, Math.ceil(first.rowCount / PAGE_SIZE));
     this.onProgress?.({ phase: 'list', current: 1, total: pages });
     let state = viewState(listHtml);
-    const doctors = await this.fetchDetails(listUrl, listHtml, state, first.rows);
+    const doctors = await this.fetchDetails(listUrl, listHtml, state, first.rows, pages);
     for (let pageNumber = 2; pageNumber <= pages; pageNumber += 1) {
       const xml = await this.request(
         listUrl,
         paginationFields(listHtml, (pageNumber - 1) * PAGE_SIZE, state),
       );
       const page = { html: paginatorHtml(xml), state: paginatorState(xml) };
+      const pageError = parseKvsError(page.html);
+      if (pageError) throw new Error(pageError);
       state = page.state || state;
       this.onProgress?.({ phase: 'list', current: pageNumber, total: pages });
-      doctors.push(...(await this.fetchDetails(listUrl, listHtml, state, parseListPage(page.html).rows)));
+      doctors.push(
+        ...(await this.fetchDetails(
+          listUrl,
+          listHtml,
+          state,
+          parseListPage(page.html).rows,
+          pages,
+        )),
+      );
       await delay(this.signal);
     }
     if (process.env.DEBUG) {

@@ -330,6 +330,23 @@ describe('mountApp', () => {
     expect(document.querySelector('.message')!.textContent).toContain('KVS nicht erreichbar');
   });
 
+  it('shows the KVS too-many-results error text', async () => {
+    document.body.innerHTML = '';
+    const storage: AppStorage = {
+      load: () => ({ state: createEmptyState(), valid: true }),
+      save: () => true,
+    };
+    const error =
+      'Zu viele Suchergebnisse gefunden: Ihre Suchanfrage lieferte mehr als 100 Treffer. Bitte schränken Sie die Suchkriterien stärker ein.';
+    mountApp(document.body, {
+      source: { search: async () => Promise.reject(new Error(error)) },
+      storage,
+    });
+
+    await submitPlz('01067');
+    expect(document.querySelector('.message')!.textContent).toContain(error);
+  });
+
   it('shows only the rows of the active PLZ', async () => {
     setup({
       '01067': [doctor('kvs-1', 'Frau Dresden')],
@@ -431,9 +448,13 @@ describe('mountApp', () => {
       phase: 'details',
       current: 12,
       total: 54,
+      pages: 8,
     });
 
-    expect(document.querySelector('.progress-detail')!.textContent).toContain('12/54');
+    expect(document.querySelector('.progress-detail')!.textContent).toContain('Arztdetails 12/54');
+    expect(document.querySelector('.progress-summary')!.textContent).toContain(
+      '8 Ergebnisseiten gefunden',
+    );
     expect(document.querySelector<HTMLElement>('.progress-fill')!.style.width).toBe('22%');
     expect(document.querySelector('.message')!.textContent).not.toContain('12/54');
 

@@ -81,6 +81,7 @@ const template = `
         <div class="loading-copy">
           <strong class="loading-title">Suche läuft …</strong>
           <p class="loading-hint">KVS wird seitenweise abgefragt. Bei Umkreissuche kann das 1–2 Minuten dauern.</p>
+          <p class="progress-summary" hidden><span class="progress-check" aria-hidden="true">✓</span><span class="progress-summary-text"></span></p>
           <div class="progress-track" hidden><div class="progress-fill"></div></div>
           <p class="progress-detail" aria-hidden="true"></p>
         </div>
@@ -269,6 +270,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
+  const progressSummary = root.querySelector<HTMLElement>('.progress-summary')!;
+  const progressSummaryText = root.querySelector<HTMLElement>('.progress-summary-text')!;
   const progressTrack = root.querySelector<HTMLElement>('.progress-track')!;
   const progressFill = root.querySelector<HTMLElement>('.progress-fill')!;
   const progressDetail = root.querySelector<HTMLElement>('.progress-detail')!;
@@ -309,6 +312,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     loadingPanel.hidden = false;
     results.setAttribute('aria-busy', 'true');
     cancelButton.disabled = false;
+    progressSummary.hidden = true;
+    progressSummaryText.textContent = '';
     progressTrack.hidden = true;
     progressFill.style.width = '0%';
     progressDetail.textContent = '';
@@ -333,6 +338,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   function applyProgress(progress: SearchProgress): void {
     progressDetail.textContent = progressLabel(progress);
+    if (progress.pages && progress.pages > 0) {
+      progressSummary.hidden = false;
+      progressSummaryText.textContent = `${progress.pages} ${progress.pages === 1 ? 'Ergebnisseite' : 'Ergebnisseiten'} gefunden`;
+    }
     const percent = progressPercent(progress);
     progressTrack.hidden = percent === null;
     if (percent !== null) progressFill.style.width = `${percent}%`;

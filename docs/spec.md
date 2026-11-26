@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: v0.7 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.8 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -54,7 +54,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | FR-1 | PLZ input | Accepts exactly 5 digits; other input shows a short German error and no search is started. |
-| FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are read from each doctor's detail page. A server or KVS failure shows a short German error in the UI. |
+| FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are read from each doctor's detail page. A server or KVS failure shows a short German error in the UI; KVS result-limit errors such as `Zu viele Suchergebnisse gefunden … mehr als 100 Treffer` are detected and shown to the user. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a stable composite key. |
 | FR-4 | Per-PLZ lists | Each PLZ has its own ordered list of doctor ids; switching PLZ never shows another PLZ's rows. Edits are global by doctor id. |
 | FR-5 | Refresh within a PLZ | Matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list but stay in the global registry. |
@@ -66,7 +66,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. During loading the results region is `aria-busy` and one polite status region announces phase changes. |
 | FR-12 | Umkreis | The labelled search form offers the KVS radii `-SAXONY-` (`[leer]`), `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50` km. `1 km` is omitted because KVS rejects it. The selected value is sent to the API, validated, shown in the query summary and applied to the KVS search. |
 | FR-13 | Loading visibility | While a search runs the UI shows a spinner, textual hint, elapsed time, skeleton rows and an `Abbrechen` button. The animation is decorative and reduced-motion settings are respected. |
-| FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Detailseite 12/54 wird gelesen …`. Screen readers receive phase announcements, not every counted detail. |
+| FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Arztdetails 12/54 werden gelesen …`. A separate completed line shows the found pages, e.g. `✓ 8 Ergebnisseiten gefunden`. Screen readers receive phase announcements, not every counted detail. |
 | FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
 | FR-16 | CSV backup | `CSV export` writes the visible rows with columns `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Erledigt` state to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
 | FR-17 | Visible form labels | Both `PLZ` and `Umkreis` selects/inputs have visible labels. |

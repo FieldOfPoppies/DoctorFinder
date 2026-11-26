@@ -6,6 +6,7 @@ export interface SearchProgress {
   phase: SearchPhase;
   current?: number;
   total?: number;
+  pages?: number;
 }
 
 export interface SearchResultPayload {
@@ -29,15 +30,15 @@ export function progressLabel(progress: SearchProgress): string {
     return 'Ergebnisliste wird gelesen …';
   }
   if (progress.current && progress.total) {
-    return `Detailseite ${progress.current}/${progress.total} wird gelesen …`;
+    return `Arztdetails ${progress.current}/${progress.total} werden gelesen …`;
   }
-  return 'Detailseiten werden gelesen …';
+  return 'Arztdetails werden gelesen …';
 }
 
 export function progressAnnouncement(progress: SearchProgress): string {
   if (progress.phase === 'connect') return 'Suche läuft: Verbindung zur KVS wird aufgebaut.';
   if (progress.phase === 'list') return 'Suche läuft: Ergebnisliste wird gelesen.';
-  return 'Suche läuft: Detailseiten werden gelesen.';
+  return 'Suche läuft: Arztdetails werden gelesen.';
 }
 
 export function progressPercent(progress: SearchProgress): number | null {
