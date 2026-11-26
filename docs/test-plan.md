@@ -158,5 +158,6 @@ Tests are written before implementation. Names below are the intended test cases
 - With a filter active, CSV/JSON export still contains every doctor for that PLZ and the full `Zeiten` text.
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
+- On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

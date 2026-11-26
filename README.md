@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.11.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.12.
 
 ## Features
 
@@ -13,6 +13,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV import restores notes, `Zeiten` and `Erledigt` state by matching name, address and phone.
 - Browser-local profiles with named creation, selection and deletion into an internal trash list.
 - Wrapping `Notizen` textarea and locally resizable table columns.
+- One-click Windows starter that installs, builds, serves, and opens the page.
 
 ## Docs
 
@@ -22,6 +23,10 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - [Test plan](docs/test-plan.md)
 
 ## Setup
+
+### Windows quick start
+
+Double-click `start-doctorfinder.bat`. Node.js 22+ must already be installed. The first run installs dependencies and builds the page; later runs only build and start the server. A browser opens at `http://localhost:3000` automatically. Keep the command window open while using DoctorFinder, and close it to stop the server. If a step fails, the window stays open with the error message.
 
 Requires Node 22+ and npm. Installed by the user; this repo makes no system changes.
 

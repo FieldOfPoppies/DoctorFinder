@@ -149,3 +149,13 @@ Context: the single-line `Notizen` input was too narrow for realistic notes, and
 Decision: render `Notizen` as a two-row soft-wrapping textarea with a 12rem minimum column width instead of the former 8rem single-line input. Use a fixed-layout `colgroup` with labelled resize handles on every header cell; handles support pointer dragging and ArrowLeft/ArrowRight, with Shift for larger steps and Home to reset a column. Column widths are view-only state for the current mount and never change stored or exported data.
 
 Consequences: notes can contain several readable lines without horizontal scrolling, and users can widen or narrow any column locally. The handles add small focusable elements to the table headers, so tests and styles keep the header labels intact while exposing `aria-label` text for assistive technology.
+
+## ADR-016 — Double-click Windows starter
+
+Date: 2026-11-26. Status: accepted.
+
+Context: a non-technical user should be able to start the app without typing commands in a terminal. The repo already requires Node 22+, a one-time dependency install, a Vite build, and a server that serves the built page.
+
+Decision: add `start-doctorfinder.bat` at the repo root. The batch file changes to its own directory, checks Node.js, runs `npm ci` when `node_modules` is missing, builds with `npm run build`, sets `NODE_ENV=production`, starts `node server.ts`, and opens `http://localhost:3000` after a short delay. The launcher uses explicit `set` instead of `npm start` because that script uses POSIX environment-variable syntax. Failures keep the window open with an error message and pause.
+
+Consequences: Windows users get a true one-click workflow after installing Node.js once; no system paths or global packages are changed. The script assumes port 3000 is free and the Node install is on `PATH`; manual `npm run dev` remains available for development.

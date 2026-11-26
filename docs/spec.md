@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: v0.11 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.12 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -73,6 +73,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-18 | Zeiten filter and sort | The `Wochentag` select keeps only doctors with a matching parseable entry, shows only that weekday's line(s) in the cell, highlights text-filter matches, and applies time-ascending order. The `Zeiten` header toggles ascending/descending start-time order with `aria-sort`. Effective filter and sort state is visible outside the table and can be cleared. |
 | FR-19 | Profiles | The labelled profile selector lists active browser-local profiles. A new profile is created from a user-entered display name and starts with empty state; it stays selected until another profile is chosen. Deleting the selected profile moves it to an internal trash list, removes it from the selector, and selects another active profile or a fresh `Standard` profile. No user management, restore/empty trash UI, or server-side profile storage is included. |
 | FR-20 | Readable cells | The `Notizen` cell is a wrapping textarea about 50% wider than the former single-line input. All columns have labelled resize handles that can be dragged or operated with arrow keys; widths are local view state and do not alter export data. |
+| FR-21 | Windows launcher | A double-clickable Windows batch script starts the app from its own folder, checks Node.js, installs dependencies on first run, builds the page, starts the production server on port 3000, and opens the browser automatically. Errors stay visible in the command window. |
 
 ## 6. Data model
 
