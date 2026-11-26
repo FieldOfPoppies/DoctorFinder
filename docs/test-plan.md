@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–9 are implemented; 75 tests pass.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–12 are implemented; the latest full run has 90 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -12,12 +12,12 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 2 — state and persistence mapping
 
-6. `createEmptyState` returns a valid v1 state with no lists.
-7. `mergeRefresh` adds new doctors for a PLZ and keeps edits for ids still present.
-8. `mergeRefresh` drops doctors no longer returned for that PLZ (assumption FR-5).
+6. `createEmptyState` returns a valid v2 state with global maps and no lists.
+7. `mergeRefresh` upserts doctors/edits globally and sets a PLZ's `doctorIds`.
+8. `mergeRefresh` drops doctors no longer returned from that PLZ's `doctorIds` (FR-5).
 9. `mergeRefresh` does not affect another PLZ's list.
 10. `updateEdits` changes only one doctor's notes/times/done and leaves other edits intact.
-11. `parseState` accepts a valid saved state and rejects/ignores corrupt JSON and unknown versions.
+11. `parseState` accepts v2, migrates v1 and rejects/ignores corrupt JSON and unknown versions.
 
 ## Iteration 3 — source adapter and fixtures
 
@@ -27,7 +27,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 4 — UI (requires DOM test environment)
 
-15. Rendering a PLZ list shows all seven headers in the specified order.
+15. Rendering a PLZ list shows all seven headers in the specified order (`Zeiten` third).
 16. Editing notes triggers a store write with the new value.
 17. Ticking `Erledigt` updates the checkbox and store.
 18. Clicking the `Erledigt` header toggles `aria-sort` and row order.
@@ -63,7 +63,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 8 — Umkreis dropdown
 
-39. `UMKREIS_OPTIONS` and `umkreisLabel` cover the KVS values from `[leer]` to `50 km`.
+39. `UMKREIS_OPTIONS` and `umkreisLabel` cover the KVS values from `[leer]` to `50 km` and omit the rejected `1 km`.
 40. `searchFields` sends the requested `searchForm:distance_input` and defaults to `-SAXONY-`.
 41. `enableUmkreisFields` builds the PrimeFaces `itemSelect` request; `ajaxViewState` reads the updated ViewState.
 42. `HttpSource.search` sends `umkreis` in the query string; the UI passes the selected dropdown value and shows its label.
@@ -82,10 +82,37 @@ Tests are written before implementation. Names below are the intended test cases
 52. Streamed progress updates the progress bar and visual detail text without filling the live status region with every detail.
 53. Manual: `curl -N -H 'Accept: application/x-ndjson' 'http://localhost:3000/api/doctors?plz=01187&umkreis=3'` streams progress events before the result; a plain request still returns one JSON object.
 
+## Iteration 10 — global doctor registry
+
+54. `createEmptyState` returns version 2 with `doctors`, `edits` and `lists`.
+55. `mergeRefresh` upserts global doctors/edits and stores only `doctorIds` per PLZ.
+56. `updateEdits(state, id, patch)` works without a PLZ argument and preserves other edits.
+57. `parseState` migrates version 1 lists into the global registry and merges duplicate edits.
+58. UI keeps notes when the same doctor is returned by a new search or found under another PLZ.
+
+## Iteration 11 — CSV backup import
+
+59. `parseDoctorCsv` reads the exported columns into `CsvDoctor` records.
+60. `parseDoctorCsv` keeps commas, quotes and line breaks inside quoted fields and accepts semicolon delimiters.
+61. `parseDoctorCsv` rejects a file without the expected columns.
+62. UI import applies CSV notes to matching doctors, including replacing an existing local note.
+63. UI import adds unknown CSV doctors to the active PLZ or the PLZ in their address, and reports the count.
+64. UI import shows the German error from an invalid CSV file.
+
+## Iteration 12 — Zeiten and form labels
+
+65. The table headers are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
+66. The `Zeiten` cell is a plain-styled textarea that displays semicolon-separated times on separate lines and sizes rows/cols to the content.
+67. Editing the multiline `Zeiten` field stores semicolon-separated `timesOverride`.
+68. The `Umkreis` select has a visible label and rejects `1 km`.
+
 ## Acceptance checks (manual)
 
-- Notes, times and `Erledigt` survive page reload.
-- Two PLZs keep separate lists.
-- Refresh keeps edits and removes doctors no longer listed.
+- Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
+- Two PLZs keep separate lists but reuse the same global doctor edits.
+- Refresh keeps edits and removes doctors no longer listed from that PLZ.
+- Notes edited in an exported CSV file appear on the matching doctors after import.
+- CSV import also works into empty local storage when addresses contain a PLZ.
+- `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - App is usable with keyboard only and with large text.
-- `npm test` and `npm run build` pass after every iteration.
+- `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

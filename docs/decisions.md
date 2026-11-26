@@ -12,13 +12,13 @@ Consequences: the app is testable and offline-capable immediately; real-data beh
 
 ## ADR-002 — One independent list per PLZ
 
-Date: 2026-11-25. Status: accepted.
+Date: 2026-11-25. Status: superseded by ADR-011.
 
 Context: users may track calls in more than one area.
 
-Decision: `AppState.lists` is keyed by PLZ; no data is shared between lists. Switching PLZ switches the whole view.
+Decision: `AppState.lists` is keyed by PLZ; each list holds the ordered doctor ids for that area. Switching PLZ switches the whole view.
 
-Consequences: simple mental model and simple storage; no cross-PLZ duplicate detection in v0.1.
+Consequences: simple mental model; edit sharing by doctor identity was added in ADR-011.
 
 ## ADR-003 — TypeScript + Vite + Vitest, vanilla DOM
 
@@ -36,7 +36,7 @@ Date: 2026-11-25. Status: accepted.
 
 Context: refreshing a PLZ replaces doctor data but must not delete notes, corrected times or call status.
 
-Decision: store `DoctorRecord` and `UserEdits` maps separately and join them only in the view model.
+Decision: store `DoctorRecord` and `UserEdits` maps separately and join them only in the view model. Since ADR-011 both maps are global, not nested inside a PLZ list.
 
 Consequences: refresh is a pure merge keyed by doctor id; an edit override of `null` means "use the source value".
 
@@ -46,9 +46,9 @@ Date: 2026-11-25. Status: accepted, open for revision.
 
 Context: target users are German-speaking and the request listed exact column names.
 
-Decision: UI strings are German; column headers are exactly `Erledigt`, `Notizen`, `Name`, `Adress`, `Phone`, `Fachgebiet`, `Zeiten`.
+Decision: UI strings are German; column headers are exactly `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
 
-Consequences: consistent with the request; "Adress"/"Phone" are not idiomatic German and are listed as an open question in the spec.
+Consequences: consistent with the request and puts editable phone availability next to notes; "Adress"/"Phone" are not idiomatic German and are listed as an open question in the spec.
 
 ## ADR-006 — Offline snapshot instead of a runtime proxy
 
@@ -88,7 +88,7 @@ Context: the KVS search form has an `Umkreis` select, but it starts disabled. Su
 
 Decision: the UI sends an explicit `umkreis` query parameter to `/api/doctors`; `server.ts` validates it against the KVS values. For a non-default radius `server/kvs.ts` first sends the `itemSelect` request, adopts the returned ViewState, then runs the single search with the radius.
 
-Consequences: `01187` with `3 km` returns 53 results after deduplication instead of 21 with `[leer]`. KVS can omit very small radii for large city centers; the app passes through whatever KVS accepts rather than maintaining a second radius table.
+Consequences: `01187` with `3 km` returns 53 results after deduplication instead of 21 with `[leer]`. The UI labels the select and omits `1 km` because KVS rejects it; valid radii are passed through to KVS.
 
 ## ADR-010 — Honest loading state with streamed progress
 
@@ -99,3 +99,23 @@ Context: a live KVS radius search walks many result and detail pages and can tak
 Decision: keep `/api/doctors` as the single endpoint and negotiate `Accept: application/x-ndjson`. The server emits real `progress` events for connect, list and detail pages, followed by one `result` or `error` event; plain clients still receive JSON. The UI shows a spinner, hint, elapsed time, `Abbrechen` button and a progress bar once totals are known, marks the results region `aria-busy`, and announces only phase changes through one polite status region.
 
 Consequences: users see both that work is happening and what step is running, and can cancel an expensive search. The NDJSON parser and event types add a small amount of client/server complexity. Progress percentages are omitted until KVS totals are known, so the UI never invents completion. Research: https://www.nngroup.com/articles/progress-indicators/ , https://www.nngroup.com/articles/skeleton-screens/ , https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22.html .
+
+## ADR-011 — Global doctor registry with composite id
+
+Date: 2026-11-26. Status: accepted, supersedes ADR-002.
+
+Context: notes and `Zeiten` disappeared after a new search. Edits were nested inside each PLZ list and keyed by a stored id; a changed KVS key or a doctor found under another PLZ made them unreachable. The user proposed a global list keyed by name.
+
+Decision: keep global `doctors` and `edits` maps keyed by the composite id hash of name+address+phone. Version 2 `lists[plz]` stores only `doctorIds` and `updatedAt`. `parseState` migrates version 1 by merging all list-local doctors/edits into the global maps. Raw names are not used as keys because they are not unique.
+
+Consequences: edits follow a doctor across searches and PLZs; refresh no longer loses notes because of a changed stored id. A changed name/address/phone still creates a new identity, so CSV backup import fills notes only when the composite identity matches.
+
+## ADR-012 — CSV as a one-way note backup
+
+Date: 2026-11-26. Status: accepted.
+
+Context: local storage can be cleared, and the user wants a simple backup path without a server account.
+
+Decision: CSV export writes the visible rows in table order. CSV import accepts comma or semicolon delimiters, parses quoted fields and embedded line breaks, matches rows by the same composite identity, applies CSV notes to matching doctors, adds unknown doctors to the active PLZ or the PLZ parsed from their address, and leaves times overrides and `Erledigt` state untouched.
+
+Consequences: notes edited in an exported file are actually restored on import, and a backup can be imported into empty local storage. Because import intentionally replaces notes, users should keep a second copy of important local notes before importing an older file. `Zeiten` is stored semicolon-separated in CSV but displayed one timespan per line in a plain, content-sized field.

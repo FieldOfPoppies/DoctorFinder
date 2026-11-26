@@ -30,13 +30,14 @@ export type SortMode = 'source' | 'doneFirst' | 'doneLast';
 
 export interface PlzList {
   plz: string;
-  doctors: Record<DoctorId, DoctorRecord>;
-  edits: Record<DoctorId, UserEdits>;
+  doctorIds: DoctorId[];
   updatedAt: string;
 }
 
 export interface AppState {
-  version: 1;
+  version: 2;
+  doctors: Record<DoctorId, DoctorRecord>;
+  edits: Record<DoctorId, UserEdits>;
   lists: Record<string, PlzList>;
 }
 

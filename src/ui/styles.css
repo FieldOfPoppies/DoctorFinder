@@ -58,6 +58,11 @@ a {
   white-space: nowrap;
 }
 
+.topbar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -174,7 +179,17 @@ h1 {
 .search-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 0.5rem;
+}
+
+.plz-form .field {
+  display: flex;
+  flex-direction: column;
+}
+
+.plz-form .field label {
+  margin-bottom: 0.375rem;
 }
 
 .plz-form input {
@@ -401,6 +416,12 @@ td:first-child {
   width: 5rem;
 }
 
+th:nth-child(3),
+td:nth-child(3) {
+  width: max-content;
+  min-width: 12rem;
+}
+
 th:last-child,
 td:last-child {
   padding-right: 1rem;
@@ -458,6 +479,33 @@ input[type="text"]:focus {
   border-color: #0f766e;
   background: #fff;
   outline: none;
+}
+
+textarea.times {
+  width: auto;
+  min-width: 12rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
+textarea.times:hover,
+textarea.times:focus {
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+textarea.times:focus-visible {
+  outline: 1px solid #0f766e;
+  outline-offset: 2px;
 }
 
 input[type="checkbox"] {

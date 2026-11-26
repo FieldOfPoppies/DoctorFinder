@@ -1,17 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
+import { doctorId } from '../../src/data/doctorId';
 import type { DoctorSource, SearchOptions } from '../../src/data/source';
 import { createEmptyState } from '../../src/domain/state';
 import type { AppState, DoctorRecord } from '../../src/domain/types';
 import { mountApp } from '../../src/ui/app';
 import type { AppStorage } from '../../src/ui/storage';
 
-const doctor = (id: string, name: string): DoctorRecord => ({
+const doctor = (id: string, name: string, times = 'Mo 09:00'): DoctorRecord => ({
   id,
   name,
   address: `${id} Musterstraße`,
   phone: '0351 123456',
   specialty: 'Psychotherapie',
-  sourceTimes: 'Mo 09:00',
+  sourceTimes: times,
 });
 
 function setup(byPlz: Record<string, DoctorRecord[]>) {
@@ -68,6 +69,21 @@ async function dispatchSubmit(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+async function importCsvText(text: string): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>('.import-csv')!;
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    value: [new File([text], 'backup.csv', { type: 'text/csv' })],
+  });
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+const csvHeader = '"Erledigt","Notizen","Zeiten","Name","Adress","Phone","Fachgebiet"';
+
+const csvRow = (note: string, name: string, address: string, phone: string): string =>
+  `"nein","${note}","Mo 09:00","${name}","${address}","${phone}","Psychotherapie"`;
+
 const names = () =>
   Array.from(document.querySelectorAll('tbody tr .name')).map((cell) => cell.textContent?.trim());
 
@@ -76,7 +92,7 @@ describe('mountApp', () => {
     setup({});
     expect(
       Array.from(document.querySelectorAll('thead th')).map((header) => header.textContent?.trim()),
-    ).toEqual(['Erledigt', 'Notizen', 'Name', 'Adress', 'Phone', 'Fachgebiet', 'Zeiten']);
+    ).toEqual(['Erledigt', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
   });
 
   it('saves notes as they are typed', async () => {
@@ -89,7 +105,131 @@ describe('mountApp', () => {
 
     expect(save).toHaveBeenCalled();
     const saved = save.mock.calls.at(-1)![0];
-    expect(saved.lists['01067'].edits['kvs-1'].notes).toBe('Rückruf');
+    expect(saved.edits['kvs-1'].notes).toBe('Rückruf');
+  });
+
+  it('shows Zeiten on separate lines and stores semicolons', async () => {
+    const doctorWithTimes = doctor('kvs-1', 'Frau Muster', 'Mo 09:00; Di 10:00');
+    const { save } = setup({ '01067': [doctorWithTimes] });
+    await submitPlz('01067');
+
+    const times = document.querySelector<HTMLTextAreaElement>('tbody .times')!;
+    expect(times.tagName).toBe('TEXTAREA');
+    expect(times.value).toBe('Mo 09:00\nDi 10:00');
+
+    times.value = 'Mi 11:00\nDo 12:00';
+    times.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(save.mock.calls.at(-1)![0].edits['kvs-1'].timesOverride).toBe('Mi 11:00; Do 12:00');
+  });
+
+  it('sizes the Zeiten field to its visible lines', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'Frau Muster', 'Mo 09:00:00 bis 12:00; Di 14:00 bis 17:00')],
+    });
+    await submitPlz('01067');
+
+    const times = document.querySelector<HTMLTextAreaElement>('tbody .times')!;
+    expect(Number(times.rows)).toBe(2);
+    expect(Number(times.cols)).toBeGreaterThan(16);
+  });
+
+  it('keeps notes when the same doctor is returned by another search', async () => {
+    const results: Record<string, DoctorRecord[]> = { '01067': [doctor('kvs-1', 'Frau Muster')] };
+    const { save } = setup(results);
+    await submitPlz('01067');
+
+    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    notes.value = 'Rückruf';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+
+    results['01067'] = [{ ...doctor('kvs-1', 'Frau Muster'), sourceTimes: 'Neue Zeiten' }];
+    await submitPlz('01067');
+
+    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+    expect(save.mock.calls.at(-1)![0].edits['kvs-1'].notes).toBe('Rückruf');
+  });
+
+  it('reuses notes for a doctor found in another PLZ', async () => {
+    const shared = doctor('kvs-1', 'Frau Muster');
+    setup({ '01067': [shared], '04109': [shared] });
+    await submitPlz('01067');
+
+    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    notes.value = 'Rückruf';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+
+    await submitPlz('04109');
+    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+  });
+
+  it('imports notes from CSV and adds unknown doctors', async () => {
+    const record: DoctorRecord = {
+      id: '',
+      name: 'Frau Backup',
+      address: 'Musterstraße 1',
+      phone: '0351 123456',
+      specialty: 'Psychotherapie',
+      sourceTimes: 'Mo 09:00',
+    };
+    const withId: DoctorRecord = { ...record, id: doctorId(record) };
+    const { save } = setup({ '01067': [withId] });
+    await submitPlz('01067');
+
+    await importCsvText(
+      [
+        csvHeader,
+        csvRow('Rückruf aus Backup', record.name, record.address, record.phone),
+        csvRow('Neue Notiz', 'Herr Restore', 'Andere Straße 2', '0351 999999'),
+      ].join('\n'),
+    );
+
+    const saved = save.mock.calls.at(-1)![0];
+    expect(saved.edits[withId.id].notes).toBe('Rückruf aus Backup');
+    expect(Object.values(saved.doctors).some((doctor) => doctor.name === 'Herr Restore')).toBe(true);
+    expect(document.querySelector('.message')!.textContent).toContain('2 Notizen importiert');
+  });
+
+  it('replaces an existing local note with the imported note', async () => {
+    const record: DoctorRecord = {
+      id: '',
+      name: 'Frau Backup',
+      address: 'Musterstraße 1',
+      phone: '0351 123456',
+      specialty: 'Psychotherapie',
+      sourceTimes: 'Mo 09:00',
+    };
+    const withId: DoctorRecord = { ...record, id: doctorId(record) };
+    const { save } = setup({ '01067': [withId] });
+    await submitPlz('01067');
+
+    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    notes.value = 'Lokal';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+
+    await importCsvText(
+      [csvHeader, csvRow('Backup', record.name, record.address, record.phone)].join('\n'),
+    );
+
+    expect(save.mock.calls.at(-1)![0].edits[withId.id].notes).toBe('Backup');
+    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Backup');
+  });
+
+  it('imports into fresh storage using the address PLZ', async () => {
+    const { save } = setup({});
+    await importCsvText(
+      [csvHeader, csvRow('Rückruf', 'Frau Neu', '01067 Musterstraße 1', '0351 777777')].join('\n'),
+    );
+
+    const saved = save.mock.calls.at(-1)![0];
+    expect(saved.lists['01067'].doctorIds).toHaveLength(1);
+    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+  });
+
+  it('reports an invalid CSV file', async () => {
+    setup({});
+    await importCsvText('"foo"\n"bar"');
+    expect(document.querySelector('.message')!.textContent).toContain('Ungültige CSV-Datei.');
   });
 
   it('saves the done state and updates the checkbox', async () => {
@@ -101,7 +241,7 @@ describe('mountApp', () => {
     done.dispatchEvent(new Event('change', { bubbles: true }));
 
     const saved = save.mock.calls.at(-1)![0];
-    expect(saved.lists['01067'].edits['kvs-1'].done).toBe(true);
+    expect(saved.edits['kvs-1'].done).toBe(true);
     expect(document.querySelector<HTMLInputElement>('tbody .done')!.checked).toBe(true);
   });
 
@@ -172,6 +312,16 @@ describe('mountApp', () => {
 
     await submitPlz('04109');
     expect(names()).toEqual(['Herr Leipzig']);
+  });
+
+  it('labels the Umkreis select and hides unsupported radii', () => {
+    setup({});
+    expect(document.querySelector('label[for="umkreis"]')?.textContent).toBe('Umkreis');
+    expect(
+      Array.from(document.querySelectorAll<HTMLOptionElement>('#umkreis option')).map(
+        (option) => option.value,
+      ),
+    ).not.toContain('1');
   });
 
   it('passes the selected Umkreis to the source', async () => {

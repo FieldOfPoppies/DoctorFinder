@@ -5,6 +5,7 @@ describe('Umkreis', () => {
   it('accepts only the KVS dropdown values', () => {
     expect(isUmkreis(DEFAULT_UMKREIS)).toBe(true);
     expect(isUmkreis('10')).toBe(true);
+    expect(isUmkreis('1')).toBe(false);
     expect(isUmkreis('7')).toBe(false);
   });
 

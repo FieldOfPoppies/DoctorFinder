@@ -1,6 +1,5 @@
 export const UMKREIS_OPTIONS = [
   { value: '-SAXONY-', label: '[leer]' },
-  { value: '1', label: '1 km' },
   { value: '3', label: '3 km' },
   { value: '5', label: '5 km' },
   { value: '10', label: '10 km' },

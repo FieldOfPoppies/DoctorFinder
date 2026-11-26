@@ -3,7 +3,6 @@ import type {
   DoctorId,
   DoctorRecord,
   ParseResult,
-  PlzList,
   UserEdits,
 } from './types';
 
@@ -12,7 +11,7 @@ function createEdits(): UserEdits {
 }
 
 export function createEmptyState(): AppState {
-  return { version: 1, lists: {} };
+  return { version: 2, doctors: {}, edits: {}, lists: {} };
 }
 
 export function mergeRefresh(
@@ -21,46 +20,41 @@ export function mergeRefresh(
   doctors: readonly DoctorRecord[],
   updatedAt: string = new Date().toISOString(),
 ): AppState {
-  const previous = state.lists[plz];
-  const nextDoctors: Record<DoctorId, DoctorRecord> = {};
-  const nextEdits: Record<DoctorId, UserEdits> = {};
+  const nextDoctors: Record<DoctorId, DoctorRecord> = { ...state.doctors };
+  const nextEdits: Record<DoctorId, UserEdits> = { ...state.edits };
+  const doctorIds: DoctorId[] = [];
 
   for (const doctor of doctors) {
     nextDoctors[doctor.id] = doctor;
-    nextEdits[doctor.id] = previous?.edits[doctor.id] ?? createEdits();
+    nextEdits[doctor.id] = nextEdits[doctor.id] ?? createEdits();
+    if (!doctorIds.includes(doctor.id)) doctorIds.push(doctor.id);
   }
 
   return {
     ...state,
+    doctors: nextDoctors,
+    edits: nextEdits,
     lists: {
       ...state.lists,
-      [plz]: { plz, doctors: nextDoctors, edits: nextEdits, updatedAt },
+      [plz]: { plz, doctorIds, updatedAt },
     },
   };
 }
 
 export function updateEdits(
   state: AppState,
-  plz: string,
   id: DoctorId,
   patch: Partial<UserEdits>,
 ): AppState {
-  const list = state.lists[plz];
-  if (!list || !list.doctors[id]) {
+  if (!state.doctors[id]) {
     return state;
   }
 
   return {
     ...state,
-    lists: {
-      ...state.lists,
-      [plz]: {
-        ...list,
-        edits: {
-          ...list.edits,
-          [id]: { ...(list.edits[id] ?? createEdits()), ...patch },
-        },
-      },
+    edits: {
+      ...state.edits,
+      [id]: { ...(state.edits[id] ?? createEdits()), ...patch },
     },
   };
 }
@@ -74,11 +68,20 @@ export function parseState(raw: string): ParseResult {
     return { state: createEmptyState(), valid: false };
   }
 
-  if (!isAppState(value)) {
+  if (!isRecord(value)) {
     return { state: createEmptyState(), valid: false };
   }
 
-  return { state: value, valid: true };
+  if (isAppStateV2(value)) {
+    return { state: value as unknown as AppState, valid: true };
+  }
+
+  const migrated = migrateV1(value);
+  if (migrated) {
+    return { state: migrated, valid: true };
+  }
+
+  return { state: createEmptyState(), valid: false };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -107,10 +110,10 @@ function isUserEdits(value: unknown): value is UserEdits {
   );
 }
 
-function isPlzList(value: unknown): value is PlzList {
+function isPlzListV1(value: unknown, plz: string): boolean {
   if (
     !isRecord(value) ||
-    typeof value.plz !== 'string' ||
+    value.plz !== plz ||
     typeof value.updatedAt !== 'string' ||
     !isRecord(value.doctors) ||
     !isRecord(value.edits)
@@ -121,17 +124,86 @@ function isPlzList(value: unknown): value is PlzList {
   return (
     Object.entries(value.doctors).every(
       ([id, doctor]) => isDoctorRecord(doctor) && doctor.id === id,
-    ) &&
-    Object.entries(value.edits).every(([, edits]) => isUserEdits(edits))
+    ) && Object.values(value.edits).every(isUserEdits)
   );
 }
 
-function isAppState(value: unknown): value is AppState {
-  if (!isRecord(value) || value.version !== 1 || !isRecord(value.lists)) {
+function isPlzListV2(value: unknown, plz: string): boolean {
+  return (
+    isRecord(value) &&
+    value.plz === plz &&
+    typeof value.updatedAt === 'string' &&
+    Array.isArray(value.doctorIds) &&
+    value.doctorIds.every((id) => typeof id === 'string')
+  );
+}
+
+function isAppStateV2(value: Record<string, unknown>): boolean {
+  if (
+    value.version !== 2 ||
+    !isRecord(value.doctors) ||
+    !isRecord(value.edits) ||
+    !isRecord(value.lists)
+  ) {
     return false;
   }
 
-  return Object.entries(value.lists).every(
-    ([plz, list]) => isPlzList(list) && list.plz === plz,
+  const doctors = value.doctors;
+  const edits = value.edits;
+  const lists = value.lists;
+
+  return (
+    Object.entries(doctors).every(
+      ([id, doctor]) => isDoctorRecord(doctor) && doctor.id === id,
+    ) &&
+    Object.values(edits).every(isUserEdits) &&
+    Object.entries(lists).every(
+      ([plz, list]) =>
+        isPlzListV2(list, plz) &&
+        (list as { doctorIds: unknown[] }).doctorIds.every(
+          (id) => typeof id === 'string' && Object.hasOwn(doctors, id),
+        ),
+    )
   );
+}
+
+function mergeEdits(previous: UserEdits | undefined, incoming: UserEdits): UserEdits {
+  return {
+    notes: previous?.notes || incoming.notes,
+    timesOverride: previous?.timesOverride ?? incoming.timesOverride,
+    done: previous?.done || incoming.done,
+  };
+}
+
+function migrateV1(value: Record<string, unknown>): AppState | null {
+  if (value.version !== 1 || !isRecord(value.lists)) {
+    return null;
+  }
+
+  const doctors: Record<DoctorId, DoctorRecord> = {};
+  const edits: Record<DoctorId, UserEdits> = {};
+  const lists: AppState['lists'] = {};
+
+  for (const [plz, rawList] of Object.entries(value.lists)) {
+    if (!isPlzListV1(rawList, plz)) {
+      return null;
+    }
+
+    const list = rawList as {
+      doctors: Record<DoctorId, DoctorRecord>;
+      edits: Record<DoctorId, UserEdits>;
+      updatedAt: string;
+    };
+    const doctorIds: DoctorId[] = [];
+
+    for (const [id, doctor] of Object.entries(list.doctors)) {
+      if (!doctorIds.includes(id)) doctorIds.push(id);
+      doctors[id] = doctor;
+      edits[id] = mergeEdits(edits[id], list.edits[id] ?? createEdits());
+    }
+
+    lists[plz] = { plz, doctorIds, updatedAt: list.updatedAt };
+  }
+
+  return { version: 2, doctors, edits, lists };
 }

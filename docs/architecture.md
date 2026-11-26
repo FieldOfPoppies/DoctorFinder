@@ -10,22 +10,23 @@ server/kvs.ts      browser-style KVS session, pagination and detail parsing
         ↓
 src/data/          DoctorSource interface, HttpSource, FixtureSource, SnapshotSource
         ↓
-src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model
+src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model, parse saved state, parse CSV
         ↓
 src/ui/            DOM rendering and event wiring
         ↓
 src/main.ts        composition root
 ```
 
-`src/ui/` renders the PoC-inspired dashboard (top bar, breadcrumb, metric strip, filter toolbar, card-wrapped table and local CSV/JSON export) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
+`src/ui/` renders the PoC-inspired dashboard (top bar with CSV import/export, breadcrumb, metric strip, filter toolbar, card-wrapped table and local JSON export) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
 
 ## 2. Data flow
 
 1. `main.ts` creates a store (localStorage), an `HttpSource` and a renderer.
 2. On startup the store loads `AppState`; the active PLZ is the last used one (or none).
-3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(list, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
-4. On edit: `updateEdits(state, plz, id, patch)` → `store.save()` → render only the affected row/header.
+3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(state, plz, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
+4. On edit: `updateEdits(state, id, patch)` → `store.save()` → render. Edits are keyed by the global composite doctor id, not by PLZ.
 5. On sort toggle: local sort mode (not persisted) → render rows in new order.
+6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
 
 ## 3. Source adapter
 
@@ -52,7 +53,7 @@ KVS markup facts observed on 2026-11-25:
 
 ## 4. Persistence
 
-Single key `doctorfinder.v1`, value `AppState` as JSON. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice. Writes are synchronous and happen after every user edit. The schema version allows a future migration function; v0.1 only accepts version 1.
+Single key `doctorfinder.v1`, value `AppState` as JSON. The key name is historical; the stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice, while version 1 data is migrated into version 2. Writes are synchronous and happen after every user edit.
 
 ## 5. Testing
 

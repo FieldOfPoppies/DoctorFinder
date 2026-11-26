@@ -1,5 +1,7 @@
+import { doctorId } from '../data/doctorId';
 import type { DoctorSource } from '../data/source';
-import { validatePlz } from '../domain/plz';
+import { parseDoctorCsv, type CsvDoctor } from '../domain/csv';
+import { plzFromAddress, validatePlz } from '../domain/plz';
 import {
   progressAnnouncement,
   progressLabel,
@@ -8,7 +10,7 @@ import {
 } from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
 import { mergeRefresh, updateEdits } from '../domain/state';
-import type { AppState, DoctorRow, SortMode, UserEdits } from '../domain/types';
+import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
 import type { AppStorage } from './storage';
 
@@ -35,7 +37,11 @@ const template = `
         <span class="nav-active">Doctor List</span>
         <a href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer">Source Portal ↗</a>
       </nav>
-      <button type="button" class="btn-primary export-csv">CSV export</button>
+      <div class="topbar-actions">
+        <button type="button" class="btn-secondary import-csv-button">CSV import</button>
+        <button type="button" class="btn-primary export-csv">CSV export</button>
+      </div>
+      <input type="file" class="import-csv" accept=".csv,text/csv" hidden />
     </div>
   </header>
   <main class="page">
@@ -49,10 +55,15 @@ const template = `
       <h1>Psychotherapeuten <span class="title-plz"></span></h1>
       <p class="summary-text">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
       <form class="plz-form">
-        <label for="plz">Postleitzahl (PLZ)</label>
         <div class="search-row">
-          <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
-          <select id="umkreis" name="umkreis" aria-label="Umkreis">${umkreisOptions}</select>
+          <div class="field">
+            <label for="plz">Postleitzahl (PLZ)</label>
+            <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
+          </div>
+          <div class="field">
+            <label for="umkreis">Umkreis</label>
+            <select id="umkreis" name="umkreis">${umkreisOptions}</select>
+          </div>
           <button type="submit">Suchen</button>
         </div>
       </form>
@@ -87,11 +98,11 @@ const template = `
               <tr>
                 <th scope="col" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
                 <th scope="col">Notizen</th>
+                <th scope="col">Zeiten</th>
                 <th scope="col">Name</th>
                 <th scope="col">Adress</th>
                 <th scope="col">Phone</th>
                 <th scope="col">Fachgebiet</th>
-                <th scope="col">Zeiten</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -121,6 +132,36 @@ function inputCell(className: string, value: string, label: string): HTMLTableCe
   return cell;
 }
 
+function formatTimes(value: string): string {
+  return value
+    .split(/[;\n]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+function normalizeTimes(value: string): string {
+  return value
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join('; ');
+}
+
+function timesCell(row: DoctorRow): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  const textarea = document.createElement('textarea');
+  const lines = formatTimes(row.zeiten).split('\n');
+  textarea.className = 'times';
+  textarea.rows = Math.max(1, lines.length);
+  textarea.cols = Math.max(16, ...lines.map((line) => line.length + 1));
+  textarea.wrap = 'off';
+  textarea.value = lines.join('\n');
+  textarea.setAttribute('aria-label', `Zeiten: ${row.name}`);
+  cell.append(textarea);
+  return cell;
+}
+
 function renderRow(row: DoctorRow): HTMLTableRowElement {
   const tr = document.createElement('tr');
   tr.dataset.id = row.id;
@@ -142,11 +183,11 @@ function renderRow(row: DoctorRow): HTMLTableRowElement {
   tr.append(
     doneCell,
     inputCell('notes', row.notes, `Notizen: ${row.name}`),
+    timesCell(row),
     textCell('name', row.name),
     textCell('address', row.address),
     phoneCell,
     textCell('specialty', row.specialty),
-    inputCell('times', row.zeiten, `Zeiten: ${row.name}`),
   );
 
   return tr;
@@ -184,13 +225,25 @@ function download(filename: string, content: string, type: string): void {
 
 function csv(rows: DoctorRow[]): string {
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
-  const header = ['Erledigt', 'Notizen', 'Name', 'Adress', 'Phone', 'Fachgebiet', 'Zeiten'];
+  const header = ['Erledigt', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet'];
   const lines = rows.map((row) =>
-    [row.done ? 'ja' : 'nein', row.notes, row.name, row.address, row.phone, row.specialty, row.zeiten]
+    [row.done ? 'ja' : 'nein', row.notes, row.zeiten, row.name, row.address, row.phone, row.specialty]
       .map((value) => escape(value))
       .join(','),
   );
   return [header.map(escape).join(','), ...lines].join('\n');
+}
+
+function doctorFromCsv(row: CsvDoctor): DoctorRecord {
+  const base: DoctorRecord = {
+    id: '',
+    name: row.name,
+    address: row.address,
+    phone: row.phone,
+    specialty: row.specialty,
+    sourceTimes: row.times,
+  };
+  return { ...base, id: doctorId(base) };
 }
 
 export function mountApp(root: Element, deps: AppDeps): void {
@@ -220,6 +273,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const progressFill = root.querySelector<HTMLElement>('.progress-fill')!;
   const progressDetail = root.querySelector<HTMLElement>('.progress-detail')!;
   const cancelButton = root.querySelector<HTMLButtonElement>('.cancel-search')!;
+  const importButton = root.querySelector<HTMLButtonElement>('.import-csv-button')!;
+  const importInput = root.querySelector<HTMLInputElement>('.import-csv')!;
 
   const loaded = deps.storage.load();
   let state: AppState = loaded.state;
@@ -293,9 +348,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     if (!list) {
       return [];
     }
-    return Object.values(list.doctors).map((record) =>
-      makeRow(record, list.edits[record.id] ?? emptyEdits),
-    );
+    return list.doctorIds.flatMap((id) => {
+      const record = state.doctors[id];
+      if (!record) return [];
+      return [makeRow(record, state.edits[id] ?? emptyEdits)];
+    });
   }
 
   function currentRows(): DoctorRow[] {
@@ -383,18 +440,20 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
 
   body.addEventListener('input', (event) => {
-    const input = event.target;
-    const id = input instanceof HTMLInputElement ? input.closest('tr')?.dataset.id : undefined;
+    const target = event.target;
+    const editable =
+      target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ? target : null;
+    const id = editable?.closest('tr')?.dataset.id;
 
-    if (!id || !activePlz || !(input instanceof HTMLInputElement)) {
+    if (!id || !activePlz || !editable) {
       return;
     }
 
-    if (input.classList.contains('notes')) {
-      state = updateEdits(state, activePlz, id, { notes: input.value });
+    if (editable.classList.contains('notes')) {
+      state = updateEdits(state, id, { notes: editable.value });
       persist();
-    } else if (input.classList.contains('times')) {
-      state = updateEdits(state, activePlz, id, { timesOverride: input.value });
+    } else if (editable.classList.contains('times')) {
+      state = updateEdits(state, id, { timesOverride: normalizeTimes(editable.value) });
       persist();
     }
   });
@@ -410,7 +469,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
-    state = updateEdits(state, activePlz, id, { done: input.checked });
+    state = updateEdits(state, id, { done: input.checked });
     persist();
     render();
   });
@@ -419,6 +478,67 @@ export function mountApp(root: Element, deps: AppDeps): void {
     sortMode =
       sortMode === 'source' ? 'doneFirst' : sortMode === 'doneFirst' ? 'doneLast' : 'source';
     render();
+  });
+
+  importButton.addEventListener('click', () => {
+    importInput.click();
+  });
+
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    try {
+      const rows = parseDoctorCsv(await file.text());
+      let imported = 0;
+
+      for (const row of rows) {
+        if (!row.name) {
+          continue;
+        }
+
+        const record = doctorFromCsv(row);
+        if (state.doctors[record.id]) {
+          state = updateEdits(state, record.id, { notes: row.notes });
+          imported += 1;
+          continue;
+        }
+
+        const targetPlz = activePlz ?? plzFromAddress(row.address);
+        if (!targetPlz) {
+          continue;
+        }
+
+        const current = (state.lists[targetPlz]?.doctorIds ?? []).flatMap((id) => {
+          const doctor = state.doctors[id];
+          return doctor ? [doctor] : [];
+        });
+        state = mergeRefresh(state, targetPlz, [...current, record]);
+        state = updateEdits(state, record.id, {
+          notes: row.notes,
+          done: row.done,
+          timesOverride: null,
+        });
+        if (!activePlz) {
+          activePlz = targetPlz;
+        }
+        imported += 1;
+      }
+
+      persist();
+      render();
+      message.textContent = imported
+        ? `${imported} ${imported === 1 ? 'Notiz' : 'Notizen'} importiert.`
+        : 'Keine neuen Notizen importiert.';
+      message.classList.remove('error');
+    } catch (error) {
+      message.textContent = error instanceof Error ? error.message : 'CSV konnte nicht gelesen werden.';
+      message.classList.add('error');
+    } finally {
+      importInput.value = '';
+    }
   });
 
   root.querySelector('.export-csv')?.addEventListener('click', () => {
