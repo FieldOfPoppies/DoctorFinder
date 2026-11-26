@@ -41,6 +41,46 @@ const weekdayOptions = WEEKDAYS.map(
   (weekday) => `<option value="${weekday}">${weekday}</option>`,
 ).join('');
 
+type ColumnKey = 'done' | 'notes' | 'times' | 'name' | 'address' | 'phone' | 'specialty';
+
+const columnKeys: ColumnKey[] = [
+  'done',
+  'notes',
+  'times',
+  'name',
+  'address',
+  'phone',
+  'specialty',
+];
+
+const columnLabels: Record<ColumnKey, string> = {
+  done: 'Erledigt',
+  notes: 'Notizen',
+  times: 'Zeiten',
+  name: 'Name',
+  address: 'Adress',
+  phone: 'Phone',
+  specialty: 'Fachgebiet',
+};
+
+const defaultColumnWidths: Record<ColumnKey, number> = {
+  done: 80,
+  notes: 192,
+  times: 192,
+  name: 192,
+  address: 192,
+  phone: 160,
+  specialty: 192,
+};
+
+const columnGroup = columnKeys
+  .map((key) => `<col data-column="${key}" style="width:${defaultColumnWidths[key]}px" />`)
+  .join('');
+
+function resizeHandle(key: ColumnKey): string {
+  return `<span class="column-resize" data-column="${key}" role="separator" aria-orientation="vertical" aria-label="${columnLabels[key]}-Spalte breiter oder schmaler machen" tabindex="0"></span>`;
+}
+
 const template = `
   <header class="topbar">
     <div class="topbar-inner">
@@ -134,15 +174,16 @@ const template = `
       <div class="table-card">
         <div class="table-scroll">
           <table>
+            <colgroup>${columnGroup}</colgroup>
             <thead>
               <tr>
-                <th scope="col" class="done-sort-header" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
-                <th scope="col">Notizen</th>
-                <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button></th>
-                <th scope="col">Name</th>
-                <th scope="col">Adress</th>
-                <th scope="col">Phone</th>
-                <th scope="col">Fachgebiet</th>
+                <th scope="col" class="done-sort-header" aria-sort="none"><button type="button" class="sort-button">Erledigt</button>${resizeHandle('done')}</th>
+                <th scope="col">Notizen${resizeHandle('notes')}</th>
+                <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button>${resizeHandle('times')}</th>
+                <th scope="col">Name${resizeHandle('name')}</th>
+                <th scope="col">Adress${resizeHandle('address')}</th>
+                <th scope="col">Phone${resizeHandle('phone')}</th>
+                <th scope="col">Fachgebiet${resizeHandle('specialty')}</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -161,14 +202,15 @@ function textCell(className: string, value: string): HTMLTableCellElement {
   return cell;
 }
 
-function inputCell(className: string, value: string, label: string): HTMLTableCellElement {
+function notesCell(value: string, label: string): HTMLTableCellElement {
   const cell = document.createElement('td');
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.className = className;
-  input.value = value;
-  input.setAttribute('aria-label', label);
-  cell.append(input);
+  const notes = document.createElement('textarea');
+  notes.className = 'notes';
+  notes.rows = 2;
+  notes.wrap = 'soft';
+  notes.value = value;
+  notes.setAttribute('aria-label', label);
+  cell.append(notes);
   return cell;
 }
 
@@ -276,7 +318,7 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
 
   tr.append(
     doneCell,
-    inputCell('notes', row.notes, `Notizen: ${row.name}`),
+    notesCell(row.notes, `Notizen: ${row.name}`),
     timesCell(row, context),
     textCell('name', row.name),
     textCell('address', row.address),
@@ -402,6 +444,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let startedAt = 0;
   let lastAnnouncement = '';
   let profileGeneration = 0;
+  const columnWidths: Record<ColumnKey, number> = { ...defaultColumnWidths };
+
+  function setColumnWidth(key: ColumnKey, width: number): void {
+    const next = Math.max(64, Math.min(480, Math.round(width)));
+    if (next === columnWidths[key]) return;
+    columnWidths[key] = next;
+    const col = root.querySelector<HTMLTableColElement>(`col[data-column="${key}"]`);
+    if (col) col.style.width = `${next}px`;
+  }
 
   if (!loaded.valid) {
     setMessage('Gespeicherte Daten konnten nicht gelesen werden.', true);
@@ -758,6 +809,56 @@ export function mountApp(root: Element, deps: AppDeps): void {
     state = updateEdits(state, id, { done: input.checked });
     persist();
     render();
+  });
+
+  let resizingColumn: { key: ColumnKey; startX: number; startWidth: number } | null = null;
+
+  root.addEventListener('pointerdown', (event) => {
+    const pointer = event as PointerEvent;
+    const target = pointer.target;
+    if (!(target instanceof HTMLElement) || !target.classList.contains('column-resize')) return;
+    const key = target.dataset.column as ColumnKey | undefined;
+    if (!key) return;
+    resizingColumn = { key, startX: pointer.clientX, startWidth: columnWidths[key] };
+    target.setPointerCapture(pointer.pointerId);
+    pointer.preventDefault();
+  });
+
+  root.addEventListener('pointermove', (event) => {
+    if (!resizingColumn) return;
+    const pointer = event as PointerEvent;
+    setColumnWidth(
+      resizingColumn.key,
+      resizingColumn.startWidth + pointer.clientX - resizingColumn.startX,
+    );
+  });
+
+  root.addEventListener('pointerup', () => {
+    resizingColumn = null;
+  });
+
+  root.addEventListener('pointercancel', () => {
+    resizingColumn = null;
+  });
+
+  root.addEventListener('keydown', (event) => {
+    const keyboard = event as KeyboardEvent;
+    const target = keyboard.target;
+    if (!(target instanceof HTMLElement) || !target.classList.contains('column-resize')) return;
+    const key = target.dataset.column as ColumnKey | undefined;
+    if (!key) return;
+
+    const step = keyboard.shiftKey ? 48 : 16;
+    if (keyboard.key === 'ArrowRight') {
+      setColumnWidth(key, columnWidths[key] + step);
+    } else if (keyboard.key === 'ArrowLeft') {
+      setColumnWidth(key, columnWidths[key] - step);
+    } else if (keyboard.key === 'Home') {
+      setColumnWidth(key, defaultColumnWidths[key]);
+    } else {
+      return;
+    }
+    keyboard.preventDefault();
   });
 
   doneSortButton.addEventListener('click', () => {

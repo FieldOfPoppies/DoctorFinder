@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–16 are implemented; the latest full run has 119 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–17 are implemented; the latest full run has 122 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -139,6 +139,12 @@ Tests are written before implementation. Names below are the intended test cases
 88. `BrowserStorage` keeps state separate across create, select and delete, retaining trashed state keys but never loading them.
 89. The UI lists profiles, creates a named empty profile, switches to an existing profile, and deletes the active profile into the internal trash.
 
+## Iteration 17 — readable notes and adjustable columns
+
+90. The `Notizen` field is a wrapping two-row textarea with a wider minimum size.
+91. Each table column has a labelled resize handle.
+92. Arrow keys on a handle change that column's width and the width survives later re-renders.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -151,5 +157,6 @@ Tests are written before implementation. Names below are the intended test cases
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
 - With a filter active, CSV/JSON export still contains every doctor for that PLZ and the full `Zeiten` text.
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
+- Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

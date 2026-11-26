@@ -29,6 +29,7 @@ src/main.ts        composition root
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
 7. On CSV/JSON export: `allRows()` → `csv`/`JSON.stringify` → download. Filters, weekday projection and sort modes affect rendering only, never the exported backup.
 8. On profile create/select/delete: `ProfileCatalog` in `doctorfinder.profiles.v1` points to one active state key (`doctorfinder.v1:profile:<id>`). Create writes a new empty state and selects it; select saves the current state first then loads the new key; delete moves the active profile into the internal `trashed` list and selects another active or fresh `Standard` profile. View-only UI state is reset after every profile change.
+9. On column resize: a labelled header handle updates the matching `colgroup` width in local view state; pointer dragging and arrow keys change rendering only, never stored or exported data.
 
 ## 3. Source adapter
 

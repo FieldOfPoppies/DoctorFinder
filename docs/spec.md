@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: v0.10 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.11 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -72,6 +72,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-17 | Visible form labels | `PLZ`, `Umkreis` and `Wochentag` selects/inputs have visible labels. |
 | FR-18 | Zeiten filter and sort | The `Wochentag` select keeps only doctors with a matching parseable entry, shows only that weekday's line(s) in the cell, highlights text-filter matches, and applies time-ascending order. The `Zeiten` header toggles ascending/descending start-time order with `aria-sort`. Effective filter and sort state is visible outside the table and can be cleared. |
 | FR-19 | Profiles | The labelled profile selector lists active browser-local profiles. A new profile is created from a user-entered display name and starts with empty state; it stays selected until another profile is chosen. Deleting the selected profile moves it to an internal trash list, removes it from the selector, and selects another active profile or a fresh `Standard` profile. No user management, restore/empty trash UI, or server-side profile storage is included. |
+| FR-20 | Readable cells | The `Notizen` cell is a wrapping textarea about 50% wider than the former single-line input. All columns have labelled resize handles that can be dragged or operated with arrow keys; widths are local view state and do not alter export data. |
 
 ## 6. Data model
 

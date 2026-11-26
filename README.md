@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.10.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.11.
 
 ## Features
 
@@ -12,6 +12,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV/JSON export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Erledigt` state by matching name, address and phone.
 - Browser-local profiles with named creation, selection and deletion into an internal trash list.
+- Wrapping `Notizen` textarea and locally resizable table columns.
 
 ## Docs
 
@@ -51,7 +52,7 @@ Saved data lives in `localStorage`. The profile catalog is stored under `doctorf
 
 Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting a profile moves it into an internal trash list and selects another active profile or a fresh `Standard` profile; there is no restore/empty-trash UI.
 
-The table keeps the seven-column layout `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
+The table keeps the seven-column layout `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
 
 CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text. Filters, weekday projection and sort modes affect rendering only. JSON export uses the same unfiltered rows. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Erledigt` state, and adds unknown doctors to the active PLZ or the PLZ parsed from their address.
 

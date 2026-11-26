@@ -186,11 +186,44 @@ describe('mountApp', () => {
     ).toEqual(['Erledigt', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
   });
 
+  it('adds a labelled resize handle to every column', () => {
+    setup({});
+    expect(document.querySelectorAll('.column-resize')).toHaveLength(7);
+    expect(document.querySelector('.column-resize[data-column="notes"]')?.getAttribute('aria-label')).toMatch(
+      /Notizen/,
+    );
+  });
+
+  it('renders Notizen as a wrapping textarea', async () => {
+    setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
+    await submitPlz('01067');
+
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
+    expect(notes.tagName).toBe('TEXTAREA');
+    expect(notes.wrap).toBe('soft');
+    expect(Number(notes.rows)).toBe(2);
+  });
+
+  it('resizes columns with arrow keys and keeps the width after re-rendering', () => {
+    setup({});
+    const handle = document.querySelector<HTMLElement>('.column-resize[data-column="notes"]')!;
+    const col = document.querySelector<HTMLTableColElement>('col[data-column="notes"]')!;
+
+    expect(col.style.width).toBe('192px');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(col.style.width).toBe('208px');
+
+    document.querySelector<HTMLButtonElement>('.sort-button')!.click();
+    expect(document.querySelector<HTMLTableColElement>('col[data-column="notes"]')!.style.width).toBe(
+      '208px',
+    );
+  });
+
   it('saves notes as they are typed', async () => {
     const { save } = setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
     await submitPlz('01067');
 
-    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
     notes.value = 'Rückruf';
     notes.dispatchEvent(new Event('input', { bubbles: true }));
 
@@ -230,14 +263,14 @@ describe('mountApp', () => {
     const { save } = setup(results);
     await submitPlz('01067');
 
-    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
     notes.value = 'Rückruf';
     notes.dispatchEvent(new Event('input', { bubbles: true }));
 
     results['01067'] = [{ ...doctor('kvs-1', 'Frau Muster'), sourceTimes: 'Neue Zeiten' }];
     await submitPlz('01067');
 
-    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+    expect(document.querySelector<HTMLTextAreaElement>('tbody .notes')!.value).toBe('Rückruf');
     expect(save.mock.calls.at(-1)![0].edits['kvs-1'].notes).toBe('Rückruf');
   });
 
@@ -246,12 +279,12 @@ describe('mountApp', () => {
     setup({ '01067': [shared], '04109': [shared] });
     await submitPlz('01067');
 
-    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
     notes.value = 'Rückruf';
     notes.dispatchEvent(new Event('input', { bubbles: true }));
 
     await submitPlz('04109');
-    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+    expect(document.querySelector<HTMLTextAreaElement>('tbody .notes')!.value).toBe('Rückruf');
   });
 
   it('imports notes from CSV and adds unknown doctors', async () => {
@@ -294,7 +327,7 @@ describe('mountApp', () => {
     const { save } = setup({ '01067': [withId] });
     await submitPlz('01067');
 
-    const notes = document.querySelector<HTMLInputElement>('tbody .notes')!;
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
     notes.value = 'Lokal';
     notes.dispatchEvent(new Event('input', { bubbles: true }));
 
@@ -303,7 +336,7 @@ describe('mountApp', () => {
     );
 
     expect(save.mock.calls.at(-1)![0].edits[withId.id].notes).toBe('Backup');
-    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Backup');
+    expect(document.querySelector<HTMLTextAreaElement>('tbody .notes')!.value).toBe('Backup');
   });
 
   it('applies imported Zeiten and Erledigt to an existing doctor', async () => {
@@ -342,7 +375,7 @@ describe('mountApp', () => {
 
     const saved = save.mock.calls.at(-1)![0];
     expect(saved.lists['01067'].doctorIds).toHaveLength(1);
-    expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Rückruf');
+    expect(document.querySelector<HTMLTextAreaElement>('tbody .notes')!.value).toBe('Rückruf');
   });
 
   it('reports an invalid CSV file', async () => {

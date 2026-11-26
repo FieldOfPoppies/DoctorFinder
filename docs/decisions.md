@@ -139,3 +139,13 @@ Context: several people may use the same app URL and need separate lists, notes 
 Decision: keep a versioned `ProfileCatalog` in localStorage at `doctorfinder.profiles.v1` and write each profile's `AppState` under `doctorfinder.v1:profile:<id>`. Legacy `doctorfinder.v1` data is moved into the first active profile named `Standard`. New profiles are named by the user, start empty, and remain active until another is selected. Deleting the selected profile moves its catalog entry plus its data key into an internal trash list and selects another active profile, or creates a fresh `Standard` profile if none remain. There is no restore/empty-trash UI and no server transport for profile data.
 
 Consequences: profiles are isolated per browser at the app URL, not per server user or device; clearing browser storage removes all profiles and trash. The trashed state key is retained as a safety net but is never listed or loaded. Because profile switching is local, the app saves pending edits before changing the active profile and resets view-only UI state (filter, weekday, sort and expanded times) after the switch.
+
+## ADR-015 — Readable notes and adjustable table columns
+
+Date: 2026-11-26. Status: accepted.
+
+Context: the single-line `Notizen` input was too narrow for realistic notes, and long entries were hard to scan. The user wants about 50% more width with automatic line breaks and would like adjustable column widths.
+
+Decision: render `Notizen` as a two-row soft-wrapping textarea with a 12rem minimum column width instead of the former 8rem single-line input. Use a fixed-layout `colgroup` with labelled resize handles on every header cell; handles support pointer dragging and ArrowLeft/ArrowRight, with Shift for larger steps and Home to reset a column. Column widths are view-only state for the current mount and never change stored or exported data.
+
+Consequences: notes can contain several readable lines without horizontal scrolling, and users can widen or narrow any column locally. The handles add small focusable elements to the table headers, so tests and styles keep the header labels intact while exposing `aria-label` text for assistive technology.
