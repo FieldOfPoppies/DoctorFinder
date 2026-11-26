@@ -1,6 +1,6 @@
 # DoctorFinder
 
-Helps to find a doctor. Status: v0.8 queries KVS Sachsen live through a small Express server, uses the PoC-inspired dashboard layout, supports the KVS `Umkreis` dropdown, streams honest loading progress with found result-page count and `Arztdetails` wording, surfaces KVS result-limit errors, keeps user edits in a global doctor registry, and can restore local edits from a CSV export; the bundled snapshot is no longer used at runtime.
+Helps to find a doctor. Status: v0.9 queries KVS Sachsen live through a small Express server, uses the PoC-inspired dashboard layout, supports the KVS `Umkreis` dropdown, streams honest loading progress with found result-page count and `Arztdetails` wording, surfaces KVS result-limit errors, filters and sorts `Zeiten` by weekday and start time, keeps user edits in a global doctor registry, and can restore local edits from a CSV export; the bundled snapshot is no longer used at runtime.
 
 In non-interactive shells, load nvm first: `source "$HOME/.nvm/nvm.sh"`.
 

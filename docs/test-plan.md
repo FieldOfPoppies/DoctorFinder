@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–13 are implemented; the latest full run has 93 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–14 are implemented; the latest full run has 104 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -113,6 +113,18 @@ Tests are written before implementation. Names below are the intended test cases
 71. The UI shows the KVS result-limit error text instead of an empty result.
 72. Streamed `details` progress carries the found page count; the UI shows `✓ N Ergebnisseiten gefunden` and `Arztdetails` as the current step.
 
+## Iteration 14 — Zeiten weekday filter and time sort
+
+73. `parseZeiten` reads full German weekdays and `HH:MM-HH:MM Uhr` ranges into start/end minutes.
+74. `parseZeiten` ignores aliases such as `Mo` that are outside the first-iteration format.
+75. `projectZeiten` keeps only lines for the selected weekday.
+76. `projectZeiten` keeps only lines matching the free-text filter.
+77. `hasWeekdayZeit` and `zeitenSortKey` use the earliest matching parseable entry.
+78. `sortRows` orders by start time in both directions and keeps unparseable times last.
+79. The UI weekday select filters rows, projects cell lines, shows an active chip and sets ascending `aria-sort`.
+80. The UI text filter projects and highlights only matching `Zeiten` lines.
+81. The `Zeiten` header toggles ascending/descending start-time order.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -122,5 +134,6 @@ Tests are written before implementation. Names below are the intended test cases
 - Notes, `Zeiten` and `Erledigt` edited in an exported CSV file appear on the matching doctors after import.
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
+- Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

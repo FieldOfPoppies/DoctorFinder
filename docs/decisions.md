@@ -119,3 +119,13 @@ Context: local storage can be cleared, and the user wants a simple backup path w
 Decision: CSV export writes the visible rows in table order. CSV import accepts comma or semicolon delimiters, parses quoted fields and embedded line breaks, matches rows by the same composite identity, applies CSV notes, times and `Erledigt` state to matching doctors, and adds unknown doctors to the active PLZ or the PLZ parsed from their address.
 
 Consequences: edits made in an exported file are actually restored on import, including a changed `Zeiten` value, and a backup can be imported into empty local storage. Import intentionally replaces the editable fields for matching doctors, so users should keep a second copy before importing an older file. `Zeiten` is stored semicolon-separated in CSV but displayed one timespan per line in a plain, content-sized field.
+
+## ADR-013 — Derived Zeiten projection with a strict first parser
+
+Date: 2026-11-26. Status: accepted.
+
+Context: the free-text filter matched the `Zeiten` string but left every workday visible. Users want to pick a weekday, see only that day's lines, and order doctors by start time. The user-provided `ZeitenExample.csv` shows a consistent KVS shape `Wochentag HH:MM-HH:MM Uhr`, while earlier test fixtures contain aliases such as `Mo` and `Mo–Fr`.
+
+Decision: keep `Zeiten` as raw text in state and CSV. Derive parseable entries with a strict full-weekday `HH:MM-HH:MM Uhr` parser, sort by the earliest matching start time, and treat unparseable text as editable but not filterable/sortable. A labelled toolbar `Wochentag` select filters rows and projects cell lines; the `Zeiten` header toggles time order and exposes it with `aria-sort`. Active filter state appears outside the table with a clear action. Filtered cells show read-only highlighted lines plus `Alle Zeiten bearbeiten` instead of a textarea.
+
+Consequences: the common KVS format gets predictable filtering and morning-to-afternoon ordering without a storage migration. Aliases can be added later in one pure parser module. Hidden lines are not overwritten because editing requires an explicit reveal, and CSV/JSON export stays canonical rather than exporting the projected view.

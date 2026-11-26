@@ -25,7 +25,7 @@ src/main.ts        composition root
 2. On startup the store loads `AppState`; the active PLZ is the last used one (or none).
 3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(state, plz, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
 4. On edit: `updateEdits(state, id, patch)` → `store.save()` → render. Edits are keyed by the global composite doctor id, not by PLZ.
-5. On sort toggle: local sort mode (not persisted) → render rows in new order.
+5. On sort/filter change: local sort mode and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. Raw `Zeiten` values are unchanged.
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
 
 ## 3. Source adapter

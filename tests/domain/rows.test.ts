@@ -69,6 +69,29 @@ describe('sortRows', () => {
     ]);
   });
 
+  it('sorts by start time and keeps unparseable times last', () => {
+    const early = makeRow(
+      { ...record, id: 'kvs-early', sourceTimes: 'Dienstag 08:00-09:00 Uhr' },
+      edits,
+    );
+    const late = makeRow(
+      { ...record, id: 'kvs-late', sourceTimes: 'Dienstag 13:00-14:00 Uhr' },
+      edits,
+    );
+    const input = [late, open, early];
+
+    expect(sortRows(input, 'timeAsc').map((row) => row.id)).toEqual([
+      'kvs-early',
+      'kvs-late',
+      'kvs-1',
+    ]);
+    expect(sortRows(input, 'timeDesc').map((row) => row.id)).toEqual([
+      'kvs-late',
+      'kvs-early',
+      'kvs-1',
+    ]);
+  });
+
   it('does not mutate the input', () => {
     const copy = [...rows];
     sortRows(rows, 'doneFirst');

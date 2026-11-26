@@ -12,6 +12,13 @@ import { makeRow, sortRows } from '../domain/rows';
 import { mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
+import {
+  hasWeekdayZeit,
+  projectZeiten,
+  splitZeiten,
+  WEEKDAYS,
+  type Weekday,
+} from '../domain/zeiten';
 import type { AppStorage } from './storage';
 
 export interface AppDeps {
@@ -27,6 +34,10 @@ const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false };
 
 const umkreisOptions = UMKREIS_OPTIONS.map(
   (option) => `<option value="${option.value}">${option.label}</option>`,
+).join('');
+
+const weekdayOptions = WEEKDAYS.map(
+  (weekday) => `<option value="${weekday}">${weekday}</option>`,
 ).join('');
 
 const template = `
@@ -89,17 +100,28 @@ const template = `
         <button type="button" class="btn-secondary cancel-search">Abbrechen</button>
       </div>
       <div class="toolbar">
-        <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon oder Notizen filtern …" aria-label="Einträge filtern" />
+        <div class="toolbar-filters">
+          <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon, Fachgebiet oder Zeiten filtern …" aria-label="Einträge filtern" />
+          <div class="field weekday-field">
+            <label for="weekday">Wochentag</label>
+            <select id="weekday" class="weekday-filter">
+              <option value="">Alle Wochentage</option>
+              ${weekdayOptions}
+            </select>
+          </div>
+        </div>
         <button type="button" class="btn-secondary export-json">JSON</button>
       </div>
+      <p class="active-filter" hidden>Zeiten: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+      <p class="filter-status" role="status" aria-live="polite" hidden></p>
       <div class="table-card">
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
+                <th scope="col" class="done-sort-header" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
                 <th scope="col">Notizen</th>
-                <th scope="col">Zeiten</th>
+                <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button></th>
                 <th scope="col">Name</th>
                 <th scope="col">Adress</th>
                 <th scope="col">Phone</th>
@@ -133,37 +155,91 @@ function inputCell(className: string, value: string, label: string): HTMLTableCe
   return cell;
 }
 
-function formatTimes(value: string): string {
-  return value
-    .split(/[;\n]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join('\n');
+interface TimesViewContext {
+  filter: string;
+  weekday: Weekday | null;
+  expanded: Set<string>;
 }
 
 function normalizeTimes(value: string): string {
-  return value
-    .split(/\r?\n/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join('; ');
+  return splitZeiten(value).join('; ');
 }
 
-function timesCell(row: DoctorRow): HTMLTableCellElement {
-  const cell = document.createElement('td');
+function timesTextarea(row: DoctorRow): HTMLTextAreaElement {
   const textarea = document.createElement('textarea');
-  const lines = formatTimes(row.zeiten).split('\n');
+  const lines = splitZeiten(row.zeiten);
   textarea.className = 'times';
   textarea.rows = Math.max(1, lines.length);
   textarea.cols = Math.max(16, ...lines.map((line) => line.length + 1));
   textarea.wrap = 'off';
   textarea.value = lines.join('\n');
   textarea.setAttribute('aria-label', `Zeiten: ${row.name}`);
-  cell.append(textarea);
+  return textarea;
+}
+
+function appendHighlighted(parent: HTMLElement, text: string, query: string): void {
+  const needle = query.toLocaleLowerCase();
+  if (!needle) {
+    parent.textContent = text;
+    return;
+  }
+
+  const haystack = text.toLocaleLowerCase();
+  let from = 0;
+  let at = haystack.indexOf(needle);
+  while (at !== -1) {
+    parent.append(document.createTextNode(text.slice(from, at)));
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(at, at + needle.length);
+    parent.append(mark);
+    from = at + needle.length;
+    at = haystack.indexOf(needle, from);
+  }
+  parent.append(document.createTextNode(text.slice(from)));
+}
+
+function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  const projection = projectZeiten(row.zeiten, {
+    query: context.filter,
+    weekday: context.weekday,
+  });
+  const projected =
+    Boolean(context.weekday) || (Boolean(context.filter) && Boolean(projection?.length));
+  const expanded = context.expanded.has(row.id);
+
+  if (projected && !expanded) {
+    const view = document.createElement('div');
+    view.className = 'times-view';
+    if (projection?.length) {
+      for (const line of projection) {
+        const span = document.createElement('span');
+        span.className = 'times-line';
+        appendHighlighted(span, line, context.filter);
+        view.append(span);
+      }
+    } else {
+      view.textContent = '—';
+    }
+    cell.append(view);
+  } else {
+    cell.append(timesTextarea(row));
+  }
+
+  if (projected) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'edit-times';
+    button.dataset.id = row.id;
+    button.textContent = expanded ? 'Fertig' : 'Alle Zeiten bearbeiten';
+    button.setAttribute('aria-label', `Zeiten von ${row.name} bearbeiten`);
+    cell.append(button);
+  }
+
   return cell;
 }
 
-function renderRow(row: DoctorRow): HTMLTableRowElement {
+function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowElement {
   const tr = document.createElement('tr');
   tr.dataset.id = row.id;
 
@@ -184,7 +260,7 @@ function renderRow(row: DoctorRow): HTMLTableRowElement {
   tr.append(
     doneCell,
     inputCell('notes', row.notes, `Notizen: ${row.name}`),
-    timesCell(row),
+    timesCell(row, context),
     textCell('name', row.name),
     textCell('address', row.address),
     phoneCell,
@@ -207,7 +283,10 @@ function skeletonRow(): HTMLTableRowElement {
   return tr;
 }
 
-function matchesFilter(row: DoctorRow, filter: string): boolean {
+function matchesFilter(row: DoctorRow, filter: string, weekday: Weekday | null): boolean {
+  if (weekday && !hasWeekdayZeit(row.zeiten, weekday)) {
+    return false;
+  }
   if (!filter) return true;
   return [row.name, row.address, row.phone, row.specialty, row.zeiten, row.notes]
     .join(' ')
@@ -257,9 +336,16 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const results = root.querySelector<HTMLElement>('.results')!;
   const metrics = root.querySelector<HTMLElement>('.metrics')!;
   const body = root.querySelector<HTMLTableSectionElement>('tbody')!;
-  const sortHeader = root.querySelector<HTMLTableCellElement>('th[aria-sort]')!;
-  const sortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
+  const doneHeader = root.querySelector<HTMLTableCellElement>('.done-sort-header')!;
+  const timesHeader = root.querySelector<HTMLTableCellElement>('.times-sort-header')!;
+  const doneSortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
+  const timesSortButton = root.querySelector<HTMLButtonElement>('.times-sort-button')!;
   const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
+  const weekdaySelect = root.querySelector<HTMLSelectElement>('#weekday')!;
+  const activeFilter = root.querySelector<HTMLElement>('.active-filter')!;
+  const activeFilterValue = root.querySelector<HTMLElement>('.active-filter-value')!;
+  const clearWeekdayButton = root.querySelector<HTMLButtonElement>('.clear-weekday')!;
+  const filterStatus = root.querySelector<HTMLElement>('.filter-status')!;
   const activePlzLabel = root.querySelector<HTMLElement>('.active-plz')!;
   const activeUmkreisLabel = root.querySelector<HTMLElement>('.active-umkreis')!;
   const titlePlz = root.querySelector<HTMLElement>('.title-plz')!;
@@ -284,6 +370,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
   let sortMode: SortMode = 'source';
   let filter = '';
+  let weekday: Weekday | null = null;
+  const expandedTimes = new Set<string>();
   let selectedUmkreis: string = DEFAULT_UMKREIS;
   let controller: AbortController | null = null;
   let elapsedTimer: ReturnType<typeof setInterval> | null = null;
@@ -365,8 +453,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   }
 
   function currentRows(): DoctorRow[] {
-    const rows = sortRows(allRows(), sortMode);
-    return rows.filter((row) => matchesFilter(row, filter));
+    const rows = sortRows(allRows(), sortMode, weekday);
+    return rows.filter((row) => matchesFilter(row, filter, weekday));
   }
 
   function render(): void {
@@ -375,18 +463,33 @@ export function mountApp(root: Element, deps: AppDeps): void {
     activePlzLabel.textContent = activePlz ?? '—';
     activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
     titlePlz.textContent = activePlz ? `für ${activePlz}` : '';
-    results.hidden = rows.length === 0;
-    metrics.hidden = rows.length === 0;
+    results.hidden = all.length === 0;
+    metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);
     metricShown.textContent = String(rows.length);
     metricDone.textContent = String(rows.filter((row) => row.done).length);
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
     fetchedAtLabel.textContent = (deps.source as SourceWithFetchedAt).lastFetchedAt ?? '—';
-    sortHeader.setAttribute(
+    activeFilter.hidden = !weekday;
+    activeFilterValue.textContent = weekday ?? '';
+    filterStatus.textContent =
+      all.length > 0 && rows.length === 0
+        ? weekday
+          ? `Keine Einträge mit Zeiten am ${weekday}.`
+          : 'Keine Einträge für diesen Filter.'
+        : '';
+    filterStatus.hidden = !filterStatus.textContent;
+    doneHeader.setAttribute(
       'aria-sort',
       sortMode === 'doneFirst' ? 'descending' : sortMode === 'doneLast' ? 'ascending' : 'none',
     );
-    body.replaceChildren(...rows.map(renderRow));
+    timesHeader.setAttribute(
+      'aria-sort',
+      sortMode === 'timeAsc' ? 'ascending' : sortMode === 'timeDesc' ? 'descending' : 'none',
+    );
+    body.replaceChildren(
+      ...rows.map((row) => renderRow(row, { filter, weekday, expanded: expandedTimes })),
+    );
   }
 
   function persist(): void {
@@ -429,6 +532,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     state = mergeRefresh(state, plz, doctors);
     activePlz = plz;
     sortMode = 'source';
+    weekday = null;
+    weekdaySelect.value = '';
+    expandedTimes.clear();
     persist();
     message.textContent = doctors.length
       ? `${doctors.length} Einträge`
@@ -445,6 +551,41 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   filterInput.addEventListener('input', () => {
     filter = filterInput.value.trim().toLocaleLowerCase();
+    expandedTimes.clear();
+    render();
+  });
+
+  weekdaySelect.addEventListener('change', () => {
+    weekday = (weekdaySelect.value || null) as Weekday | null;
+    expandedTimes.clear();
+    sortMode = weekday
+      ? 'timeAsc'
+      : sortMode === 'timeAsc' || sortMode === 'timeDesc'
+        ? 'source'
+        : sortMode;
+    render();
+  });
+
+  clearWeekdayButton.addEventListener('click', () => {
+    weekdaySelect.value = '';
+    weekday = null;
+    expandedTimes.clear();
+    if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
+    render();
+  });
+
+  body.addEventListener('click', (event) => {
+    const button = event.target;
+    if (!(button instanceof HTMLButtonElement) || !button.classList.contains('edit-times')) {
+      return;
+    }
+    const id = button.dataset.id;
+    if (!id) return;
+    if (expandedTimes.has(id)) {
+      expandedTimes.delete(id);
+    } else {
+      expandedTimes.add(id);
+    }
     render();
   });
 
@@ -483,9 +624,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
     render();
   });
 
-  sortButton.addEventListener('click', () => {
-    sortMode =
-      sortMode === 'source' ? 'doneFirst' : sortMode === 'doneFirst' ? 'doneLast' : 'source';
+  doneSortButton.addEventListener('click', () => {
+    sortMode = sortMode === 'doneFirst' ? 'doneLast' : 'doneFirst';
+    render();
+  });
+
+  timesSortButton.addEventListener('click', () => {
+    sortMode = sortMode === 'timeAsc' ? 'timeDesc' : 'timeAsc';
     render();
   });
 

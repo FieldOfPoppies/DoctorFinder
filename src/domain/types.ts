@@ -26,7 +26,7 @@ export interface DoctorRow {
   done: boolean;
 }
 
-export type SortMode = 'source' | 'doneFirst' | 'doneLast';
+export type SortMode = 'source' | 'doneFirst' | 'doneLast' | 'timeAsc' | 'timeDesc';
 
 export interface PlzList {
   plz: string;

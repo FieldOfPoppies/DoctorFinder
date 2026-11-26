@@ -409,6 +409,78 @@ describe('mountApp', () => {
     expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
   });
 
+  it('filters by weekday, projects the cell and sorts by time', async () => {
+    setup({
+      '01067': [
+        doctor(
+          'kvs-1',
+          'Frau Montag',
+          'Montag 10:00-12:30 Uhr; Dienstag 08:30-12:00 Uhr',
+        ),
+        doctor('kvs-2', 'Herr Dienstag', 'Dienstag 13:00-14:00 Uhr'),
+        doctor('kvs-3', 'Frau Samstag', 'Samstag 09:00-10:00 Uhr'),
+      ],
+    });
+    await submitPlz('01067');
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Montag', 'Herr Dienstag']);
+    expect(
+      Array.from(document.querySelectorAll('tbody .times-view')).map((view) =>
+        view.textContent?.trim(),
+      ),
+    ).toEqual(['Dienstag 08:30-12:00 Uhr', 'Dienstag 13:00-14:00 Uhr']);
+    expect(document.querySelector('.active-filter')!.textContent).toContain('Dienstag');
+    expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe(
+      'ascending',
+    );
+    expect(document.querySelector('tbody textarea.times')).toBeNull();
+  });
+
+  it('projects only matching Zeiten lines for the text filter', async () => {
+    setup({
+      '01067': [
+        doctor(
+          'kvs-1',
+          'Frau Montag',
+          'Montag 10:00-12:30 Uhr; Dienstag 08:30-12:00 Uhr',
+        ),
+        doctor('kvs-2', 'Herr Leipzig', 'Dienstag 13:00-14:00 Uhr'),
+      ],
+    });
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'montag';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Montag']);
+    expect(document.querySelector('tbody .times-view')!.textContent?.trim()).toBe(
+      'Montag 10:00-12:30 Uhr',
+    );
+    expect(document.querySelector('tbody mark')!.textContent).toBe('Montag');
+  });
+
+  it('sorts the Zeiten column from morning to afternoon', async () => {
+    setup({
+      '01067': [
+        doctor('kvs-1', 'Frau Spät', 'Montag 13:00-14:00 Uhr'),
+        doctor('kvs-2', 'Herr Früh', 'Dienstag 08:00-09:00 Uhr'),
+      ],
+    });
+    await submitPlz('01067');
+
+    const timesSort = document.querySelector<HTMLButtonElement>('.times-sort-button')!;
+    timesSort.click();
+    expect(names()).toEqual(['Herr Früh', 'Frau Spät']);
+
+    timesSort.click();
+    expect(names()).toEqual(['Frau Spät', 'Herr Früh']);
+  });
+
   it('shows an explicit loading panel while the search is pending', async () => {
     const pending = setupDeferred();
     await dispatchSubmit();

@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: v0.8 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.9 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -69,7 +69,8 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Arztdetails 12/54 werden gelesen …`. A separate completed line shows the found pages, e.g. `✓ 8 Ergebnisseiten gefunden`. Screen readers receive phase announcements, not every counted detail. |
 | FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
 | FR-16 | CSV backup | `CSV export` writes the visible rows with columns `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Erledigt` state to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
-| FR-17 | Visible form labels | Both `PLZ` and `Umkreis` selects/inputs have visible labels. |
+| FR-17 | Visible form labels | `PLZ`, `Umkreis` and `Wochentag` selects/inputs have visible labels. |
+| FR-18 | Zeiten filter and sort | The `Wochentag` select keeps only doctors with a matching parseable entry, shows only that weekday's line(s) in the cell, highlights text-filter matches, and applies time-ascending order. The `Zeiten` header toggles ascending/descending start-time order with `aria-sort`. Effective filter and sort state is visible outside the table and can be cleared. |
 
 ## 6. Data model
 
@@ -104,6 +105,8 @@ type AppState = {
 ```
 
 A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOverride ?? sourceTimes`. Saved version 1 data is migrated to version 2 on load; invalid JSON or unknown versions produce empty state and a visible notice.
+
+`Zeiten` stays a raw string in storage and CSV. A derived parser recognizes entries shaped `Wochentag HH:MM-HH:MM Uhr` with full German weekdays; aliases and other formats remain editable but are not filterable or sortable until a later iteration. While a weekday or matching text filter is active, the cell shows a read-only projection and an explicit `Alle Zeiten bearbeiten` action reveals the full editor so hidden lines cannot be overwritten accidentally.
 
 ## 7. Technical constraints and choices
 
