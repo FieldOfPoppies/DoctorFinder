@@ -52,7 +52,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | FR-1 | PLZ input | Accepts exactly 5 digits; other input shows a short German error and no search is started. |
-| FR-2 | Load doctors | Given a PLZ, `DoctorSource.search(plz)` returns doctors with `name`, `address`, `phone`, `specialty`, `sourceTimes`. In v0.1 the source is a bundled snapshot generated from the KVS page; updates ship with a new app release. The pilot covers the Dresden PLZs listed in `fixtures/plz-dresden.txt`. Assumption: PT times are merged from a search with `Art = Telefonische Erreichbarkeit (PT)`, because detail pages only show those times when that filter was used. |
+| FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are merged from a second search with `Art = Telefonische Erreichbarkeit (PT)`. A server or KVS failure shows a short German error in the UI. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a detail link/id usable as a stable key. |
 | FR-4 | Per-PLZ lists | Lists are independent; switching PLZ never mixes doctors or edits between PLZs. |
 | FR-5 | Refresh within a PLZ | Assumption: matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list. |
@@ -62,6 +62,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-9 | Persistence | `localStorage`, versioned schema, written after every edit; corrupt or unavailable storage produces a visible, non-technical message and does not crash the app. |
 | FR-10 | Offline | Saved lists and the UI work without a network connection. |
 | FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. |
+| FR-12 | Umkreis | The search form offers the KVS radii `-SAXONY-` (`[leer]`), `1`, `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50` km; the selected value is sent to the API, validated, shown in the query summary and applied to both KVS searches. |
 | FR-12 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
 
 ## 6. Data model
@@ -101,7 +102,7 @@ A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOver
 
 - Toolchain: TypeScript + Vite + Vitest; vanilla DOM, no UI framework. Node is installed by the user (not by this repo).
 - Tests are written before implementation (red → green → refactor). Pure domain logic is tested with no DOM; UI tests are added once a DOM test environment is available.
-- The KVS search is a session-bound JSF/PrimeFaces POST form. Results are server-rendered with a `showDetail` POST button per row, not a plain link. A browser page cannot call it directly (CORS). The app therefore bundles a dev-time generated snapshot behind a `DoctorSource` interface; a small local/remote proxy adapter can be added later without changing the UI.
+- The KVS search is a session-bound JSF/PrimeFaces POST form. Results are server-rendered with a `showDetail` POST button per row, not a plain link. A browser page cannot call it directly (CORS). The app therefore calls a small Express server that owns the KVS session; `DoctorSource` keeps the UI independent of that transport.
 - No user data is sent to a server.
 
 ## 8. Open questions

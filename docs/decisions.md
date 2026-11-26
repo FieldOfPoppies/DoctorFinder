@@ -52,7 +52,7 @@ Consequences: consistent with the request; "Adress"/"Phone" are not idiomatic Ge
 
 ## ADR-006 — Offline snapshot instead of a runtime proxy
 
-Date: 2026-11-25. Status: accepted.
+Date: 2026-11-25. Status: superseded by ADR-008.
 
 Context: the app must work fully offline, including on Android. KVS has no public API for PT availability. Exploratory `Ort`-based searches only found a small subset (e.g. 3 results instead of the 21 the user sees for `01187`). The user supplied the exact Dresden PLZ list in `fixtures/plz-dresden.txt`.
 
@@ -69,3 +69,23 @@ Context: a plain `Psychotherapeut` search lists all therapists but detail pages 
 Decision: for each PLZ the generator runs a plain search and a PT-filtered search, merges records by stable id, and takes `sourceTimes` from the filtered search when present.
 
 Consequences: users see all therapists, with prefilled times where KVS published them and empty `Zeiten` elsewhere.
+
+## ADR-008 — Live Express server instead of runtime snapshot
+
+Date: 2026-11-26. Status: accepted.
+
+Context: a bundled snapshot is complete only at generation time and requires a new release for fresh KVS data. The user wants to query the page live. The PoC in `/mnt/c/Users/Field/Downloads/Seite/docsearch-poc` showed that an Express server with Vite middleware can own the JSF session and expose a simple JSON API.
+
+Decision: `server.ts` exposes `GET /api/doctors?plz=…` and uses `server/kvs.ts` to replay the browser-style KVS search for each request. `HttpSource` is the runtime `DoctorSource`; `snapshot.json` and `SnapshotSource` stay only for tests/history. Dev runs Express + Vite on one port; production serves `dist/` from the same server.
+
+Consequences: data is current on every search, but an internet connection and a running server are required. User edits remain local in `localStorage` and survive server outages. The next iterations are UI redesign and an `Umkreis` dropdown, in that order.
+
+## ADR-009 — Umkreis as an explicit API parameter
+
+Date: 2026-11-26. Status: accepted.
+
+Context: the KVS search form has an `Umkreis` select, but it starts disabled. Submitting `searchForm:distance_input` with the initial ViewState is ignored by JSF. A browser enables it with a PrimeFaces `itemSelect` request for the PLZ autocomplete and receives a new ViewState.
+
+Decision: the UI sends an explicit `umkreis` query parameter to `/api/doctors`; `server.ts` validates it against the KVS values. For a non-default radius `server/kvs.ts` first sends the `itemSelect` request, adopts the returned ViewState, then runs the plain and PT-filtered searches with the radius.
+
+Consequences: `01187` with `3 km` returns 54/51 raw results instead of 21/21, while `[leer]` keeps the original behaviour. KVS can omit very small radii for large city centers; the app passes through whatever KVS accepts rather than maintaining a second radius table.

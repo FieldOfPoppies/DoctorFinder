@@ -3,6 +3,7 @@ import { validatePlz } from '../domain/plz';
 import { makeRow, sortRows } from '../domain/rows';
 import { mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRow, SortMode, UserEdits } from '../domain/types';
+import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
 import type { AppStorage } from './storage';
 
 export interface AppDeps {
@@ -10,32 +11,79 @@ export interface AppDeps {
   storage: AppStorage;
 }
 
+interface SourceWithFetchedAt {
+  lastFetchedAt?: string | null;
+}
+
 const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false };
 
+const umkreisOptions = UMKREIS_OPTIONS.map(
+  (option) => `<option value="${option.value}">${option.label}</option>`,
+).join('');
+
 const template = `
-  <h1>Ärzte anrufen</h1>
-  <form class="plz-form">
-    <label for="plz">Postleitzahl (PLZ)</label>
-    <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" />
-    <button type="submit">Suchen</button>
-  </form>
-  <p class="message" role="status" aria-live="polite"></p>
-  <section class="results" hidden>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
-          <th scope="col">Notizen</th>
-          <th scope="col">Name</th>
-          <th scope="col">Adress</th>
-          <th scope="col">Phone</th>
-          <th scope="col">Fachgebiet</th>
-          <th scope="col">Zeiten</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </section>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">KVS Sachsen Directory</a>
+      <nav class="nav">
+        <span class="nav-active">Doctor List</span>
+        <a href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer">Source Portal ↗</a>
+      </nav>
+      <button type="button" class="btn-primary export-csv">CSV export</button>
+    </div>
+  </header>
+  <main class="page">
+    <section class="query-summary">
+      <div class="breadcrumb">
+        <span>frigg.kvs-sachsen.de/arztsuche</span><span aria-hidden="true">·</span>
+        <span>PLZ: <span class="active-plz">—</span></span><span aria-hidden="true">·</span>
+        <span>Umkreis: <span class="active-umkreis">[leer]</span></span><span aria-hidden="true">·</span>
+        <span>Fachgruppe: Psychotherapeut</span>
+      </div>
+      <h1>Psychotherapeuten <span class="title-plz"></span></h1>
+      <p class="summary-text">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
+      <form class="plz-form">
+        <label for="plz">Postleitzahl (PLZ)</label>
+        <div class="search-row">
+          <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
+          <select id="umkreis" name="umkreis" aria-label="Umkreis">${umkreisOptions}</select>
+          <button type="submit">Suchen</button>
+        </div>
+      </form>
+    </section>
+    <p class="message" role="status" aria-live="polite"></p>
+    <section class="metrics" hidden>
+      <div class="metric"><span>Einträge</span><strong class="metric-total">0</strong></div>
+      <div class="metric"><span>Angezeigt</span><strong class="metric-shown">0</strong></div>
+      <div class="metric"><span>Erledigt</span><strong class="metric-done">0</strong></div>
+      <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
+    </section>
+    <section class="results" hidden>
+      <div class="toolbar">
+        <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon oder Notizen filtern …" aria-label="Einträge filtern" />
+        <button type="button" class="btn-secondary export-json">JSON</button>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="none"><button type="button" class="sort-button">Erledigt</button></th>
+                <th scope="col">Notizen</th>
+                <th scope="col">Name</th>
+                <th scope="col">Adress</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Fachgebiet</th>
+                <th scope="col">Zeiten</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fetched">Zuletzt geladen: <span class="fetched-at">—</span></p>
+    </section>
+  </main>
 `;
 
 function textCell(className: string, value: string): HTMLTableCellElement {
@@ -87,41 +135,109 @@ function renderRow(row: DoctorRow): HTMLTableRowElement {
   return tr;
 }
 
+function skeletonRow(): HTMLTableRowElement {
+  const tr = document.createElement('tr');
+  tr.className = 'skeleton-row';
+  for (let index = 0; index < 7; index += 1) {
+    const cell = document.createElement('td');
+    const bar = document.createElement('div');
+    bar.className = 'skeleton-bar';
+    cell.append(bar);
+    tr.append(cell);
+  }
+  return tr;
+}
+
+function matchesFilter(row: DoctorRow, filter: string): boolean {
+  if (!filter) return true;
+  return [row.name, row.address, row.phone, row.specialty, row.zeiten, row.notes]
+    .join(' ')
+    .toLocaleLowerCase()
+    .includes(filter);
+}
+
+function download(filename: string, content: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function csv(rows: DoctorRow[]): string {
+  const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const header = ['Erledigt', 'Notizen', 'Name', 'Adress', 'Phone', 'Fachgebiet', 'Zeiten'];
+  const lines = rows.map((row) =>
+    [row.done ? 'ja' : 'nein', row.notes, row.name, row.address, row.phone, row.specialty, row.zeiten]
+      .map((value) => escape(value))
+      .join(','),
+  );
+  return [header.map(escape).join(','), ...lines].join('\n');
+}
+
 export function mountApp(root: Element, deps: AppDeps): void {
   root.innerHTML = template;
 
   const form = root.querySelector<HTMLFormElement>('form')!;
   const plzInput = root.querySelector<HTMLInputElement>('#plz')!;
+  const umkreisSelect = root.querySelector<HTMLSelectElement>('#umkreis')!;
   const message = root.querySelector<HTMLElement>('.message')!;
   const results = root.querySelector<HTMLElement>('.results')!;
+  const metrics = root.querySelector<HTMLElement>('.metrics')!;
   const body = root.querySelector<HTMLTableSectionElement>('tbody')!;
   const sortHeader = root.querySelector<HTMLTableCellElement>('th[aria-sort]')!;
   const sortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
+  const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
+  const activePlzLabel = root.querySelector<HTMLElement>('.active-plz')!;
+  const activeUmkreisLabel = root.querySelector<HTMLElement>('.active-umkreis')!;
+  const titlePlz = root.querySelector<HTMLElement>('.title-plz')!;
+  const fetchedAtLabel = root.querySelector<HTMLElement>('.fetched-at')!;
+  const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
+  const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
+  const metricDone = root.querySelector<HTMLElement>('.metric-done')!;
+  const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
 
   const loaded = deps.storage.load();
   let state: AppState = loaded.state;
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
   let sortMode: SortMode = 'source';
+  let filter = '';
+  let selectedUmkreis: string = DEFAULT_UMKREIS;
 
   if (!loaded.valid) {
     message.textContent = 'Gespeicherte Daten konnten nicht gelesen werden.';
+    message.classList.add('error');
   }
 
-  function currentRows(): DoctorRow[] {
+  function allRows(): DoctorRow[] {
     const list = activePlz ? state.lists[activePlz] : undefined;
     if (!list) {
       return [];
     }
-
-    const rows = Object.values(list.doctors).map((record) =>
+    return Object.values(list.doctors).map((record) =>
       makeRow(record, list.edits[record.id] ?? emptyEdits),
     );
-    return sortRows(rows, sortMode);
+  }
+
+  function currentRows(): DoctorRow[] {
+    const rows = sortRows(allRows(), sortMode);
+    return rows.filter((row) => matchesFilter(row, filter));
   }
 
   function render(): void {
     const rows = currentRows();
+    const all = allRows();
+    activePlzLabel.textContent = activePlz ?? '—';
+    activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
+    titlePlz.textContent = activePlz ? `für ${activePlz}` : '';
     results.hidden = rows.length === 0;
+    metrics.hidden = rows.length === 0;
+    metricTotal.textContent = String(all.length);
+    metricShown.textContent = String(rows.length);
+    metricDone.textContent = String(rows.filter((row) => row.done).length);
+    metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
+    fetchedAtLabel.textContent = (deps.source as SourceWithFetchedAt).lastFetchedAt ?? '—';
     sortHeader.setAttribute(
       'aria-sort',
       sortMode === 'doneFirst' ? 'descending' : sortMode === 'doneLast' ? 'ascending' : 'none',
@@ -138,14 +254,32 @@ export function mountApp(root: Element, deps: AppDeps): void {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const plz = plzInput.value.trim();
+    const umkreis = umkreisSelect.value;
 
     if (!validatePlz(plz)) {
       message.textContent = 'Bitte eine fünfstellige PLZ eingeben.';
+      message.classList.add('error');
       return;
     }
 
     message.textContent = 'Suche läuft …';
-    const doctors = await deps.source.search(plz);
+    message.classList.remove('error');
+    results.hidden = false;
+    metrics.hidden = true;
+    body.replaceChildren(...Array.from({ length: 7 }, skeletonRow));
+
+    let doctors;
+    try {
+      doctors = await deps.source.search(plz, umkreis);
+      selectedUmkreis = umkreis;
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'unbekannter Fehler';
+      message.textContent = `Suche fehlgeschlagen: ${reason}`;
+      message.classList.add('error');
+      render();
+      return;
+    }
+
     state = mergeRefresh(state, plz, doctors);
     activePlz = plz;
     sortMode = 'source';
@@ -153,6 +287,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     message.textContent = doctors.length
       ? `${doctors.length} Einträge`
       : 'Keine Einträge gefunden.';
+    render();
+  });
+
+  filterInput.addEventListener('input', () => {
+    filter = filterInput.value.trim().toLocaleLowerCase();
     render();
   });
 
@@ -193,6 +332,18 @@ export function mountApp(root: Element, deps: AppDeps): void {
     sortMode =
       sortMode === 'source' ? 'doneFirst' : sortMode === 'doneFirst' ? 'doneLast' : 'source';
     render();
+  });
+
+  root.querySelector('.export-csv')?.addEventListener('click', () => {
+    download(`psychotherapeuten-${activePlz ?? 'plz'}.csv`, csv(currentRows()), 'text/csv;charset=utf-8');
+  });
+
+  root.querySelector('.export-json')?.addEventListener('click', () => {
+    download(
+      `psychotherapeuten-${activePlz ?? 'plz'}.json`,
+      JSON.stringify(currentRows(), null, 2),
+      'application/json',
+    );
   });
 
   render();

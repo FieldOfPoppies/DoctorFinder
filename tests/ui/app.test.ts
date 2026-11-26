@@ -114,6 +114,21 @@ describe('mountApp', () => {
     expect(document.querySelector('.message')!.textContent).toContain('nicht gelesen');
   });
 
+  it('shows a German error when the live source fails', async () => {
+    document.body.innerHTML = '';
+    const storage: AppStorage = {
+      load: () => ({ state: createEmptyState(), valid: true }),
+      save: () => true,
+    };
+    mountApp(document.body, {
+      source: { search: async () => Promise.reject(new Error('KVS nicht erreichbar')) },
+      storage,
+    });
+
+    await submitPlz('01067');
+    expect(document.querySelector('.message')!.textContent).toContain('KVS nicht erreichbar');
+  });
+
   it('shows only the rows of the active PLZ', async () => {
     setup({
       '01067': [doctor('kvs-1', 'Frau Dresden')],
@@ -124,5 +139,41 @@ describe('mountApp', () => {
 
     await submitPlz('04109');
     expect(names()).toEqual(['Herr Leipzig']);
+  });
+
+  it('passes the selected Umkreis to the source', async () => {
+    document.body.innerHTML = '';
+    const search = vi.fn(async () => []);
+    mountApp(document.body, {
+      source: { search },
+      storage: {
+        load: () => ({ state: createEmptyState(), valid: true }),
+        save: () => true,
+      },
+    });
+
+    document.querySelector<HTMLInputElement>('#plz')!.value = '01187';
+    document.querySelector<HTMLSelectElement>('#umkreis')!.value = '10';
+    document
+      .querySelector<HTMLFormElement>('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(search).toHaveBeenCalledWith('01187', '10');
+  });
+
+  it('filters rows and updates the metric strip', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'Frau Dresden'), doctor('kvs-2', 'Herr Leipzig')],
+    });
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'leipzig';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(names()).toEqual(['Herr Leipzig']);
+    expect(document.querySelector('.metric-total')!.textContent).toBe('2');
+    expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
   });
 });

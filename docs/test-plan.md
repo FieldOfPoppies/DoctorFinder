@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–4 are implemented; 34 tests pass.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–8 are implemented; 66 tests pass.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -43,6 +43,31 @@ Tests are written before implementation. Names below are the intended test cases
 25. `mergeDoctors` deduplicates by id and keeps PT times from the filtered search.
 26. `SnapshotSource.search` returns only doctors whose address PLZ matches, without mutating the snapshot.
 27. The bundled snapshot contains only pilot PLZs, at least one PT timespan, and 21 doctors for `01187`.
+
+## Iteration 6 — live server
+
+28. `searchFields` sets PLZ, PT filter, `searchButton` and ViewState from the request arguments.
+29. `actionUrl` strips `;jsessionid=…` from the KVS form action.
+30. `paginationFields` builds the PrimeFaces AJAX request with `first`, `rows` and ViewState.
+31. `HttpSource.search` calls `/api/doctors?plz=…` and returns the server's doctors.
+32. `HttpSource.search` surfaces the server's German error message.
+33. The UI shows a German error when the live source fails.
+34. Manual: `npm run dev`, `GET /api/doctors?plz=01187` returns 21 doctors; invalid PLZ returns HTTP 400.
+
+## Iteration 7 — PoC-inspired layout
+
+35. The page shows the top bar, breadcrumb, query summary, metric strip, filter toolbar and table card from the PoC.
+36. The text filter reduces visible rows and updates the `Angezeigt` metric while `Einträge` stays unchanged.
+37. `HttpSource` records the server's `fetchedAt` value for the footer.
+38. Manual: search `01187`, filter by name, export CSV/JSON, edit notes/times and reload.
+
+## Iteration 8 — Umkreis dropdown
+
+39. `UMKREIS_OPTIONS` and `umkreisLabel` cover the KVS values from `[leer]` to `50 km`.
+40. `searchFields` sends the requested `searchForm:distance_input` and defaults to `-SAXONY-`.
+41. `enableUmkreisFields` builds the PrimeFaces `itemSelect` request; `ajaxViewState` reads the updated ViewState.
+42. `HttpSource.search` sends `umkreis` in the query string; the UI passes the selected dropdown value and shows its label.
+43. Manual: invalid radius returns HTTP 400 with `Ungültiger Umkreis.`; `01187` returns 21 doctors with the default radius and 53 merged doctors with `3 km`.
 
 ## Acceptance checks (manual)
 
