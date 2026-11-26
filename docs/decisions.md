@@ -89,3 +89,13 @@ Context: the KVS search form has an `Umkreis` select, but it starts disabled. Su
 Decision: the UI sends an explicit `umkreis` query parameter to `/api/doctors`; `server.ts` validates it against the KVS values. For a non-default radius `server/kvs.ts` first sends the `itemSelect` request, adopts the returned ViewState, then runs the plain and PT-filtered searches with the radius.
 
 Consequences: `01187` with `3 km` returns 54/51 raw results instead of 21/21, while `[leer]` keeps the original behaviour. KVS can omit very small radii for large city centers; the app passes through whatever KVS accepts rather than maintaining a second radius table.
+
+## ADR-010 — Honest loading state with streamed progress
+
+Date: 2026-11-26. Status: accepted.
+
+Context: a live KVS radius search walks many result and detail pages and can take one to two minutes. A static "Suche läuft …" text gives no useful feedback, skeletons alone overstate what is already loaded, and a fake percentage would be misleading. WCAG users need a clear busy state and restrained live-region announcements.
+
+Decision: keep `/api/doctors` as the single endpoint and negotiate `Accept: application/x-ndjson`. The server emits real `progress` events for connect, list and detail pages plus merge, followed by one `result` or `error` event; plain clients still receive JSON. The UI shows a spinner, hint, elapsed time, `Abbrechen` button and a progress bar once totals are known, marks the results region `aria-busy`, and announces only phase changes through one polite status region.
+
+Consequences: users see both that work is happening and what step is running, and can cancel an expensive search. The NDJSON parser and event types add a small amount of client/server complexity. Progress percentages are omitted until KVS totals are known, so the UI never invents completion. Research: https://www.nngroup.com/articles/progress-indicators/ , https://www.nngroup.com/articles/skeleton-screens/ , https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22.html .

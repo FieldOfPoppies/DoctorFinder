@@ -61,9 +61,11 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-8 | Erledigt | Checkbox per row; state persists; clicking the `Erledigt` header toggles sort order (offen zuerst ↔ erledigt zuerst); source order is the default. |
 | FR-9 | Persistence | `localStorage`, versioned schema, written after every edit; corrupt or unavailable storage produces a visible, non-technical message and does not crash the app. |
 | FR-10 | Offline | Saved lists and the UI work without a network connection. |
-| FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. |
+| FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. During loading the results region is `aria-busy` and one polite status region announces phase changes. |
 | FR-12 | Umkreis | The search form offers the KVS radii `-SAXONY-` (`[leer]`), `1`, `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50` km; the selected value is sent to the API, validated, shown in the query summary and applied to both KVS searches. |
-| FR-12 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
+| FR-13 | Loading visibility | While a search runs the UI shows a spinner, textual hint, elapsed time, skeleton rows and an `Abbrechen` button. The animation is decorative and reduced-motion settings are respected. |
+| FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Grundsuche: Detailseite 12/54 wird gelesen …`. Screen readers receive phase announcements, not every counted detail. |
+| FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
 
 ## 6. Data model
 

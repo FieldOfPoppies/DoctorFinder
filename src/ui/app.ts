@@ -1,5 +1,11 @@
 import type { DoctorSource } from '../data/source';
 import { validatePlz } from '../domain/plz';
+import {
+  progressAnnouncement,
+  progressLabel,
+  progressPercent,
+  type SearchProgress,
+} from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
 import { mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRow, SortMode, UserEdits } from '../domain/types';
@@ -58,7 +64,18 @@ const template = `
       <div class="metric"><span>Erledigt</span><strong class="metric-done">0</strong></div>
       <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
     </section>
-    <section class="results" hidden>
+    <section class="results" aria-busy="false" hidden>
+      <div class="loading-panel" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="loading-copy">
+          <strong class="loading-title">Suche läuft …</strong>
+          <p class="loading-hint">KVS wird seitenweise abgefragt. Bei Umkreissuche kann das 1–2 Minuten dauern.</p>
+          <div class="progress-track" hidden><div class="progress-fill"></div></div>
+          <p class="progress-detail" aria-hidden="true"></p>
+        </div>
+        <span class="elapsed" aria-hidden="true">0:00</span>
+        <button type="button" class="btn-secondary cancel-search">Abbrechen</button>
+      </div>
       <div class="toolbar">
         <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon oder Notizen filtern …" aria-label="Einträge filtern" />
         <button type="button" class="btn-secondary export-json">JSON</button>
@@ -197,6 +214,12 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
   const metricDone = root.querySelector<HTMLElement>('.metric-done')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
+  const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
+  const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
+  const progressTrack = root.querySelector<HTMLElement>('.progress-track')!;
+  const progressFill = root.querySelector<HTMLElement>('.progress-fill')!;
+  const progressDetail = root.querySelector<HTMLElement>('.progress-detail')!;
+  const cancelButton = root.querySelector<HTMLButtonElement>('.cancel-search')!;
 
   const loaded = deps.storage.load();
   let state: AppState = loaded.state;
@@ -204,10 +227,65 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let sortMode: SortMode = 'source';
   let filter = '';
   let selectedUmkreis: string = DEFAULT_UMKREIS;
+  let controller: AbortController | null = null;
+  let elapsedTimer: ReturnType<typeof setInterval> | null = null;
+  let startedAt = 0;
+  let lastAnnouncement = '';
 
   if (!loaded.valid) {
     message.textContent = 'Gespeicherte Daten konnten nicht gelesen werden.';
     message.classList.add('error');
+  }
+
+  function formatElapsed(milliseconds: number): string {
+    const seconds = Math.floor(milliseconds / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  function startLoading(): AbortController {
+    controller?.abort();
+    controller = new AbortController();
+    startedAt = Date.now();
+    lastAnnouncement = '';
+    message.textContent = 'Suche läuft …';
+    message.classList.remove('error');
+    results.hidden = false;
+    metrics.hidden = true;
+    loadingPanel.hidden = false;
+    results.setAttribute('aria-busy', 'true');
+    cancelButton.disabled = false;
+    progressTrack.hidden = true;
+    progressFill.style.width = '0%';
+    progressDetail.textContent = '';
+    elapsedLabel.textContent = '0:00';
+    if (elapsedTimer !== null) clearInterval(elapsedTimer);
+    elapsedTimer = setInterval(() => {
+      elapsedLabel.textContent = formatElapsed(Date.now() - startedAt);
+    }, 1000);
+    body.replaceChildren(...Array.from({ length: 7 }, skeletonRow));
+    return controller;
+  }
+
+  function stopLoading(): void {
+    loadingPanel.hidden = true;
+    results.setAttribute('aria-busy', 'false');
+    if (elapsedTimer !== null) {
+      clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+    controller = null;
+  }
+
+  function applyProgress(progress: SearchProgress): void {
+    progressDetail.textContent = progressLabel(progress);
+    const percent = progressPercent(progress);
+    progressTrack.hidden = percent === null;
+    if (percent !== null) progressFill.style.width = `${percent}%`;
+    const announcement = progressAnnouncement(progress);
+    if (announcement !== lastAnnouncement) {
+      message.textContent = announcement;
+      lastAnnouncement = announcement;
+    }
   }
 
   function allRows(): DoctorRow[] {
@@ -262,24 +340,26 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
-    message.textContent = 'Suche läuft …';
-    message.classList.remove('error');
-    results.hidden = false;
-    metrics.hidden = true;
-    body.replaceChildren(...Array.from({ length: 7 }, skeletonRow));
+    const activeController = startLoading();
 
     let doctors;
     try {
-      doctors = await deps.source.search(plz, umkreis);
+      doctors = await deps.source.search(plz, umkreis, {
+        signal: activeController.signal,
+        onProgress: applyProgress,
+      });
       selectedUmkreis = umkreis;
     } catch (error) {
+      stopLoading();
+      const aborted = activeController.signal.aborted;
       const reason = error instanceof Error ? error.message : 'unbekannter Fehler';
-      message.textContent = `Suche fehlgeschlagen: ${reason}`;
-      message.classList.add('error');
+      message.textContent = aborted ? 'Suche abgebrochen.' : `Suche fehlgeschlagen: ${reason}`;
+      message.classList.toggle('error', !aborted);
       render();
       return;
     }
 
+    stopLoading();
     state = mergeRefresh(state, plz, doctors);
     activePlz = plz;
     sortMode = 'source';
@@ -288,6 +368,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
       ? `${doctors.length} Einträge`
       : 'Keine Einträge gefunden.';
     render();
+  });
+
+  cancelButton.addEventListener('click', () => {
+    controller?.abort();
+    cancelButton.disabled = true;
+    message.textContent = 'Suche wird abgebrochen …';
+    message.classList.remove('error');
   });
 
   filterInput.addEventListener('input', () => {

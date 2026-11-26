@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { fetchDoctors } from './server/kvs.ts';
+import type { SearchStreamEvent } from './src/domain/searchProgress.ts';
 import { DEFAULT_UMKREIS, isUmkreis } from './src/domain/umkreis.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -18,11 +19,47 @@ app.get('/api/doctors', async (req, res) => {
     return;
   }
 
+  const streaming = (req.get('accept') ?? '').includes('application/x-ndjson');
+  const controller = new AbortController();
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort();
+  });
+
+  const writeEvent = (event: SearchStreamEvent): void => {
+    if (!res.destroyed && !res.writableEnded) res.write(`${JSON.stringify(event)}\n`);
+  };
+
   try {
+    if (streaming) {
+      res.status(200).set({
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders();
+      const doctors = await fetchDoctors(
+        plz,
+        umkreis,
+        (progress) => writeEvent({ type: 'progress', progress }),
+        controller.signal,
+      );
+      writeEvent({
+        type: 'result',
+        result: { plz, umkreis, fetchedAt: new Date().toISOString(), doctors },
+      });
+      res.end();
+      return;
+    }
+
     const doctors = await fetchDoctors(plz, umkreis);
     res.json({ plz, umkreis, fetchedAt: new Date().toISOString(), doctors });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
+    if (streaming && res.headersSent) {
+      writeEvent({ type: 'error', error: message });
+      res.end();
+      return;
+    }
     res.status(502).json({ error: message });
   }
 });

@@ -23,7 +23,7 @@ src/main.ts        composition root
 
 1. `main.ts` creates a store (localStorage), an `HttpSource` and a renderer.
 2. On startup the store loads `AppState`; the active PLZ is the last used one (or none).
-3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis)` → `mergeRefresh(list, doctors)` → `store.save()` → render.
+3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(list, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
 4. On edit: `updateEdits(state, plz, id, patch)` → `store.save()` → render only the affected row/header.
 5. On sort toggle: local sort mode (not persisted) → render rows in new order.
 
@@ -31,14 +31,14 @@ src/main.ts        composition root
 
 ```ts
 interface DoctorSource {
-  search(plz: string, umkreis?: string): Promise<DoctorRecord[]>;
+  search(plz: string, umkreis?: string, options?: SearchOptions): Promise<DoctorRecord[]>;
 }
 ```
 
-- `HttpSource` is the runtime adapter: `GET /api/doctors?plz=…&umkreis=…` returns `{ plz, umkreis, fetchedAt, doctors }` or a German `error` string. It lets the UI stay unchanged when the data source changes.
+- `HttpSource` is the runtime adapter: `GET /api/doctors?plz=…&umkreis=…` with `Accept: application/x-ndjson` returns newline-delimited `progress`, `result` and `error` events; a plain request returns `{ plz, umkreis, fetchedAt, doctors }` or a German `error` string. `SearchOptions` carries `signal` and `onProgress`. It lets the UI stay unchanged when the data source changes.
 - `FixtureSource` and `SnapshotSource` remain for tests and historical data; `src/data/snapshot.json` is no longer imported by the app.
-- `server.ts` exposes `GET /api/doctors` and mounts Vite middleware in dev or `dist/` in production. Invalid PLZs or radii get HTTP 400; KVS failures get HTTP 502.
-- `server/kvs.ts` carries `JSESSIONID` and `javax.faces.ViewState` in an isolated session per search, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf` (plain, then with `searchForm:consultationType_input=1`), follows redirects manually, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail` and deduplicates by id hash. For a non-default radius it first sends a PrimeFaces `itemSelect` request for the PLZ field to enable the KVS `Umkreis` dropdown and adopt the updated ViewState. It is rate-limited.
+- `server.ts` exposes `GET /api/doctors` and mounts Vite middleware in dev or `dist/` in production. NDJSON clients receive streamed progress followed by one result event; other clients keep the single JSON response. Invalid PLZs or radii get HTTP 400; KVS failures get HTTP 502 or an error event. Client cancellation aborts the server-side KVS requests.
+- `server/kvs.ts` carries `JSESSIONID` and `javax.faces.ViewState` in an isolated session per search, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf` (plain, then with `searchForm:consultationType_input=1`), follows redirects manually, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail` and deduplicates by id hash. For a non-default radius it first sends a PrimeFaces `itemSelect` request for the PLZ field to enable the KVS `Umkreis` dropdown and adopt the updated ViewState. It emits `connect`, `list`, `details` and `merge` progress and is rate-limited.
 - `scripts/generate-snapshot.ts` now calls the same `fetchDoctors()` client and supports `PLZ_ONLY=01187` for historical snapshot runs.
 
 KVS markup facts observed on 2026-11-25:

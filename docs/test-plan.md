@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–8 are implemented; 66 tests pass.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–9 are implemented; 75 tests pass.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -68,6 +68,19 @@ Tests are written before implementation. Names below are the intended test cases
 41. `enableUmkreisFields` builds the PrimeFaces `itemSelect` request; `ajaxViewState` reads the updated ViewState.
 42. `HttpSource.search` sends `umkreis` in the query string; the UI passes the selected dropdown value and shows its label.
 43. Manual: invalid radius returns HTTP 400 with `Ungültiger Umkreis.`; `01187` returns 21 doctors with the default radius and 53 merged doctors with `3 km`.
+
+## Iteration 9 — Loading visibility and real progress
+
+44. `progressLabel` describes connect, list, detail and merge steps with counts when available.
+45. `progressAnnouncement` announces phase changes without every counted detail.
+46. `progressPercent` reports percentage only when a total is known.
+47. `HttpSource` requests NDJSON, forwards progress events and records `fetchedAt` from the result event.
+48. `HttpSource` passes an `AbortSignal` to `fetch`.
+49. `HttpSource` surfaces streamed error events and rejects invalid bodies.
+50. The UI shows a loading panel, decorative spinner, hint, elapsed time, skeleton rows and `aria-busy` while a search is pending.
+51. `Abbrechen` aborts the running source request and clears the busy state.
+52. Streamed progress updates the progress bar and visual detail text without filling the live status region with every detail.
+53. Manual: `curl -N -H 'Accept: application/x-ndjson' 'http://localhost:3000/api/doctors?plz=01187&umkreis=3'` streams progress events before the result; a plain request still returns one JSON object.
 
 ## Acceptance checks (manual)
 
