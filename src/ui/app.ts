@@ -9,6 +9,7 @@ import {
   type SearchProgress,
 } from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
+import { activeProfile, type ProfileCatalog } from '../domain/profiles';
 import { mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
@@ -48,10 +49,26 @@ const template = `
         <span class="nav-active">Doctor List</span>
         <a href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer">Source Portal ↗</a>
       </nav>
+      <div class="profile-controls">
+        <div class="field profile-field">
+          <label for="profile">Profil</label>
+          <select id="profile" class="profile-select"></select>
+        </div>
+        <button type="button" class="btn-secondary profile-new">Neu</button>
+        <button type="button" class="btn-secondary profile-delete">Löschen</button>
+      </div>
       <div class="topbar-actions">
         <button type="button" class="btn-secondary import-csv-button">CSV import</button>
         <button type="button" class="btn-primary export-csv">CSV export</button>
       </div>
+      <form class="profile-create-form" hidden>
+        <div class="field profile-name-field">
+          <label for="profile-name">Neuer Profilname</label>
+          <input id="profile-name" class="profile-name" type="text" maxlength="40" placeholder="z. B. Anna" />
+        </div>
+        <button type="submit" class="btn-primary">Anlegen</button>
+        <button type="button" class="btn-secondary profile-create-cancel">Abbrechen</button>
+      </form>
       <input type="file" class="import-csv" accept=".csv,text/csv" hidden />
     </div>
   </header>
@@ -329,7 +346,7 @@ function doctorFromCsv(row: CsvDoctor): DoctorRecord {
 export function mountApp(root: Element, deps: AppDeps): void {
   root.innerHTML = template;
 
-  const form = root.querySelector<HTMLFormElement>('form')!;
+  const form = root.querySelector<HTMLFormElement>('.plz-form')!;
   const plzInput = root.querySelector<HTMLInputElement>('#plz')!;
   const umkreisSelect = root.querySelector<HTMLSelectElement>('#umkreis')!;
   const message = root.querySelector<HTMLElement>('.message')!;
@@ -364,7 +381,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const cancelButton = root.querySelector<HTMLButtonElement>('.cancel-search')!;
   const importButton = root.querySelector<HTMLButtonElement>('.import-csv-button')!;
   const importInput = root.querySelector<HTMLInputElement>('.import-csv')!;
+  const profileSelect = root.querySelector<HTMLSelectElement>('.profile-select')!;
+  const profileNewButton = root.querySelector<HTMLButtonElement>('.profile-new')!;
+  const profileDeleteButton = root.querySelector<HTMLButtonElement>('.profile-delete')!;
+  const profileCreateForm = root.querySelector<HTMLFormElement>('.profile-create-form')!;
+  const profileNameInput = root.querySelector<HTMLInputElement>('.profile-name')!;
+  const profileCreateCancel = root.querySelector<HTMLButtonElement>('.profile-create-cancel')!;
 
+  let catalog: ProfileCatalog = deps.storage.profiles();
   const loaded = deps.storage.load();
   let state: AppState = loaded.state;
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
@@ -377,15 +401,58 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let elapsedTimer: ReturnType<typeof setInterval> | null = null;
   let startedAt = 0;
   let lastAnnouncement = '';
+  let profileGeneration = 0;
 
   if (!loaded.valid) {
-    message.textContent = 'Gespeicherte Daten konnten nicht gelesen werden.';
-    message.classList.add('error');
+    setMessage('Gespeicherte Daten konnten nicht gelesen werden.', true);
   }
 
   function formatElapsed(milliseconds: number): string {
     const seconds = Math.floor(milliseconds / 1000);
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  function setMessage(text: string, error = false): void {
+    message.textContent = text;
+    message.classList.toggle('error', error);
+  }
+
+  function renderProfiles(value: ProfileCatalog): void {
+    const options = value.profiles.map((profile) => {
+      const option = document.createElement('option');
+      option.value = profile.id;
+      option.textContent = profile.name;
+      return option;
+    });
+    profileSelect.replaceChildren(...options);
+    profileSelect.value = value.activeId;
+  }
+
+  function activateProfile(next: ProfileCatalog, text: string): void {
+    profileGeneration += 1;
+    controller?.abort();
+    stopLoading();
+
+    catalog = next;
+    const active = deps.storage.load();
+    state = active.state;
+    activePlz = Object.keys(state.lists)[0] ?? null;
+    sortMode = 'source';
+    filter = '';
+    filterInput.value = '';
+    weekday = null;
+    weekdaySelect.value = '';
+    expandedTimes.clear();
+    selectedUmkreis = DEFAULT_UMKREIS;
+    umkreisSelect.value = DEFAULT_UMKREIS;
+    profileCreateForm.hidden = true;
+
+    setMessage(
+      active.valid ? text : 'Gespeicherte Daten konnten nicht gelesen werden.',
+      !active.valid,
+    );
+    renderProfiles(catalog);
+    render();
   }
 
   function startLoading(): AbortController {
@@ -492,10 +559,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
     );
   }
 
+  function saveState(): boolean {
+    return deps.storage.save(state);
+  }
+
   function persist(): void {
-    message.textContent = deps.storage.save(state)
-      ? 'Gespeichert'
-      : 'Speichern ist nicht möglich.';
+    const saved = saveState();
+    setMessage(saved ? 'Gespeichert' : 'Speichern ist nicht möglich.', !saved);
   }
 
   form.addEventListener('submit', async (event) => {
@@ -509,6 +579,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
+    const generation = profileGeneration;
     const activeController = startLoading();
 
     let doctors;
@@ -517,8 +588,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
         signal: activeController.signal,
         onProgress: applyProgress,
       });
+      if (generation !== profileGeneration) return;
       selectedUmkreis = umkreis;
     } catch (error) {
+      if (generation !== profileGeneration) return;
       stopLoading();
       const aborted = activeController.signal.aborted;
       const reason = error instanceof Error ? error.message : 'unbekannter Fehler';
@@ -547,6 +620,69 @@ export function mountApp(root: Element, deps: AppDeps): void {
     cancelButton.disabled = true;
     message.textContent = 'Suche wird abgebrochen …';
     message.classList.remove('error');
+  });
+
+  profileNewButton.addEventListener('click', () => {
+    profileCreateForm.hidden = false;
+    profileNameInput.value = '';
+    profileNameInput.focus();
+  });
+
+  profileCreateCancel.addEventListener('click', () => {
+    profileCreateForm.hidden = true;
+  });
+
+  profileCreateForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = profileNameInput.value.trim().replace(/\s+/g, ' ');
+    if (!name) {
+      setMessage('Bitte einen Profilnamen eingeben.', true);
+      return;
+    }
+    if (
+      catalog.profiles.some(
+        (profile) => profile.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+      )
+    ) {
+      setMessage('Ein Profil mit diesem Namen existiert bereits.', true);
+      return;
+    }
+
+    const next = deps.storage.createProfile(name);
+    if (!next) {
+      setMessage('Profil konnte nicht angelegt werden.', true);
+      return;
+    }
+    activateProfile(next, `Profil „${name}“ angelegt.`);
+  });
+
+  profileSelect.addEventListener('change', () => {
+    const id = profileSelect.value;
+    if (id === catalog.activeId) return;
+    if (!saveState()) {
+      renderProfiles(catalog);
+      setMessage('Speichern ist nicht möglich.', true);
+      return;
+    }
+
+    const next = deps.storage.selectProfile(id);
+    if (!next) {
+      renderProfiles(catalog);
+      setMessage('Profil konnte nicht gewechselt werden.', true);
+      return;
+    }
+    const name = catalog.profiles.find((profile) => profile.id === id)?.name ?? 'Profil';
+    activateProfile(next, `Profil „${name}“ geladen.`);
+  });
+
+  profileDeleteButton.addEventListener('click', () => {
+    const name = activeProfile(catalog)?.name ?? 'Profil';
+    const next = deps.storage.deleteActiveProfile();
+    if (!next) {
+      setMessage('Profil konnte nicht gelöscht werden.', true);
+      return;
+    }
+    activateProfile(next, `Profil „${name}“ in den Papierkorb verschoben.`);
   });
 
   filterInput.addEventListener('input', () => {
@@ -708,5 +844,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
     );
   });
 
+  renderProfiles(catalog);
   render();
 }

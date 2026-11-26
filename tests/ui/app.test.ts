@@ -1,7 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, type Mock } from 'vitest';
 import { doctorId } from '../../src/data/doctorId';
 import type { DoctorSource, SearchOptions } from '../../src/data/source';
-import { createEmptyState } from '../../src/domain/state';
+import {
+  addProfile,
+  createEmptyCatalog,
+  selectProfile,
+  trashActiveProfile,
+  type ProfileCatalog,
+  type ProfileInfo,
+} from '../../src/domain/profiles';
+import { createEmptyState, mergeRefresh } from '../../src/domain/state';
 import type { AppState, DoctorRecord } from '../../src/domain/types';
 import { mountApp } from '../../src/ui/app';
 import type { AppStorage } from '../../src/ui/storage';
@@ -15,23 +23,96 @@ const doctor = (id: string, name: string, times = 'Mo 09:00'): DoctorRecord => (
   sourceTimes: times,
 });
 
-function setup(byPlz: Record<string, DoctorRecord[]>) {
+const stateWith = (plz: string, record: DoctorRecord): AppState =>
+  mergeRefresh(createEmptyState(), plz, [record]);
+
+interface TestStorageHandle {
+  storage: AppStorage;
+  save: Mock<(state: AppState) => boolean>;
+  catalog: () => ProfileCatalog;
+}
+
+interface TestStorageOptions {
+  state?: AppState;
+  states?: Record<string, AppState>;
+  profiles?: ProfileInfo[];
+  activeId?: string;
+  valid?: boolean;
+}
+
+function createTestStorage(options: TestStorageOptions = {}): TestStorageHandle {
+  const profiles = options.profiles ?? [{ id: 'standard', name: 'Standard' }];
+  let catalog: ProfileCatalog = {
+    ...createEmptyCatalog(),
+    profiles: profiles.map((profile) => ({ ...profile })),
+    activeId: options.activeId ?? profiles[0].id,
+    trashed: [],
+  };
+  const states = new Map<string, AppState>();
+  for (const profile of profiles) states.set(profile.id, createEmptyState());
+  for (const [id, state] of Object.entries(options.states ?? {})) states.set(id, state);
+  if (options.state) states.set(catalog.activeId, options.state);
+  let counter = profiles.length + 1;
+
+  const cloneCatalog = (): ProfileCatalog => JSON.parse(JSON.stringify(catalog)) as ProfileCatalog;
+  const save = vi.fn((state: AppState) => {
+    states.set(catalog.activeId, state);
+    return true;
+  });
+
+  const storage: AppStorage = {
+    load: () => ({
+      state: states.get(catalog.activeId) ?? createEmptyState(),
+      valid: options.valid ?? true,
+    }),
+    save,
+    profiles: cloneCatalog,
+    createProfile: (name) => {
+      const next = addProfile(catalog, name, `profile-${counter++}`);
+      if (!next) return null;
+      catalog = next;
+      states.set(catalog.activeId, createEmptyState());
+      return cloneCatalog();
+    },
+    selectProfile: (id) => {
+      const next = selectProfile(catalog, id);
+      if (!next) return null;
+      catalog = next;
+      return cloneCatalog();
+    },
+    deleteActiveProfile: () => {
+      const remaining = catalog.profiles.filter((profile) => profile.id !== catalog.activeId);
+      const replacement = remaining.length
+        ? undefined
+        : { id: `profile-${counter++}`, name: 'Standard' };
+      catalog = trashActiveProfile(
+        catalog,
+        replacement ?? { id: 'unused', name: 'Standard' },
+        new Date().toISOString(),
+      );
+      if (replacement) states.set(replacement.id, createEmptyState());
+      return cloneCatalog();
+    },
+  };
+
+  return { storage, save, catalog: cloneCatalog };
+}
+
+function setup(
+  byPlz: Record<string, DoctorRecord[]>,
+  handle: TestStorageHandle = createTestStorage(),
+) {
   document.body.innerHTML = '';
   const search = vi.fn(async (plz: string) => byPlz[plz] ?? []);
   const source: DoctorSource = { search };
-  const save = vi.fn((_state: AppState) => true);
-  const storage: AppStorage = {
-    load: () => ({ state: createEmptyState(), valid: true }),
-    save,
-  };
-  mountApp(document.body, { source, storage });
-  return { search, save };
+  mountApp(document.body, { source, storage: handle.storage });
+  return { search, save: handle.save, handle };
 }
 
 async function submitPlz(value: string): Promise<void> {
   document.querySelector<HTMLInputElement>('#plz')!.value = value;
   document
-    .querySelector<HTMLFormElement>('form')!
+    .querySelector<HTMLFormElement>('.plz-form')!
     .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -49,10 +130,7 @@ function setupDeferred() {
   );
   mountApp(document.body, {
     source: { search },
-    storage: {
-      load: () => ({ state: createEmptyState(), valid: true }),
-      save: () => true,
-    },
+    storage: createTestStorage().storage,
   });
   return {
     search,
@@ -64,7 +142,7 @@ function setupDeferred() {
 async function dispatchSubmit(): Promise<void> {
   document.querySelector<HTMLInputElement>('#plz')!.value = '01067';
   document
-    .querySelector<HTMLFormElement>('form')!
+    .querySelector<HTMLFormElement>('.plz-form')!
     .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -320,20 +398,98 @@ describe('mountApp', () => {
 
   it('reports saved data that could not be read', () => {
     document.body.innerHTML = '';
-    const storage: AppStorage = {
-      load: () => ({ state: createEmptyState(), valid: false }),
-      save: () => true,
-    };
+    const storage = createTestStorage({ valid: false }).storage;
     mountApp(document.body, { source: { search: async () => [] }, storage });
     expect(document.querySelector('.message')!.textContent).toContain('nicht gelesen');
   });
 
+  it('creates a named empty profile and keeps it selected', () => {
+    const handle = createTestStorage({
+      state: stateWith('01067', doctor('standard-1', 'Frau Standard')),
+    });
+    setup({}, handle);
+    expect(names()).toEqual(['Frau Standard']);
+
+    document.querySelector<HTMLButtonElement>('.profile-new')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-create-form')!;
+    expect(form.hidden).toBe(false);
+    document.querySelector<HTMLInputElement>('.profile-name')!.value = 'Anna';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    expect(select.value).toBe(handle.catalog().activeId);
+    expect(
+      Array.from(select.options).map((option) => option.textContent),
+    ).toEqual(['Standard', 'Anna']);
+    expect(names()).toEqual([]);
+    expect(document.querySelector('.message')!.textContent).toContain('Anna');
+  });
+
+  it('switches profiles and resets view-only state', () => {
+    const standardState = stateWith(
+      '01067',
+      doctor('standard-1', 'Frau Standard', 'Montag 08:00-09:00 Uhr'),
+    );
+    const annaState = stateWith('04109', doctor('anna-1', 'Herr Anna'));
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { standard: standardState, anna: annaState },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+    expect(names()).toEqual(['Frau Standard']);
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'standard';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector<HTMLButtonElement>('.times-sort-button')!.click();
+
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    select.value = 'anna';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Herr Anna']);
+    expect(filter.value).toBe('');
+    expect(weekday.value).toBe('');
+    expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe('none');
+    expect(document.querySelector<HTMLElement>('.active-filter')!.hidden).toBe(true);
+    expect(document.querySelector('.message')!.textContent).toContain('Anna');
+  });
+
+  it('deletes the active profile into the internal trash', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: {
+        standard: stateWith('01067', doctor('standard-1', 'Frau Standard')),
+        anna: stateWith('04109', doctor('anna-1', 'Herr Anna')),
+      },
+      activeId: 'anna',
+    });
+    setup({}, handle);
+    expect(names()).toEqual(['Herr Anna']);
+
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Standard']);
+    expect(select.value).toBe('standard');
+    expect(names()).toEqual(['Frau Standard']);
+    expect(handle.catalog().trashed.map((profile) => profile.name)).toContain('Anna');
+    expect(document.querySelector('.message')!.textContent).toContain('Anna');
+  });
+
   it('shows a German error when the live source fails', async () => {
     document.body.innerHTML = '';
-    const storage: AppStorage = {
-      load: () => ({ state: createEmptyState(), valid: true }),
-      save: () => true,
-    };
+    const storage = createTestStorage().storage;
     mountApp(document.body, {
       source: { search: async () => Promise.reject(new Error('KVS nicht erreichbar')) },
       storage,
@@ -345,10 +501,7 @@ describe('mountApp', () => {
 
   it('shows the KVS too-many-results error text', async () => {
     document.body.innerHTML = '';
-    const storage: AppStorage = {
-      load: () => ({ state: createEmptyState(), valid: true }),
-      save: () => true,
-    };
+    const storage = createTestStorage().storage;
     const error =
       'Zu viele Suchergebnisse gefunden: Ihre Suchanfrage lieferte mehr als 100 Treffer. Bitte schränken Sie die Suchkriterien stärker ein.';
     mountApp(document.body, {
@@ -387,16 +540,13 @@ describe('mountApp', () => {
     const search = vi.fn(async () => []);
     mountApp(document.body, {
       source: { search },
-      storage: {
-        load: () => ({ state: createEmptyState(), valid: true }),
-        save: () => true,
-      },
+      storage: createTestStorage().storage,
     });
 
     document.querySelector<HTMLInputElement>('#plz')!.value = '01187';
     document.querySelector<HTMLSelectElement>('#umkreis')!.value = '10';
     document
-      .querySelector<HTMLFormElement>('form')!
+      .querySelector<HTMLFormElement>('.plz-form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
 

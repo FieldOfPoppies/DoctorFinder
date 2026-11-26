@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.9.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.10.
 
 ## Features
 
@@ -11,6 +11,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - `Zeiten` weekday filter, text highlighting and start-time sorting with a strict full-weekday parser.
 - CSV/JSON export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Erledigt` state by matching name, address and phone.
+- Browser-local profiles with named creation, selection and deletion into an internal trash list.
 
 ## Docs
 
@@ -46,7 +47,9 @@ The server queries KVS live, activates non-default radii with a PrimeFaces `item
 
 ## Data and backups
 
-Saved data lives in `localStorage` under `doctorfinder.v1`. Version 2 keeps one global doctor/edits registry and per-PLZ lists of doctor ids; version 1 data is migrated on load. Corrupt or unavailable storage produces a visible, non-technical message.
+Saved data lives in `localStorage`. The profile catalog is stored under `doctorfinder.profiles.v1`; each profile's version 2 state is stored under `doctorfinder.v1:profile:<id>` and keeps one global doctor/edits registry plus per-PLZ lists of doctor ids. Existing `doctorfinder.v1` data becomes the active `Standard` profile on first load. Corrupt or unavailable storage produces a visible, non-technical message.
+
+Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting a profile moves it into an internal trash list and selects another active profile or a fresh `Standard` profile; there is no restore/empty-trash UI.
 
 The table keeps the seven-column layout `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
 

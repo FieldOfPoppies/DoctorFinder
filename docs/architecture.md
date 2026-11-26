@@ -10,14 +10,14 @@ server/kvs.ts      browser-style KVS session, pagination and detail parsing
         ↓
 src/data/          DoctorSource interface, HttpSource, FixtureSource, SnapshotSource
         ↓
-src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model, parse saved state, parse CSV
+src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model, parse saved state, parse CSV, manage profile catalogs
         ↓
 src/ui/            DOM rendering and event wiring
         ↓
 src/main.ts        composition root
 ```
 
-`src/ui/` renders the PoC-inspired dashboard (top bar with CSV import/export, breadcrumb, metric strip, filter toolbar, card-wrapped table and local JSON export) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
+`src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, breadcrumb, metric strip, filter toolbar, card-wrapped table and local JSON export) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
 
 ## 2. Data flow
 
@@ -28,6 +28,7 @@ src/main.ts        composition root
 5. On sort/filter change: local sort mode and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. Raw `Zeiten` values are unchanged.
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
 7. On CSV/JSON export: `allRows()` → `csv`/`JSON.stringify` → download. Filters, weekday projection and sort modes affect rendering only, never the exported backup.
+8. On profile create/select/delete: `ProfileCatalog` in `doctorfinder.profiles.v1` points to one active state key (`doctorfinder.v1:profile:<id>`). Create writes a new empty state and selects it; select saves the current state first then loads the new key; delete moves the active profile into the internal `trashed` list and selects another active or fresh `Standard` profile. View-only UI state is reset after every profile change.
 
 ## 3. Source adapter
 

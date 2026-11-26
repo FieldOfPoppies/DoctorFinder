@@ -129,3 +129,13 @@ Context: the free-text filter matched the `Zeiten` string but left every workday
 Decision: keep `Zeiten` as raw text in state and CSV. Derive parseable entries with a strict full-weekday `HH:MM-HH:MM Uhr` parser, sort by the earliest matching start time, and treat unparseable text as editable but not filterable/sortable. A labelled toolbar `Wochentag` select filters rows and projects cell lines; the `Zeiten` header toggles time order and exposes it with `aria-sort`. Active filter state appears outside the table with a clear action. Filtered cells show read-only highlighted lines plus `Alle Zeiten bearbeiten` instead of a textarea.
 
 Consequences: the common KVS format gets predictable filtering and morning-to-afternoon ordering without a storage migration. Aliases can be added later in one pure parser module. Hidden lines are not overwritten because editing requires an explicit reveal, and CSV/JSON export stays canonical and unfiltered rather than exporting the projected view.
+
+## ADR-014 — Browser-local profiles with an internal trash list
+
+Date: 2026-11-26. Status: accepted.
+
+Context: several people may use the same app URL and need separate lists, notes and `Zeiten`. The user explicitly does not want user management or server-side accounts in this iteration, and deleted profiles must not be loaded again.
+
+Decision: keep a versioned `ProfileCatalog` in localStorage at `doctorfinder.profiles.v1` and write each profile's `AppState` under `doctorfinder.v1:profile:<id>`. Legacy `doctorfinder.v1` data is moved into the first active profile named `Standard`. New profiles are named by the user, start empty, and remain active until another is selected. Deleting the selected profile moves its catalog entry plus its data key into an internal trash list and selects another active profile, or creates a fresh `Standard` profile if none remain. There is no restore/empty-trash UI and no server transport for profile data.
+
+Consequences: profiles are isolated per browser at the app URL, not per server user or device; clearing browser storage removes all profiles and trash. The trashed state key is retained as a safety net but is never listed or loaded. Because profile switching is local, the app saves pending edits before changing the active profile and resets view-only UI state (filter, weekday, sort and expanded times) after the switch.

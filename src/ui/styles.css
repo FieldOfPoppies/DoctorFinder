@@ -46,7 +46,8 @@ a {
   padding: 1rem 1.5rem;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
 }
 
 .brand {
@@ -61,6 +62,52 @@ a {
 .topbar-actions {
   display: flex;
   gap: 0.5rem;
+}
+
+.profile-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-field label,
+.profile-name-field label {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.profile-select,
+.profile-name {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  color: #0f172a;
+  font-size: 0.75rem;
+}
+
+.profile-create-form {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.profile-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-name {
+  min-width: 16rem;
 }
 
 .nav {
@@ -248,7 +295,8 @@ h1 {
 .progress-summary[hidden],
 .progress-track[hidden],
 .active-filter[hidden],
-.filter-status[hidden] {
+.filter-status[hidden],
+.profile-create-form[hidden] {
   display: none;
 }
 

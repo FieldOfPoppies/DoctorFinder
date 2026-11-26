@@ -1,6 +1,6 @@
 # DoctorFinder — Product Specification
 
-Status: v0.9 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.10 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
@@ -71,6 +71,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-16 | CSV backup | `CSV export` writes all doctors in the active PLZ list, in stored order and with canonical `Zeiten`, regardless of text/weekday filters or sort mode; columns are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. JSON export uses the same unfiltered rows. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Erledigt` state to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
 | FR-17 | Visible form labels | `PLZ`, `Umkreis` and `Wochentag` selects/inputs have visible labels. |
 | FR-18 | Zeiten filter and sort | The `Wochentag` select keeps only doctors with a matching parseable entry, shows only that weekday's line(s) in the cell, highlights text-filter matches, and applies time-ascending order. The `Zeiten` header toggles ascending/descending start-time order with `aria-sort`. Effective filter and sort state is visible outside the table and can be cleared. |
+| FR-19 | Profiles | The labelled profile selector lists active browser-local profiles. A new profile is created from a user-entered display name and starts with empty state; it stays selected until another profile is chosen. Deleting the selected profile moves it to an internal trash list, removes it from the selector, and selects another active profile or a fresh `Standard` profile. No user management, restore/empty trash UI, or server-side profile storage is included. |
 
 ## 6. Data model
 
@@ -102,9 +103,17 @@ type AppState = {
   edits: Record<DoctorId, UserEdits>;
   lists: Record<string, PlzList>;
 };
+type ProfileInfo = { id: string; name: string };
+type TrashedProfileInfo = ProfileInfo & { deletedAt: string };
+type ProfileCatalog = {
+  version: 1;
+  activeId: string;
+  profiles: ProfileInfo[];
+  trashed: TrashedProfileInfo[];
+};
 ```
 
-A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOverride ?? sourceTimes`. Saved version 1 data is migrated to version 2 on load; invalid JSON or unknown versions produce empty state and a visible notice.
+A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOverride ?? sourceTimes`. Saved version 1 data is migrated to version 2 on load; invalid JSON or unknown versions produce empty state and a visible notice. Each profile has its own `AppState` under a separate localStorage key; a `ProfileCatalog` stores the active id, active profiles and internally trashed profiles. Existing legacy `doctorfinder.v1` data becomes the active `Standard` profile on first load.
 
 `Zeiten` stays a raw string in storage and CSV. A derived parser recognizes entries shaped `Wochentag HH:MM-HH:MM Uhr` with full German weekdays; aliases and other formats remain editable but are not filterable or sortable until a later iteration. While a weekday or matching text filter is active, the cell shows a read-only projection and an explicit `Alle Zeiten bearbeiten` action reveals the full editor so hidden lines cannot be overwritten accidentally.
 
