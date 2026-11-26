@@ -9,7 +9,8 @@ import {
   type ProfileCatalog,
   type ProfileInfo,
 } from '../../src/domain/profiles';
-import { createEmptyState, mergeRefresh } from '../../src/domain/state';
+import { createEmptyState, mergeRefresh, updateEdits } from '../../src/domain/state';
+import type { Outcome } from '../../src/domain/outcome';
 import type { AppState, DoctorRecord } from '../../src/domain/types';
 import { mountApp } from '../../src/ui/app';
 import type { AppStorage } from '../../src/ui/storage';
@@ -25,6 +26,18 @@ const doctor = (id: string, name: string, times = 'Mo 09:00'): DoctorRecord => (
 
 const stateWith = (plz: string, record: DoctorRecord): AppState =>
   mergeRefresh(createEmptyState(), plz, [record]);
+
+const stateWithOutcomes = (
+  plz: string,
+  records: DoctorRecord[],
+  outcomes: Record<string, Outcome>,
+): AppState => {
+  let state = mergeRefresh(createEmptyState(), plz, records);
+  for (const [id, outcome] of Object.entries(outcomes)) {
+    state = updateEdits(state, id, { outcome });
+  }
+  return state;
+};
 
 interface TestStorageHandle {
   storage: AppStorage;
@@ -157,10 +170,17 @@ async function importCsvText(text: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-const csvHeader = '"Erledigt","Notizen","Zeiten","Name","Adress","Phone","Fachgebiet"';
+const csvHeader =
+  '"Erledigt","Status","Notizen","Zeiten","Name","Adress","Phone","Fachgebiet"';
 
-const csvRow = (note: string, name: string, address: string, phone: string): string =>
-  `"nein","${note}","Mo 09:00","${name}","${address}","${phone}","Psychotherapie"`;
+const csvRow = (
+  note: string,
+  name: string,
+  address: string,
+  phone: string,
+  status: Outcome = 'none',
+): string =>
+  `"${status === 'none' ? 'nein' : 'ja'}","${status}","${note}","Mo 09:00","${name}","${address}","${phone}","Psychotherapie"`;
 
 const names = () =>
   Array.from(document.querySelectorAll('tbody tr .name')).map((cell) => cell.textContent?.trim());
@@ -183,7 +203,7 @@ describe('mountApp', () => {
     setup({});
     expect(
       Array.from(document.querySelectorAll('thead th')).map((header) => header.textContent?.trim()),
-    ).toEqual(['Erledigt', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
+    ).toEqual(['Status', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
   });
 
   it('adds a labelled resize handle to every column', () => {
@@ -339,7 +359,7 @@ describe('mountApp', () => {
     expect(document.querySelector<HTMLTextAreaElement>('tbody .notes')!.value).toBe('Backup');
   });
 
-  it('applies imported Zeiten and Erledigt to an existing doctor', async () => {
+  it('applies imported Zeiten and Status to an existing doctor', async () => {
     const record: DoctorRecord = {
       id: '',
       name: 'Melanie Claus',
@@ -355,12 +375,13 @@ describe('mountApp', () => {
     await importCsvText(
       [
         csvHeader,
-        `"ja","Notiz","Fr 15:00; Sa 10:00","${record.name}","${record.address}","${record.phone}","Psychotherapie"`,
+        `"ja","Follow-up","Notiz","Fr 15:00; Sa 10:00","${record.name}","${record.address}","${record.phone}","Psychotherapie"`,
       ].join('\n'),
     );
 
     const edits = save.mock.calls.at(-1)![0].edits[withId.id];
     expect(edits.timesOverride).toBe('Fr 15:00; Sa 10:00');
+    expect(edits.outcome).toBe('followup');
     expect(edits.done).toBe(true);
     expect(document.querySelector<HTMLTextAreaElement>('tbody .times')!.value).toBe(
       'Fr 15:00\nSa 10:00',
@@ -384,20 +405,30 @@ describe('mountApp', () => {
     expect(document.querySelector('.message')!.textContent).toContain('Ungültige CSV-Datei.');
   });
 
-  it('saves the done state and updates the checkbox', async () => {
+  it('saves the status and updates the tag', async () => {
     const { save } = setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
     await submitPlz('01067');
 
-    const done = document.querySelector<HTMLInputElement>('tbody .done')!;
-    done.checked = true;
-    done.dispatchEvent(new Event('change', { bubbles: true }));
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    expect(Array.from(status.options).map((option) => option.value)).toEqual([
+      'none',
+      'otherDone',
+      'declined',
+      'followup',
+    ]);
+
+    status.value = 'followup';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
 
     const saved = save.mock.calls.at(-1)![0];
-    expect(saved.edits['kvs-1'].done).toBe(true);
-    expect(document.querySelector<HTMLInputElement>('tbody .done')!.checked).toBe(true);
+    expect(saved.edits['kvs-1']).toMatchObject({ outcome: 'followup', done: true });
+    expect(document.querySelector<HTMLSelectElement>('tbody .status')!.value).toBe('followup');
+    expect(document.querySelector<HTMLSelectElement>('tbody .status')!.className).toContain(
+      'status--followup',
+    );
   });
 
-  it('toggles sorting by done state', async () => {
+  it('toggles sorting by status', async () => {
     setup({
       '01067': [
         doctor('kvs-1', 'Frau Offen'),
@@ -406,9 +437,9 @@ describe('mountApp', () => {
     });
     await submitPlz('01067');
 
-    const done = document.querySelectorAll<HTMLInputElement>('tbody .done')[1];
-    done.checked = true;
-    done.dispatchEvent(new Event('change', { bubbles: true }));
+    const status = document.querySelectorAll<HTMLSelectElement>('tbody .status')[1];
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
 
     const sortButton = document.querySelector<HTMLButtonElement>('.sort-button')!;
     expect(document.querySelector('th[aria-sort]')!.getAttribute('aria-sort')).toBe('none');
@@ -420,6 +451,52 @@ describe('mountApp', () => {
     sortButton.click();
     expect(document.querySelector('th[aria-sort]')!.getAttribute('aria-sort')).toBe('ascending');
     expect(names()).toEqual(['Frau Offen', 'Herr Erledigt']);
+  });
+
+  it('filters rows to the selected outcome and shows an active status chip', async () => {
+    const doctors = [
+      doctor('kvs-1', 'Frau Offen'),
+      doctor('kvs-2', 'Herr Follow'),
+      doctor('kvs-3', 'Frau Abgelehnt'),
+    ];
+    const state = stateWithOutcomes('01067', doctors, {
+      'kvs-2': 'followup',
+      'kvs-3': 'declined',
+    });
+    setup({ '01067': doctors }, createTestStorage({ state }));
+    await submitPlz('01067');
+
+    const followup = document.querySelector<HTMLButtonElement>(
+      '.status-filter [data-outcome="followup"]',
+    )!;
+    expect(followup.textContent).toContain('1');
+
+    followup.click();
+    expect(names()).toEqual(['Herr Follow']);
+    expect(followup.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(false);
+    expect(document.querySelector('.active-status-value')!.textContent).toContain('Follow-up');
+
+    document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
+    expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
+  });
+
+  it('pins a Follow-ups view that toggles the same outcome filter', async () => {
+    const doctors = [doctor('kvs-1', 'Frau Offen'), doctor('kvs-2', 'Herr Follow')];
+    const state = stateWithOutcomes('01067', doctors, { 'kvs-2': 'followup' });
+    setup({ '01067': doctors }, createTestStorage({ state }));
+    await submitPlz('01067');
+
+    const view = document.querySelector<HTMLButtonElement>('.followups-view')!;
+    expect(view.textContent).toContain('1');
+
+    view.click();
+    expect(names()).toEqual(['Herr Follow']);
+    expect(view.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!.getAttribute('aria-pressed')).toBe('true');
+
+    view.click();
+    expect(names()).toEqual(['Frau Offen', 'Herr Follow']);
   });
 
   it('rejects an invalid PLZ without searching', async () => {

@@ -9,13 +9,16 @@
     "start": "NODE_ENV=production node server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "generate:snapshot": "node scripts/generate-snapshot.ts"
+    "generate:snapshot": "node scripts/generate-snapshot.ts",
+    "package:windows": "node scripts/package-windows.mjs"
   },
   "devDependencies": {
     "@types/express": "^4.17.25",
     "@types/node": "^26.6.10",
+    "archiver": "^8.0.0",
     "happy-dom": "^21.0.4",
     "typescript": "^5.0.0",
+    "unzipper": "^0.12.5",
     "vite": "^7.0.0",
     "vitest": "^5.1.2"
   },

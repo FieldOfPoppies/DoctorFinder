@@ -1,6 +1,13 @@
 import { doctorId } from '../data/doctorId';
 import type { DoctorSource } from '../data/source';
-import { parseDoctorCsv, type CsvDoctor } from '../domain/csv';
+import { CSV_COLUMNS, parseDoctorCsv, type CsvDoctor } from '../domain/csv';
+import {
+  isOutcome,
+  outcomeCsvValue,
+  OUTCOMES,
+  OUTCOME_LABELS,
+  type Outcome,
+} from '../domain/outcome';
 import { plzFromAddress, validatePlz } from '../domain/plz';
 import {
   progressAnnouncement,
@@ -31,7 +38,24 @@ interface SourceWithFetchedAt {
   lastFetchedAt?: string | null;
 }
 
-const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false };
+const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false, outcome: 'none' };
+
+type StatusFilterValue = Outcome | 'all';
+
+const statusFilters: { value: StatusFilterValue; label: string }[] = [
+  { value: 'all', label: 'Alle' },
+  { value: 'none', label: 'Offen' },
+  { value: 'followup', label: 'Follow-up' },
+  { value: 'declined', label: 'Abgelehnt' },
+  { value: 'otherDone', label: 'Sonstige' },
+];
+
+const statusFilterOptions = statusFilters
+  .map(
+    ({ value, label }) =>
+      `<button type="button" data-outcome="${value}" aria-pressed="false">${label} <span class="status-filter-count">0</span></button>`,
+  )
+  .join('');
 
 const umkreisOptions = UMKREIS_OPTIONS.map(
   (option) => `<option value="${option.value}">${option.label}</option>`,
@@ -41,10 +65,10 @@ const weekdayOptions = WEEKDAYS.map(
   (weekday) => `<option value="${weekday}">${weekday}</option>`,
 ).join('');
 
-type ColumnKey = 'done' | 'notes' | 'times' | 'name' | 'address' | 'phone' | 'specialty';
+type ColumnKey = 'status' | 'notes' | 'times' | 'name' | 'address' | 'phone' | 'specialty';
 
 const columnKeys: ColumnKey[] = [
-  'done',
+  'status',
   'notes',
   'times',
   'name',
@@ -54,7 +78,7 @@ const columnKeys: ColumnKey[] = [
 ];
 
 const columnLabels: Record<ColumnKey, string> = {
-  done: 'Erledigt',
+  status: 'Status',
   notes: 'Notizen',
   times: 'Zeiten',
   name: 'Name',
@@ -64,7 +88,7 @@ const columnLabels: Record<ColumnKey, string> = {
 };
 
 const defaultColumnWidths: Record<ColumnKey, number> = {
-  done: 80,
+  status: 144,
   notes: 192,
   times: 192,
   name: 192,
@@ -140,7 +164,7 @@ const template = `
     <section class="metrics" hidden>
       <div class="metric"><span>Einträge</span><strong class="metric-total">0</strong></div>
       <div class="metric"><span>Angezeigt</span><strong class="metric-shown">0</strong></div>
-      <div class="metric"><span>Erledigt</span><strong class="metric-done">0</strong></div>
+      <div class="metric"><span>Follow-ups</span><strong class="metric-followups">0</strong></div>
       <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
     </section>
     <section class="results" aria-busy="false" hidden>
@@ -159,6 +183,7 @@ const template = `
       <div class="toolbar">
         <div class="toolbar-filters">
           <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon, Fachgebiet oder Zeiten filtern …" aria-label="Einträge filtern" />
+          <div class="status-filter" role="group" aria-label="Nach Status filtern">${statusFilterOptions}</div>
           <div class="field weekday-field">
             <label for="weekday">Wochentag</label>
             <select id="weekday" class="weekday-filter">
@@ -167,9 +192,13 @@ const template = `
             </select>
           </div>
         </div>
-        <button type="button" class="btn-secondary export-json">JSON</button>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary followups-view" aria-pressed="false">Follow-ups <span class="followups-count">0</span></button>
+          <button type="button" class="btn-secondary export-json">JSON</button>
+        </div>
       </div>
       <p class="active-filter" hidden>Zeiten: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+      <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
       <p class="filter-status" role="status" aria-live="polite" hidden></p>
       <div class="table-card">
         <div class="table-scroll">
@@ -177,7 +206,7 @@ const template = `
             <colgroup>${columnGroup}</colgroup>
             <thead>
               <tr>
-                <th scope="col" class="done-sort-header" aria-sort="none"><button type="button" class="sort-button">Erledigt</button>${resizeHandle('done')}</th>
+                <th scope="col" class="status-sort-header" aria-sort="none"><button type="button" class="sort-button">Status</button>${resizeHandle('status')}</th>
                 <th scope="col">Notizen${resizeHandle('notes')}</th>
                 <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button>${resizeHandle('times')}</th>
                 <th scope="col">Name${resizeHandle('name')}</th>
@@ -302,13 +331,18 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
   const tr = document.createElement('tr');
   tr.dataset.id = row.id;
 
-  const doneCell = document.createElement('td');
-  const done = document.createElement('input');
-  done.type = 'checkbox';
-  done.className = 'done';
-  done.checked = row.done;
-  done.setAttribute('aria-label', `Erledigt: ${row.name}`);
-  doneCell.append(done);
+  const statusCell = document.createElement('td');
+  const status = document.createElement('select');
+  status.className = `status status--${row.outcome}`;
+  status.setAttribute('aria-label', `Status: ${row.name}`);
+  for (const outcome of OUTCOMES) {
+    const option = document.createElement('option');
+    option.value = outcome;
+    option.textContent = OUTCOME_LABELS[outcome];
+    status.append(option);
+  }
+  status.value = row.outcome;
+  statusCell.append(status);
 
   const phoneCell = document.createElement('td');
   const phoneLink = document.createElement('a');
@@ -317,7 +351,7 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
   phoneCell.append(phoneLink);
 
   tr.append(
-    doneCell,
+    statusCell,
     notesCell(row.notes, `Notizen: ${row.name}`),
     timesCell(row, context),
     textCell('name', row.name),
@@ -342,12 +376,20 @@ function skeletonRow(): HTMLTableRowElement {
   return tr;
 }
 
-function matchesFilter(row: DoctorRow, filter: string, weekday: Weekday | null): boolean {
+function matchesFilter(
+  row: DoctorRow,
+  filter: string,
+  weekday: Weekday | null,
+  outcomeFilter: StatusFilterValue,
+): boolean {
+  if (outcomeFilter !== 'all' && row.outcome !== outcomeFilter) {
+    return false;
+  }
   if (weekday && !hasWeekdayZeit(row.zeiten, weekday)) {
     return false;
   }
   if (!filter) return true;
-  return [row.name, row.address, row.phone, row.specialty, row.zeiten, row.notes]
+  return [row.name, row.address, row.phone, row.specialty, row.zeiten, row.notes, OUTCOME_LABELS[row.outcome]]
     .join(' ')
     .toLocaleLowerCase()
     .includes(filter);
@@ -364,13 +406,21 @@ function download(filename: string, content: string, type: string): void {
 
 function csv(rows: DoctorRow[]): string {
   const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
-  const header = ['Erledigt', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet'];
   const lines = rows.map((row) =>
-    [row.done ? 'ja' : 'nein', row.notes, row.zeiten, row.name, row.address, row.phone, row.specialty]
+    [
+      row.done ? 'ja' : 'nein',
+      outcomeCsvValue(row.outcome),
+      row.notes,
+      row.zeiten,
+      row.name,
+      row.address,
+      row.phone,
+      row.specialty,
+    ]
       .map((value) => escape(value))
       .join(','),
   );
-  return [header.map(escape).join(','), ...lines].join('\n');
+  return [CSV_COLUMNS.map(escape).join(','), ...lines].join('\n');
 }
 
 function doctorFromCsv(row: CsvDoctor): DoctorRecord {
@@ -395,15 +445,24 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const results = root.querySelector<HTMLElement>('.results')!;
   const metrics = root.querySelector<HTMLElement>('.metrics')!;
   const body = root.querySelector<HTMLTableSectionElement>('tbody')!;
-  const doneHeader = root.querySelector<HTMLTableCellElement>('.done-sort-header')!;
+  const statusHeader = root.querySelector<HTMLTableCellElement>('.status-sort-header')!;
   const timesHeader = root.querySelector<HTMLTableCellElement>('.times-sort-header')!;
-  const doneSortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
+  const statusSortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
   const timesSortButton = root.querySelector<HTMLButtonElement>('.times-sort-button')!;
   const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
+  const statusFilter = root.querySelector<HTMLElement>('.status-filter')!;
+  const statusFilterButtons = Array.from(
+    statusFilter.querySelectorAll<HTMLButtonElement>('[data-outcome]'),
+  );
+  const followupsView = root.querySelector<HTMLButtonElement>('.followups-view')!;
+  const followupsCount = root.querySelector<HTMLElement>('.followups-count')!;
   const weekdaySelect = root.querySelector<HTMLSelectElement>('#weekday')!;
   const activeFilter = root.querySelector<HTMLElement>('.active-filter')!;
   const activeFilterValue = root.querySelector<HTMLElement>('.active-filter-value')!;
   const clearWeekdayButton = root.querySelector<HTMLButtonElement>('.clear-weekday')!;
+  const activeStatusFilter = root.querySelector<HTMLElement>('.active-status-filter')!;
+  const activeStatusValue = root.querySelector<HTMLElement>('.active-status-value')!;
+  const clearStatusButton = root.querySelector<HTMLButtonElement>('.clear-status-filter')!;
   const filterStatus = root.querySelector<HTMLElement>('.filter-status')!;
   const activePlzLabel = root.querySelector<HTMLElement>('.active-plz')!;
   const activeUmkreisLabel = root.querySelector<HTMLElement>('.active-umkreis')!;
@@ -411,7 +470,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const fetchedAtLabel = root.querySelector<HTMLElement>('.fetched-at')!;
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
-  const metricDone = root.querySelector<HTMLElement>('.metric-done')!;
+  const metricFollowups = root.querySelector<HTMLElement>('.metric-followups')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
@@ -436,6 +495,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
   let sortMode: SortMode = 'source';
   let filter = '';
+  let outcomeFilter: StatusFilterValue = 'all';
   let weekday: Weekday | null = null;
   const expandedTimes = new Set<string>();
   let selectedUmkreis: string = DEFAULT_UMKREIS;
@@ -491,6 +551,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     sortMode = 'source';
     filter = '';
     filterInput.value = '';
+    outcomeFilter = 'all';
     weekday = null;
     weekdaySelect.value = '';
     expandedTimes.clear();
@@ -572,12 +633,21 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   function currentRows(): DoctorRow[] {
     const rows = sortRows(allRows(), sortMode, weekday);
-    return rows.filter((row) => matchesFilter(row, filter, weekday));
+    return rows.filter((row) => matchesFilter(row, filter, weekday, outcomeFilter));
   }
 
   function render(): void {
     const rows = currentRows();
     const all = allRows();
+    const counts: Record<StatusFilterValue, number> = {
+      all: all.length,
+      none: 0,
+      otherDone: 0,
+      declined: 0,
+      followup: 0,
+    };
+    for (const row of all) counts[row.outcome] += 1;
+
     activePlzLabel.textContent = activePlz ?? '—';
     activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
     titlePlz.textContent = activePlz ? `für ${activePlz}` : '';
@@ -585,19 +655,39 @@ export function mountApp(root: Element, deps: AppDeps): void {
     metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);
     metricShown.textContent = String(rows.length);
-    metricDone.textContent = String(rows.filter((row) => row.done).length);
+    metricFollowups.textContent = String(rows.filter((row) => row.outcome === 'followup').length);
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
+    followupsCount.textContent = String(counts.followup);
+    followupsView.setAttribute('aria-pressed', String(outcomeFilter === 'followup'));
+    for (const button of statusFilterButtons) {
+      const value = button.dataset.outcome as StatusFilterValue;
+      button.setAttribute('aria-pressed', String(outcomeFilter === value));
+      const count = button.querySelector<HTMLElement>('.status-filter-count');
+      if (count) count.textContent = String(counts[value]);
+    }
     fetchedAtLabel.textContent = (deps.source as SourceWithFetchedAt).lastFetchedAt ?? '—';
     activeFilter.hidden = !weekday;
     activeFilterValue.textContent = weekday ?? '';
-    filterStatus.textContent =
-      all.length > 0 && rows.length === 0
-        ? weekday
-          ? `Keine Einträge mit Zeiten am ${weekday}.`
-          : 'Keine Einträge für diesen Filter.'
-        : '';
-    filterStatus.hidden = !filterStatus.textContent;
-    doneHeader.setAttribute(
+    activeStatusFilter.hidden = outcomeFilter === 'all';
+    activeStatusValue.textContent =
+      outcomeFilter === 'all' ? '' : OUTCOME_LABELS[outcomeFilter];
+
+    let emptyText = '';
+    if (all.length > 0 && rows.length === 0) {
+      if (outcomeFilter !== 'all' && weekday) {
+        emptyText = `Keine Einträge mit Status ${OUTCOME_LABELS[outcomeFilter]} am ${weekday}.`;
+      } else if (outcomeFilter !== 'all') {
+        emptyText = `Keine Einträge mit Status ${OUTCOME_LABELS[outcomeFilter]}.`;
+      } else if (weekday) {
+        emptyText = `Keine Einträge mit Zeiten am ${weekday}.`;
+      } else {
+        emptyText = 'Keine Einträge für diesen Filter.';
+      }
+    }
+    filterStatus.textContent = emptyText;
+    filterStatus.hidden = !emptyText;
+
+    statusHeader.setAttribute(
       'aria-sort',
       sortMode === 'doneFirst' ? 'descending' : sortMode === 'doneLast' ? 'ascending' : 'none',
     );
@@ -761,6 +851,24 @@ export function mountApp(root: Element, deps: AppDeps): void {
     render();
   });
 
+  for (const button of statusFilterButtons) {
+    button.addEventListener('click', () => {
+      const value = button.dataset.outcome as StatusFilterValue;
+      outcomeFilter = value;
+      render();
+    });
+  }
+
+  followupsView.addEventListener('click', () => {
+    outcomeFilter = outcomeFilter === 'followup' ? 'all' : 'followup';
+    render();
+  });
+
+  clearStatusButton.addEventListener('click', () => {
+    outcomeFilter = 'all';
+    render();
+  });
+
   body.addEventListener('click', (event) => {
     const button = event.target;
     if (!(button instanceof HTMLButtonElement) || !button.classList.contains('edit-times')) {
@@ -796,17 +904,18 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
 
   body.addEventListener('change', (event) => {
-    const input = event.target;
-    if (!(input instanceof HTMLInputElement) || !input.classList.contains('done')) {
+    const control = event.target;
+    if (!(control instanceof HTMLSelectElement) || !control.classList.contains('status')) {
       return;
     }
 
-    const id = input.closest('tr')?.dataset.id;
+    const id = control.closest('tr')?.dataset.id;
     if (!id || !activePlz) {
       return;
     }
 
-    state = updateEdits(state, id, { done: input.checked });
+    const outcome = isOutcome(control.value) ? control.value : 'none';
+    state = updateEdits(state, id, { outcome });
     persist();
     render();
   });
@@ -861,7 +970,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     keyboard.preventDefault();
   });
 
-  doneSortButton.addEventListener('click', () => {
+  statusSortButton.addEventListener('click', () => {
     sortMode = sortMode === 'doneFirst' ? 'doneLast' : 'doneFirst';
     render();
   });
@@ -891,8 +1000,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
         }
 
         const record = doctorFromCsv(row);
-        const edits = {
+        const edits: UserEdits = {
           notes: row.notes,
+          outcome: row.status,
           done: row.done,
           timesOverride: normalizeTimes(row.times),
         };

@@ -1,5 +1,4 @@
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import { fetchDoctors } from './server/kvs.ts';
 import type { SearchStreamEvent } from './src/domain/searchProgress.ts';
 import { DEFAULT_UMKREIS, isUmkreis } from './src/domain/umkreis.ts';
@@ -74,6 +73,7 @@ if (process.env.NODE_ENV === 'production') {
     res.sendFile('index.html', { root: 'dist' });
   });
 } else {
+  const { createServer: createViteServer } = await import('vite');
   const vite = await createViteServer({
     server: { middlewareMode: true },
     appType: 'spa',

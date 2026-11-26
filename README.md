@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.12.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.14.
 
 ## Features
 
@@ -10,10 +10,12 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.
 - `Zeiten` weekday filter, text highlighting and start-time sorting with a strict full-weekday parser.
 - CSV/JSON export of the full active PLZ list, even while the table is filtered or sorted.
-- CSV import restores notes, `Zeiten` and `Erledigt` state by matching name, address and phone.
+- CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
+- Explicit row status (`Offen`, `Sonstige erledigt`, `Abgelehnt`, `Follow-up`) with a segmented quick filter and a pinned `Follow-ups` view.
 - Browser-local profiles with named creation, selection and deletion into an internal trash list.
 - Wrapping `Notizen` textarea and locally resizable table columns.
 - One-click Windows starter that installs, builds, serves, and opens the page.
+- Portable Windows distribution zip that includes Node.js and needs no install on the target PC.
 
 ## Docs
 
@@ -27,6 +29,10 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 ### Windows quick start
 
 Double-click `start-doctorfinder.bat`. Node.js 22+ must already be installed. The first run installs dependencies and builds the page; later runs only build and start the server. A browser opens at `http://localhost:3000` automatically. Keep the command window open while using DoctorFinder, and close it to stop the server. If a step fails, the window stays open with the error message.
+
+### Windows distribution zip
+
+On a build machine with Node.js and internet access, run `npm run package:windows`. This builds the page, downloads the Windows Node runtime, installs production-only dependencies, and writes `release/DoctorFinder-Windows.zip`. Recipients unpack the zip and double-click `start-doctorfinder.bat`; no Node.js or npm installation is needed on the target PC. The zip includes `LIES-MICH.txt` and the Node.js license. `release/` is ignored by git.
 
 Requires Node 22+ and npm. Installed by the user; this repo makes no system changes.
 
@@ -57,9 +63,9 @@ Saved data lives in `localStorage`. The profile catalog is stored under `doctorf
 
 Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting a profile moves it into an internal trash list and selects another active profile or a fresh `Standard` profile; there is no restore/empty-trash UI.
 
-The table keeps the seven-column layout `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
+The table keeps the seven-column layout `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Status` is a labelled select on every row; `Follow-ups` filters to rows with a scheduled callback and appears as a shortcut in the toolbar. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
 
-CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text. Filters, weekday projection and sort modes affect rendering only. JSON export uses the same unfiltered rows. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Erledigt` state, and adds unknown doctors to the active PLZ or the PLZ parsed from their address.
+CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text and a `Status` column. Filters, weekday projection and sort modes affect rendering only. JSON export uses the same unfiltered rows. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Status`, and adds unknown doctors to the active PLZ or the PLZ parsed from their address. Old exports without `Status` still import by reading `Erledigt` as `Sonstige erledigt` when checked.
 
 ## Tests
 

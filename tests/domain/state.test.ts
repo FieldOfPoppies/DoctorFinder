@@ -24,7 +24,7 @@ const doctorB: DoctorRecord = {
 
 const now = '2026-11-25T10:00:00.000Z';
 const later = '2026-11-25T11:00:00.000Z';
-const emptyEdits = { notes: '', timesOverride: null, done: false };
+const emptyEdits = { notes: '', timesOverride: null, done: false, outcome: 'none' };
 
 describe('createEmptyState', () => {
   it('returns a versioned state without lists or doctors', () => {
@@ -49,7 +49,7 @@ describe('mergeRefresh', () => {
     state = updateEdits(state, 'kvs-1', {
       notes: 'Rückruf',
       timesOverride: 'Fr 14:00',
-      done: true,
+      outcome: 'followup',
     });
 
     const updatedRecord = { ...doctorA, sourceTimes: 'Neue Zeiten' };
@@ -59,6 +59,7 @@ describe('mergeRefresh', () => {
     expect(state.edits['kvs-1']).toEqual({
       notes: 'Rückruf',
       timesOverride: 'Fr 14:00',
+      outcome: 'followup',
       done: true,
     });
     expect(state.lists['01067'].updatedAt).toBe(later);
@@ -100,6 +101,31 @@ describe('updateEdits', () => {
     });
   });
 
+  it('syncs done when an outcome changes', () => {
+    let state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
+    state = updateEdits(state, 'kvs-1', { outcome: 'followup' });
+    expect(state.edits['kvs-1']).toMatchObject({ outcome: 'followup', done: true });
+
+    state = updateEdits(state, 'kvs-1', { outcome: 'none' });
+    expect(state.edits['kvs-1']).toMatchObject({ outcome: 'none', done: false });
+  });
+
+  it('syncs the outcome when the legacy done flag changes', () => {
+    let state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
+    state = updateEdits(state, 'kvs-1', { done: true });
+    expect(state.edits['kvs-1'].outcome).toBe('otherDone');
+
+    state = updateEdits(state, 'kvs-1', { done: false });
+    expect(state.edits['kvs-1'].outcome).toBe('none');
+  });
+
+  it('keeps an existing done outcome when the legacy flag stays true', () => {
+    let state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
+    state = updateEdits(state, 'kvs-1', { outcome: 'declined' });
+    state = updateEdits(state, 'kvs-1', { done: true });
+    expect(state.edits['kvs-1'].outcome).toBe('declined');
+  });
+
   it('ignores an unknown doctor', () => {
     const state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
     expect(updateEdits(state, 'unknown', { done: true })).toBe(state);
@@ -110,6 +136,25 @@ describe('parseState', () => {
   it('reads a version 2 state', () => {
     const state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
     expect(parseState(JSON.stringify(state))).toEqual({ state, valid: true });
+  });
+
+  it('adds outcomes to version 2 edits written before the status feature', () => {
+    const legacy = {
+      version: 2,
+      doctors: { 'kvs-1': doctorA, 'kvs-2': doctorB },
+      edits: {
+        'kvs-1': { notes: '', timesOverride: null, done: true },
+        'kvs-2': { notes: '', timesOverride: null, done: false },
+      },
+      lists: {
+        '01067': { plz: '01067', doctorIds: ['kvs-1', 'kvs-2'], updatedAt: now },
+      },
+    };
+
+    const parsed = parseState(JSON.stringify(legacy));
+    expect(parsed.valid).toBe(true);
+    expect(parsed.state.edits['kvs-1'].outcome).toBe('otherDone');
+    expect(parsed.state.edits['kvs-2'].outcome).toBe('none');
   });
 
   it('migrates a version 1 state and merges edits', () => {
@@ -136,7 +181,12 @@ describe('parseState', () => {
         version: 2,
         doctors: { 'kvs-1': doctorA, 'kvs-2': doctorB },
         edits: {
-          'kvs-1': { notes: 'Rückruf', timesOverride: 'Fr 14:00', done: true },
+          'kvs-1': {
+            notes: 'Rückruf',
+            timesOverride: 'Fr 14:00',
+            done: true,
+            outcome: 'otherDone',
+          },
           'kvs-2': emptyEdits,
         },
         lists: {

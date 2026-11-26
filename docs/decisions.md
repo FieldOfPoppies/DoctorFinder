@@ -42,11 +42,11 @@ Consequences: refresh is a pure merge keyed by doctor id; an edit override of `n
 
 ## ADR-005 — German UI, literal column labels
 
-Date: 2026-11-25. Status: accepted, open for revision.
+Date: 2026-11-25. Status: superseded by ADR-018.
 
 Context: target users are German-speaking and the request listed exact column names.
 
-Decision: UI strings are German; column headers are exactly `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
+Decision: UI strings are German; column headers originally were exactly `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
 
 Consequences: consistent with the request and puts editable phone availability next to notes; "Adress"/"Phone" are not idiomatic German and are listed as an open question in the spec.
 
@@ -159,3 +159,23 @@ Context: a non-technical user should be able to start the app without typing com
 Decision: add `start-doctorfinder.bat` at the repo root. The batch file changes to its own directory, checks Node.js, runs `npm ci` when `node_modules` is missing, builds with `npm run build`, sets `NODE_ENV=production`, starts `node server.ts`, and opens `http://localhost:3000` after a short delay. The launcher uses explicit `set` instead of `npm start` because that script uses POSIX environment-variable syntax. Failures keep the window open with an error message and pause.
 
 Consequences: Windows users get a true one-click workflow after installing Node.js once; no system paths or global packages are changed. The script assumes port 3000 is free and the Node install is on `PATH`; manual `npm run dev` remains available for development.
+
+## ADR-017 — Portable Windows distribution zip
+
+Date: 2026-11-26. Status: accepted.
+
+Context: the single-file launcher still asks the recipient to install Node.js and download dependencies. For distribution to a non-technical Windows user, the package should be self-contained and start by double-clicking one file.
+
+Decision: add `npm run package:windows`, implemented by `scripts/package-windows.mjs`. It builds `dist/`, downloads a pinned official Windows x64 Node runtime, extracts it as `runtime/`, installs production-only dependencies with `npm ci --omit=dev`, copies the server TypeScript sources plus the built UI, writes a launcher that uses `runtime\node.exe`, and creates `release/DoctorFinder-Windows.zip`. `server.ts` now imports Vite dynamically only in development so production packages do not need dev dependencies. Node warnings are suppressed in the portable launcher because type stripping is an implementation detail.
+
+Consequences: recipients unzip and launch without installing Node.js or npm; the package is larger but predictable and offline-installable. The zip targets 64-bit Windows and port 3000, still needs internet for live KVS searches, and keeps all user data in the browser profile as before. The `release/` directory is generated output and stays out of git.
+
+## ADR-018 — Explicit call outcome instead of one done checkbox
+
+Date: 2026-11-26. Status: accepted.
+
+Context: a single `Erledigt` checkbox cannot distinguish a rejected doctor from one with a scheduled follow-up. The user wants to see all doctors where a callback was agreed without scanning free-text notes. WAI-ARIA's mixed checkbox represents a grouped selection, so reusing it for this semantic distinction would be misleading.
+
+Decision: add `Outcome = 'none' | 'otherDone' | 'declined' | 'followup'` and store it in `UserEdits.outcome`. Keep `done` as a compatibility projection with `done = outcome !== 'none'`. Legacy checked rows become `otherDone` because there is no evidence for rejection or follow-up. CSV gains a human-readable `Status` column and keeps `Erledigt`; old CSV files still import through the legacy flag. The table header changes from `Erledigt` to `Status`, each row uses a labelled select, and a segmented `Alle | Offen | Follow-up | Abgelehnt | Sonstige` filter plus a pinned `Follow-ups` view act on the same field.
+
+Consequences: follow-ups are filterable and countable without parsing notes, and status has visible text plus colour rather than colour alone. Existing saved data is migrated without losing information; ambiguous old "done" rows are deliberately labelled `Sonstige erledigt`. Sorting still treats every non-`none` outcome as done, so the old done-first behaviour remains. Research: https://design-system.service.gov.uk/components/tag/ , https://m3.material.io/components/segmented-buttons/guidelines , https://design-patterns.service.justice.gov.uk/patterns/filter-a-list/ , https://www.accessible-data-interfaces.com/core-aria-keyboard-navigation-for-data-uis/tabs-and-view-switchers-for-data-views/saved-views-menus-for-data-grids/ , https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/ .

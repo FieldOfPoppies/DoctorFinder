@@ -15,6 +15,7 @@ const edits: UserEdits = {
   notes: '',
   timesOverride: null,
   done: false,
+  outcome: 'none',
 };
 
 describe('makeRow', () => {
@@ -28,8 +29,24 @@ describe('makeRow', () => {
     expect(row.zeiten).toBe('Di 16:00');
   });
 
+  it('treats a legacy done flag without an outcome as sonstige erledigt', () => {
+    const row = makeRow(record, {
+      notes: '',
+      timesOverride: null,
+      done: true,
+      outcome: undefined,
+    });
+    expect(row.outcome).toBe('otherDone');
+    expect(row.done).toBe(true);
+  });
+
   it('keeps every displayed field', () => {
-    const row = makeRow(record, { ...edits, notes: 'Rückruf', done: true });
+    const row = makeRow(record, {
+      ...edits,
+      notes: 'Rückruf',
+      outcome: 'followup',
+      done: true,
+    });
     expect(row).toEqual({
       id: 'kvs-1',
       name: 'Frau Dr. Muster',
@@ -39,13 +56,17 @@ describe('makeRow', () => {
       zeiten: 'Mo–Fr 09:00–12:00',
       notes: 'Rückruf',
       done: true,
+      outcome: 'followup',
     });
   });
 });
 
 describe('sortRows', () => {
   const open = makeRow(record, edits);
-  const done = makeRow({ ...record, id: 'kvs-2' }, { ...edits, done: true });
+  const done = makeRow(
+    { ...record, id: 'kvs-2' },
+    { ...edits, done: true, outcome: 'declined' },
+  );
   const openAgain = makeRow({ ...record, id: 'kvs-3' }, edits);
   const rows = [open, done, openAgain];
 

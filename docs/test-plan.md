@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–17 are implemented; the latest full run has 122 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–18 are implemented; the latest full run has 134 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -145,13 +145,28 @@ Tests are written before implementation. Names below are the intended test cases
 91. Each table column has a labelled resize handle.
 92. Arrow keys on a handle change that column's width and the width survives later re-renders.
 
+## Iteration 18 — explicit call outcome and follow-ups view
+
+93. `isOutcome` accepts only the four supported outcome values.
+94. `parseOutcome` reads internal values, German labels and legacy `Erledigt` fallback.
+95. `doneForOutcome` treats only `none` as open.
+96. `parseDoctorCsv` reads the `Status` column and falls back to `Erledigt`.
+97. `makeRow` exposes `outcome` and maps legacy done rows to `otherDone`.
+98. `parseState` adds outcomes to version 2 edits written before the status feature.
+99. `updateEdits` keeps `done` and `outcome` consistent in both directions.
+100. `mergeEdits` preserves a done outcome during version 1 migration.
+101. The table shows `Status` instead of `Erledigt`.
+102. Changing a row status saves the outcome, updates the visible tag and keeps the four labelled options.
+103. The segmented filter shows only the selected outcome, exposes counts and an active chip, and can be cleared.
+104. The pinned `Follow-ups` button toggles the same outcome filter and shows its count.
+
 ## Acceptance checks (manual)
 
-- Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
+- Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
 - Two PLZs keep separate lists but reuse the same global doctor edits.
 - Refresh keeps edits and removes doctors no longer listed from that PLZ.
 - `01187` with `50 km` shows the KVS result-limit error instead of an empty table.
-- Notes, `Zeiten` and `Erledigt` edited in an exported CSV file appear on the matching doctors after import.
+- Notes, `Zeiten` and `Status` edited in an exported CSV file appear on the matching doctors after import.
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
@@ -159,5 +174,7 @@ Tests are written before implementation. Names below are the intended test cases
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
+- `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
+- `Follow-ups` shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and the active chip clears back to `Alle`.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

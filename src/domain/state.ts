@@ -1,3 +1,4 @@
+import { doneForOutcome, isOutcome, outcomeFromDone } from './outcome';
 import type {
   AppState,
   DoctorId,
@@ -7,7 +8,7 @@ import type {
 } from './types';
 
 function createEdits(): UserEdits {
-  return { notes: '', timesOverride: null, done: false };
+  return { notes: '', timesOverride: null, done: false, outcome: 'none' };
 }
 
 export function createEmptyState(): AppState {
@@ -50,11 +51,18 @@ export function updateEdits(
     return state;
   }
 
+  const base = state.edits[id] ?? createEdits();
+  const merged = { ...base, ...patch };
+  const outcome =
+    patch.outcome !== undefined ? patch.outcome : outcomeFromDone(merged.done, base.outcome);
+  merged.outcome = outcome;
+  merged.done = doneForOutcome(outcome);
+
   return {
     ...state,
     edits: {
       ...state.edits,
-      [id]: { ...(state.edits[id] ?? createEdits()), ...patch },
+      [id]: merged,
     },
   };
 }
@@ -73,7 +81,7 @@ export function parseState(raw: string): ParseResult {
   }
 
   if (isAppStateV2(value)) {
-    return { state: value as unknown as AppState, valid: true };
+    return { state: withNormalizedOutcomes(value as unknown as AppState), valid: true };
   }
 
   const migrated = migrateV1(value);
@@ -86,6 +94,20 @@ export function parseState(raw: string): ParseResult {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function normalizeEdits(edits: UserEdits): UserEdits {
+  const outcome = isOutcome(edits.outcome) ? edits.outcome : outcomeFromDone(edits.done);
+  return { ...edits, outcome, done: doneForOutcome(outcome) };
+}
+
+function withNormalizedOutcomes(state: AppState): AppState {
+  return {
+    ...state,
+    edits: Object.fromEntries(
+      Object.entries(state.edits).map(([id, edits]) => [id, normalizeEdits(edits)]),
+    ),
+  };
 }
 
 function isDoctorRecord(value: unknown): value is DoctorRecord {
@@ -106,7 +128,8 @@ function isUserEdits(value: unknown): value is UserEdits {
   return (
     typeof value.notes === 'string' &&
     (value.timesOverride === null || typeof value.timesOverride === 'string') &&
-    typeof value.done === 'boolean'
+    typeof value.done === 'boolean' &&
+    (value.outcome === undefined || isOutcome(value.outcome))
   );
 }
 
@@ -168,10 +191,18 @@ function isAppStateV2(value: Record<string, unknown>): boolean {
 }
 
 function mergeEdits(previous: UserEdits | undefined, incoming: UserEdits): UserEdits {
+  const previousOutcome = isOutcome(previous?.outcome) ? previous.outcome : undefined;
+  const incomingOutcome = isOutcome(incoming.outcome) ? incoming.outcome : undefined;
+  const outcome =
+    previousOutcome && previousOutcome !== 'none'
+      ? previousOutcome
+      : (incomingOutcome ?? outcomeFromDone(incoming.done));
+
   return {
     notes: previous?.notes || incoming.notes,
     timesOverride: previous?.timesOverride ?? incoming.timesOverride,
-    done: previous?.done || incoming.done,
+    done: doneForOutcome(outcome),
+    outcome,
   };
 }
 

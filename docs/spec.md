@@ -1,10 +1,10 @@
 # DoctorFinder — Product Specification
 
-Status: v0.12 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
+Status: v0.14 — 2026-11-26. Implemented with live KVS data; decisions marked "assumption" still need confirmation.
 
 ## 1. Goal
 
-A very simple, German-language web page that helps a person keep track of phone calls to psychotherapists found via the KV Sachsen doctor search. The person enters a postal code (PLZ), sees a table of therapists, adds notes, corrects phone availability times, and marks doctors as called. Everything is saved on the device.
+A very simple, German-language web page that helps a person keep track of phone calls to psychotherapists found via the KV Sachsen doctor search. The person enters a postal code (PLZ), sees a table of therapists, adds notes, corrects phone availability times, and records the call outcome. Everything is saved on the device.
 
 ## 2. Users and design constraints
 
@@ -23,8 +23,8 @@ In scope:
 
 - PLZ search for psychotherapists on `https://frigg.kvs-sachsen.de/arztsuche/`;
 - multi-page results and per-doctor detail pages as the source of phone availability;
-- a local table with exactly these columns, in this order: `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`;
-- notes, editable times as a multiline field, `Erledigt` checkbox, sorting by `Erledigt`;
+- a local table with exactly these columns, in this order: `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`;
+- notes, editable times as a multiline field, an explicit call outcome select, sorting by done/not done, and a pinned `Follow-ups` view;
 - local persistence with one global doctor/edits registry and one view per PLZ;
 - CSV export/import as a local backup of user edits;
 - a static HTML build that can later run on Android.
@@ -34,7 +34,7 @@ Out of scope:
 - booking appointments, calling, calendars or reminders;
 - other doctor types, other regional KV sites, multiple PLZ per search;
 - accounts, sync, server-side storage of user data;
-- overwriting `Zeiten` overrides or `Erledigt` state during CSV import.
+- overwriting `Zeiten` overrides or `Status` during CSV import without an explicit import action.
 
 KVS Sachsen only covers Saxony, so PLZs outside that region cannot return results. The KVS page warns that psychotherapeutic services normally require the "Genehmigungspflichtige Leistungen" filter; per decision this app selects only `Psychotherapeut` and ignores that extra filter in v0.1.
 
@@ -43,11 +43,11 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 1. Open the page. If a PLZ was used before, its saved list is shown.
 2. Enter a 5-digit PLZ, optionally choose an `Umkreis`, and press "Suchen".
 3. The app loads the therapists for that PLZ from KVS Sachsen, streams progress, and shows the table.
-4. For each row the user can type notes, correct multiline `Zeiten`, and tick `Erledigt`. Edits are saved immediately.
-5. The user can click the `Erledigt` column header to toggle sorting between "offen zuerst" and "erledigt zuerst".
+4. For each row the user can type notes, correct multiline `Zeiten`, and set `Status` to `Offen`, `Sonstige erledigt`, `Abgelehnt` or `Follow-up`. Edits are saved immediately.
+5. The user can click the `Status` column header to toggle sorting between "offen zuerst" and "erledigt zuerst", or use the segmented status filter and `Follow-ups` shortcut.
 6. Entering another PLZ opens that PLZ's own list; a doctor found there under the same identity reuses the same edits.
 7. Refreshing a PLZ replaces the doctor data while keeping edits for doctors still present.
-8. The user can export the visible rows as CSV and later import that file to restore notes, times and `Erledigt` state.
+8. The user can export the full active list as CSV and later import that file to restore notes, times and `Status`.
 
 ## 5. Functional requirements
 
@@ -57,10 +57,10 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are read from each doctor's detail page. A server or KVS failure shows a short German error in the UI; KVS result-limit errors such as `Zu viele Suchergebnisse gefunden … mehr als 100 Treffer` are detected and shown to the user. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a stable composite key. |
 | FR-4 | Per-PLZ lists | Each PLZ has its own ordered list of doctor ids; switching PLZ never shows another PLZ's rows. Edits are global by doctor id. |
-| FR-5 | Refresh within a PLZ | Matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list but stay in the global registry. |
+| FR-5 | Refresh within a PLZ | Matching doctors keep their `notes`, `timesOverride` and `outcome`; doctors no longer returned are removed from that PLZ's list but stay in the global registry. |
 | FR-6 | Notes | Typing in `Notizen` persists without an extra save button; value survives reload, refresh and PLZ switch. |
 | FR-7 | Zeiten | Prefilled from the detail page's "Telefonische Erreichbarkeit (PT)". The editable field is styled like plain cell text, sizes to the longest line, shows one timespan per line, stores semicolon-separated values, and user edits survive refresh and reload. |
-| FR-8 | Erledigt | Checkbox per row; state persists; clicking the `Erledigt` header toggles sort order (offen zuerst ↔ erledigt zuerst); source order is the default. |
+| FR-8 | Status | Labelled select per row with `Offen`, `Sonstige erledigt`, `Abgelehnt` and `Follow-up`; state persists; clicking the `Status` header toggles done/not-done sort order; source order is the default. |
 | FR-9 | Persistence | `localStorage`, versioned schema, written after every edit; corrupt or unavailable storage produces a visible, non-technical message and does not crash the app. |
 | FR-10 | Offline | Saved lists and the UI work without a network connection. |
 | FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. During loading the results region is `aria-busy` and one polite status region announces phase changes. |
@@ -68,12 +68,14 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-13 | Loading visibility | While a search runs the UI shows a spinner, textual hint, elapsed time, skeleton rows and an `Abbrechen` button. The animation is decorative and reduced-motion settings are respected. |
 | FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Arztdetails 12/54 werden gelesen …`. A separate completed line shows the found pages, e.g. `✓ 8 Ergebnisseiten gefunden`. Screen readers receive phase announcements, not every counted detail. |
 | FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
-| FR-16 | CSV backup | `CSV export` writes all doctors in the active PLZ list, in stored order and with canonical `Zeiten`, regardless of text/weekday filters or sort mode; columns are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. JSON export uses the same unfiltered rows. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Erledigt` state to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
+| FR-16 | CSV backup | `CSV export` writes all doctors in the active PLZ list, in stored order and with canonical `Zeiten`, regardless of text/weekday/status filters or sort mode; columns are `Erledigt`, `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. JSON export uses the same unfiltered rows. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Status` to matching doctors, reads legacy exports without `Status` from `Erledigt`, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
 | FR-17 | Visible form labels | `PLZ`, `Umkreis` and `Wochentag` selects/inputs have visible labels. |
 | FR-18 | Zeiten filter and sort | The `Wochentag` select keeps only doctors with a matching parseable entry, shows only that weekday's line(s) in the cell, highlights text-filter matches, and applies time-ascending order. The `Zeiten` header toggles ascending/descending start-time order with `aria-sort`. Effective filter and sort state is visible outside the table and can be cleared. |
 | FR-19 | Profiles | The labelled profile selector lists active browser-local profiles. A new profile is created from a user-entered display name and starts with empty state; it stays selected until another profile is chosen. Deleting the selected profile moves it to an internal trash list, removes it from the selector, and selects another active profile or a fresh `Standard` profile. No user management, restore/empty trash UI, or server-side profile storage is included. |
 | FR-20 | Readable cells | The `Notizen` cell is a wrapping textarea about 50% wider than the former single-line input. All columns have labelled resize handles that can be dragged or operated with arrow keys; widths are local view state and do not alter export data. |
 | FR-21 | Windows launcher | A double-clickable Windows batch script starts the app from its own folder, checks Node.js, installs dependencies on first run, builds the page, starts the production server on port 3000, and opens the browser automatically. Errors stay visible in the command window. |
+| FR-22 | Windows distribution | A packager produces `release/DoctorFinder-Windows.zip` with the built UI, production-only dependencies, a pinned Windows Node runtime and license, a portable launcher, and short German instructions. The target Windows PC needs no Node.js/npm installation and only an internet connection for KVS searches. |
+| FR-23 | Outcome filters | A segmented filter offers `Alle`, `Offen`, `Follow-up`, `Abgelehnt` and `Sonstige` with counts from the active PLZ list. A pinned `Follow-ups` button applies or clears the `Follow-up` filter. The active status is shown outside the table with a clear action, and the `Follow-ups` metric counts visible rows. |
 
 ## 6. Data model
 
@@ -89,10 +91,12 @@ type DoctorRecord = {
   specialty: string;
   sourceTimes: string;
 };
+type Outcome = 'none' | 'otherDone' | 'declined' | 'followup';
 type UserEdits = {
   notes: string;
   timesOverride: string | null;
   done: boolean;
+  outcome?: Outcome;
 };
 type PlzList = {
   plz: string;
@@ -115,7 +119,7 @@ type ProfileCatalog = {
 };
 ```
 
-A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOverride ?? sourceTimes`. Saved version 1 data is migrated to version 2 on load; invalid JSON or unknown versions produce empty state and a visible notice. Each profile has its own `AppState` under a separate localStorage key; a `ProfileCatalog` stores the active id, active profiles and internally trashed profiles. Existing legacy `doctorfinder.v1` data becomes the active `Standard` profile on first load.
+A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOverride ?? sourceTimes`. `outcome` is the source of truth for status; `done` remains as a compatibility projection where only `none` is open. Stored items without `outcome` are normalized on load: checked legacy rows become `otherDone` rather than guessing between rejection and follow-up. Saved version 1 data is migrated to version 2 on load; invalid JSON or unknown versions produce empty state and a visible notice. Each profile has its own `AppState` under a separate localStorage key; a `ProfileCatalog` stores the active id, active profiles and internally trashed profiles. Existing legacy `doctorfinder.v1` data becomes the active `Standard` profile on first load.
 
 `Zeiten` stays a raw string in storage and CSV. A derived parser recognizes entries shaped `Wochentag HH:MM-HH:MM Uhr` with full German weekdays; aliases and other formats remain editable but are not filterable or sortable until a later iteration. While a weekday or matching text filter is active, the cell shows a read-only projection and an explicit `Alle Zeiten bearbeiten` action reveals the full editor so hidden lines cannot be overwritten accidentally.
 

@@ -4,13 +4,14 @@ import { parseDoctorCsv } from '../../src/domain/csv';
 describe('parseDoctorCsv', () => {
   it('reads the exported columns', () => {
     const csv = [
-      '"Erledigt","Notizen","Zeiten","Name","Adress","Phone","Fachgebiet"',
-      '"nein","Rückruf","Mo 09:00; Di 10:00","Frau Muster","Musterstraße 1","0351 123456","Psychotherapie"',
+      '"Erledigt","Status","Notizen","Zeiten","Name","Adress","Phone","Fachgebiet"',
+      '"nein","offen","Rückruf","Mo 09:00; Di 10:00","Frau Muster","Musterstraße 1","0351 123456","Psychotherapie"',
     ].join('\n');
 
     expect(parseDoctorCsv(csv)).toEqual([
       {
         done: false,
+        status: 'none',
         notes: 'Rückruf',
         times: 'Mo 09:00; Di 10:00',
         name: 'Frau Muster',
@@ -19,6 +20,18 @@ describe('parseDoctorCsv', () => {
         specialty: 'Psychotherapie',
       },
     ]);
+  });
+
+  it('reads the Status column and falls back to Erledigt', () => {
+    const csv = [
+      '"Erledigt","Status","Notizen","Name","Adress","Phone"',
+      '"ja","Follow-up","Termin","Frau Muster","Musterstraße 1","0351 123456"',
+      '"ja","","Rückruf","Herr Beispiel","Musterstraße 2","0351 777777"',
+    ].join('\n');
+
+    const rows = parseDoctorCsv(csv);
+    expect(rows[0]).toMatchObject({ status: 'followup', done: true });
+    expect(rows[1]).toMatchObject({ status: 'otherDone', done: true });
   });
 
   it('keeps commas, quotes and line breaks inside fields', () => {

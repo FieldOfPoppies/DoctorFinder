@@ -1,7 +1,10 @@
+import { doneForOutcome, isOutcome, outcomeFromDone } from './outcome';
 import type { DoctorRecord, DoctorRow, SortMode, UserEdits } from './types';
 import { zeitenSortKey, type Weekday } from './zeiten';
 
 export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
+  const outcome = isOutcome(edits.outcome) ? edits.outcome : outcomeFromDone(edits.done);
+
   return {
     id: record.id,
     name: record.name,
@@ -10,7 +13,8 @@ export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
     specialty: record.specialty,
     zeiten: edits.timesOverride ?? record.sourceTimes,
     notes: edits.notes,
-    done: edits.done,
+    done: doneForOutcome(outcome),
+    outcome,
   };
 }
 

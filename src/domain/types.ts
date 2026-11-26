@@ -1,3 +1,5 @@
+import type { Outcome } from './outcome';
+
 export type DoctorId = string;
 
 export interface DoctorRecord {
@@ -13,6 +15,7 @@ export interface UserEdits {
   notes: string;
   timesOverride: string | null;
   done: boolean;
+  outcome?: Outcome;
 }
 
 export interface DoctorRow {
@@ -24,6 +27,7 @@ export interface DoctorRow {
   zeiten: string;
   notes: string;
   done: boolean;
+  outcome: Outcome;
 }
 
 export type SortMode = 'source' | 'doneFirst' | 'doneLast' | 'timeAsc' | 'timeDesc';

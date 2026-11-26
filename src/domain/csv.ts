@@ -1,3 +1,5 @@
+import { doneForOutcome, parseOutcome, type Outcome } from './outcome';
+
 export interface CsvDoctor {
   name: string;
   address: string;
@@ -5,10 +7,22 @@ export interface CsvDoctor {
   specialty: string;
   times: string;
   notes: string;
+  status: Outcome;
   done: boolean;
 }
 
+export const CSV_COLUMNS = [
+  'Erledigt',
+  'Status',
+  'Notizen',
+  'Zeiten',
+  'Name',
+  'Adress',
+  'Fachgebiet',
+] as const;
+
 const columns: Record<string, keyof Omit<CsvDoctor, 'done'>> = {
+  Status: 'status',
   Notizen: 'notes',
   Zeiten: 'times',
   Name: 'name',
@@ -89,6 +103,10 @@ export function parseDoctorCsv(text: string): CsvDoctor[] {
       return index >= 0 ? (cells[index] ?? '') : '';
     };
     const doneIndex = fields.indexOf('Erledigt');
+    const statusIndex = fields.indexOf('Status');
+    const legacyDone =
+      doneIndex >= 0 ? (cells[doneIndex] ?? '').trim().toLocaleLowerCase('de-DE') === 'ja' : false;
+    const status = parseOutcome(statusIndex >= 0 ? cells[statusIndex] : undefined, legacyDone);
 
     return {
       name: value('name').trim(),
@@ -97,7 +115,8 @@ export function parseDoctorCsv(text: string): CsvDoctor[] {
       specialty: value('specialty').trim(),
       times: value('times').trim(),
       notes: value('notes').trim(),
-      done: doneIndex >= 0 ? (cells[doneIndex] ?? '').trim().toLocaleLowerCase() === 'ja' : false,
+      status,
+      done: doneForOutcome(status),
     };
   });
 }
