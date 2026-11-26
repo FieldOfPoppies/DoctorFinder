@@ -17,14 +17,14 @@ describe('mergeDoctors', () => {
     expect(mergeDoctors([doctor({}), doctor({})])).toHaveLength(1);
   });
 
-  it('keeps PT times from the filtered search', () => {
-    const plain = doctor({ sourceTimes: '' });
-    const filtered = doctor({ sourceTimes: 'Mo. 09-11' });
-    expect(mergeDoctors([plain], [filtered])[0].sourceTimes).toBe('Mo. 09-11');
+  it('keeps non-empty source times when a duplicate lacks them', () => {
+    const withoutTimes = doctor({ sourceTimes: '' });
+    const withTimes = doctor({ sourceTimes: 'Mo. 09-11' });
+    expect(mergeDoctors([withoutTimes], [withTimes])[0].sourceTimes).toBe('Mo. 09-11');
   });
 
-  it('does not clear times when the filtered search omits a doctor', () => {
-    const plain = doctor({ sourceTimes: '' });
-    expect(mergeDoctors([plain], [])[0].sourceTimes).toBe('');
+  it('does not clear times when another list omits a doctor', () => {
+    const withTimes = doctor({ sourceTimes: 'Mo. 09-11' });
+    expect(mergeDoctors([withTimes], [])[0].sourceTimes).toBe('Mo. 09-11');
   });
 });

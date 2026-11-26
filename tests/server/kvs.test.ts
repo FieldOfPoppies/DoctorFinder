@@ -6,20 +6,18 @@ const searchHtml = `<form id="searchForm" action="/arztsuche/pages/search.jsf;js
 const listHtml = readFileSync('fixtures/kvs/list-pilot.html', 'utf8');
 
 describe('KVS form serialization', () => {
-  it('uses the PLZ and PT filter from the arguments', () => {
-    const plain = searchFields(searchHtml, '01187', false);
-    const filtered = searchFields(searchHtml, '01187', true);
-    expect(plain['searchForm:plz_input']).toBe('01187');
-    expect(plain['searchForm:consultationType_input']).toBe('-UNSELECTED-');
-    expect(filtered['searchForm:consultationType_input']).toBe('1');
-    expect(plain['searchForm:searchButton']).toBe('');
-    expect(plain['javax.faces.ViewState']).toBe('v1');
-    expect(plain['searchForm:distance_input']).toBe('-SAXONY-');
-    expect(searchFields(searchHtml, '01187', false, '10')['searchForm:distance_input']).toBe('10');
+  it('uses the PLZ and Umkreis from the arguments', () => {
+    const fields = searchFields(searchHtml, '01187');
+    expect(fields['searchForm:plz_input']).toBe('01187');
+    expect(fields['searchForm:consultationType_input']).toBe('-UNSELECTED-');
+    expect(fields['searchForm:searchButton']).toBe('');
+    expect(fields['javax.faces.ViewState']).toBe('v1');
+    expect(fields['searchForm:distance_input']).toBe('-SAXONY-');
+    expect(searchFields(searchHtml, '01187', '10')['searchForm:distance_input']).toBe('10');
   });
 
   it('enables the Umkreis dropdown with a PrimeFaces itemSelect request', () => {
-    const fields = enableUmkreisFields(searchHtml, '01187', false);
+    const fields = enableUmkreisFields(searchHtml, '01187');
     expect(fields['javax.faces.partial.ajax']).toBe('true');
     expect(fields['javax.faces.behavior.event']).toBe('itemSelect');
     expect(fields['searchForm:plz_itemSelect']).toBe('01187');

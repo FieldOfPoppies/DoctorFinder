@@ -52,7 +52,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | ID | Requirement | Acceptance criteria |
 | --- | --- | --- |
 | FR-1 | PLZ input | Accepts exactly 5 digits; other input shows a short German error and no search is started. |
-| FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are merged from a second search with `Art = Telefonische Erreichbarkeit (PT)`. A server or KVS failure shows a short German error in the UI. |
+| FR-2 | Load doctors | Given a PLZ and optional `umkreis`, `HttpSource.search(plz, umkreis)` calls `GET /api/doctors?plz=…&umkreis=…`; the server queries KVS live and returns `{ plz, umkreis, fetchedAt, doctors }` with `name`, `address`, `phone`, `specialty`, `sourceTimes`. PT times are read from each doctor's detail page. A server or KVS failure shows a short German error in the UI. |
 | FR-3 | Table | Renders the seven columns in the specified order, one row per doctor, with a detail link/id usable as a stable key. |
 | FR-4 | Per-PLZ lists | Lists are independent; switching PLZ never mixes doctors or edits between PLZs. |
 | FR-5 | Refresh within a PLZ | Assumption: matching doctors keep their `notes`, `timesOverride` and `done`; doctors no longer returned are removed from that PLZ's list. |
@@ -62,9 +62,9 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-9 | Persistence | `localStorage`, versioned schema, written after every edit; corrupt or unavailable storage produces a visible, non-technical message and does not crash the app. |
 | FR-10 | Offline | Saved lists and the UI work without a network connection. |
 | FR-11 | Simplicity/a11y | Labelled form controls, semantic table, `aria-sort`, visible focus, no modal dialogs. During loading the results region is `aria-busy` and one polite status region announces phase changes. |
-| FR-12 | Umkreis | The search form offers the KVS radii `-SAXONY-` (`[leer]`), `1`, `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50` km; the selected value is sent to the API, validated, shown in the query summary and applied to both KVS searches. |
+| FR-12 | Umkreis | The search form offers the KVS radii `-SAXONY-` (`[leer]`), `1`, `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50` km; the selected value is sent to the API, validated, shown in the query summary and applied to the KVS search. |
 | FR-13 | Loading visibility | While a search runs the UI shows a spinner, textual hint, elapsed time, skeleton rows and an `Abbrechen` button. The animation is decorative and reduced-motion settings are respected. |
-| FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Grundsuche: Detailseite 12/54 wird gelesen …`. Screen readers receive phase announcements, not every counted detail. |
+| FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Detailseite 12/54 wird gelesen …`. Screen readers receive phase announcements, not every counted detail. |
 | FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
 
 ## 6. Data model

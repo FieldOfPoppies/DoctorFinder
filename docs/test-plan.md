@@ -40,13 +40,13 @@ Tests are written before implementation. Names below are the intended test cases
 22. `doctorId` is stable for name/address/phone and changes when any of them changes.
 23. `parseListPage` extracts row indices, detail buttons and paginator count from a saved KVS list page.
 24. `paginatorHtml`/`paginatorState` extract the next table fragment and ViewState from a PrimeFaces AJAX update.
-25. `mergeDoctors` deduplicates by id and keeps PT times from the filtered search.
+25. `mergeDoctors` deduplicates by id and keeps non-empty source times from duplicate records.
 26. `SnapshotSource.search` returns only doctors whose address PLZ matches, without mutating the snapshot.
 27. The bundled snapshot contains only pilot PLZs, at least one PT timespan, and 21 doctors for `01187`.
 
 ## Iteration 6 — live server
 
-28. `searchFields` sets PLZ, PT filter, `searchButton` and ViewState from the request arguments.
+28. `searchFields` sets PLZ, Umkreis, unselected consultation type, `searchButton` and ViewState from the request arguments.
 29. `actionUrl` strips `;jsessionid=…` from the KVS form action.
 30. `paginationFields` builds the PrimeFaces AJAX request with `first`, `rows` and ViewState.
 31. `HttpSource.search` calls `/api/doctors?plz=…` and returns the server's doctors.
@@ -67,11 +67,11 @@ Tests are written before implementation. Names below are the intended test cases
 40. `searchFields` sends the requested `searchForm:distance_input` and defaults to `-SAXONY-`.
 41. `enableUmkreisFields` builds the PrimeFaces `itemSelect` request; `ajaxViewState` reads the updated ViewState.
 42. `HttpSource.search` sends `umkreis` in the query string; the UI passes the selected dropdown value and shows its label.
-43. Manual: invalid radius returns HTTP 400 with `Ungültiger Umkreis.`; `01187` returns 21 doctors with the default radius and 53 merged doctors with `3 km`.
+43. Manual: invalid radius returns HTTP 400 with `Ungültiger Umkreis.`; `01187` returns 21 doctors with the default radius and 53 doctors with `3 km`.
 
 ## Iteration 9 — Loading visibility and real progress
 
-44. `progressLabel` describes connect, list, detail and merge steps with counts when available.
+44. `progressLabel` describes connect, list and detail steps with counts when available.
 45. `progressAnnouncement` announces phase changes without every counted detail.
 46. `progressPercent` reports percentage only when a total is known.
 47. `HttpSource` requests NDJSON, forwards progress events and records `fetchedAt` from the result event.

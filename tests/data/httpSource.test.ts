@@ -71,7 +71,7 @@ describe('HttpSource', () => {
 
   it('reports streamed progress to the caller', async () => {
     const onProgress = vi.fn();
-    const progress = { type: 'progress' as const, progress: { phase: 'details' as const, variant: 'plain' as const, current: 12, total: 54 } };
+    const progress = { type: 'progress' as const, progress: { phase: 'details' as const, current: 12, total: 54 } };
     vi.stubGlobal('fetch', async () => streamResponse([progress, resultEvent()]));
 
     await new HttpSource().search('01187', '-SAXONY-', { onProgress });

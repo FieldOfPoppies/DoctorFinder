@@ -18,7 +18,7 @@ async function main(): Promise<void> {
   }
   const snapshot: Snapshot = {
     generatedAt: new Date().toISOString().slice(0, 10),
-    source: `https://frigg.kvs-sachsen.de/arztsuche/ (PLZ-Liste: ${PLZ_FILE}, Psychotherapeut, plain + PT)`,
+    source: `https://frigg.kvs-sachsen.de/arztsuche/ (PLZ-Liste: ${PLZ_FILE}, Psychotherapeut)`,
     doctors: mergeDoctors(...results),
   };
   writeFileSync(OUTPUT, `${JSON.stringify(snapshot, null, 2)}\n`);

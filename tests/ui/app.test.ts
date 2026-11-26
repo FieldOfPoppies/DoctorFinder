@@ -251,7 +251,6 @@ describe('mountApp', () => {
 
     pending.options()?.onProgress?.({
       phase: 'details',
-      variant: 'plain',
       current: 12,
       total: 54,
     });

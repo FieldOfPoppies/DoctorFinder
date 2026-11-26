@@ -38,7 +38,7 @@ interface DoctorSource {
 - `HttpSource` is the runtime adapter: `GET /api/doctors?plz=…&umkreis=…` with `Accept: application/x-ndjson` returns newline-delimited `progress`, `result` and `error` events; a plain request returns `{ plz, umkreis, fetchedAt, doctors }` or a German `error` string. `SearchOptions` carries `signal` and `onProgress`. It lets the UI stay unchanged when the data source changes.
 - `FixtureSource` and `SnapshotSource` remain for tests and historical data; `src/data/snapshot.json` is no longer imported by the app.
 - `server.ts` exposes `GET /api/doctors` and mounts Vite middleware in dev or `dist/` in production. NDJSON clients receive streamed progress followed by one result event; other clients keep the single JSON response. Invalid PLZs or radii get HTTP 400; KVS failures get HTTP 502 or an error event. Client cancellation aborts the server-side KVS requests.
-- `server/kvs.ts` carries `JSESSIONID` and `javax.faces.ViewState` in an isolated session per search, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf` (plain, then with `searchForm:consultationType_input=1`), follows redirects manually, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail` and deduplicates by id hash. For a non-default radius it first sends a PrimeFaces `itemSelect` request for the PLZ field to enable the KVS `Umkreis` dropdown and adopt the updated ViewState. It emits `connect`, `list`, `details` and `merge` progress and is rate-limited.
+- `server/kvs.ts` carries `JSESSIONID` and `javax.faces.ViewState` in an isolated session per search, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf`, follows redirects manually, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail` and deduplicates by id hash. Detail pages supply `Telefonische Erreichbarkeit (PT)` directly, so only one search pass is needed. For a non-default radius it first sends a PrimeFaces `itemSelect` request for the PLZ field to enable the KVS `Umkreis` dropdown and adopt the updated ViewState. It emits `connect`, `list` and `details` progress and is rate-limited.
 - `scripts/generate-snapshot.ts` now calls the same `fetchDoctors()` client and supports `PLZ_ONLY=01187` for historical snapshot runs.
 
 KVS markup facts observed on 2026-11-25:
@@ -47,7 +47,7 @@ KVS markup facts observed on 2026-11-25:
 - the psychotherapist radio value is `search.subject.specialismRoot.psychotherapist`;
 - the working POST includes `searchForm=searchForm`, all select values, `searchForm:searchButton=` and `javax.faces.ViewState`; omitting the button silently re-renders the search page;
 - PLZ-only search works when that exact form is replayed; `01187` returns 21 entries over 3 pages of 7, while `01237` returns none;
-- the `Umkreis` select starts disabled, so a radius is ignored unless a PrimeFaces `itemSelect` request enables it first; `01187` with `3 km` returns 54 plain and 51 PT-filtered entries, while `-SAXONY-` returns 21;
+- the `Umkreis` select starts disabled, so a radius is ignored unless a PrimeFaces `itemSelect` request enables it first; `01187` with `3 km` returns 53 entries after deduplication, while `-SAXONY-` returns 21;
 - paginator POST is an AJAX request to `list.jsf` with `listForm:tabs:table_first` and returns a CDATA update for `listForm:tabs:table` plus a new ViewState.
 
 ## 4. Persistence

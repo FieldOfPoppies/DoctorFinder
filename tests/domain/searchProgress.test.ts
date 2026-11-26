@@ -3,15 +3,14 @@ import { progressAnnouncement, progressLabel, progressPercent } from '../../src/
 
 describe('searchProgress', () => {
   it('labels the current step for visual display', () => {
-    expect(progressLabel({ phase: 'connect', variant: 'plain' })).toContain('Grundsuche');
-    expect(progressLabel({ phase: 'list', variant: 'plain', current: 2, total: 3 })).toContain('2/3');
-    expect(progressLabel({ phase: 'details', variant: 'pt', current: 12, total: 54 })).toContain('12/54');
-    expect(progressLabel({ phase: 'merge' })).toContain('zusammengeführt');
+    expect(progressLabel({ phase: 'connect' })).toContain('Verbindung zur KVS');
+    expect(progressLabel({ phase: 'list', current: 2, total: 3 })).toContain('2/3');
+    expect(progressLabel({ phase: 'details', current: 12, total: 54 })).toContain('12/54');
   });
 
   it('announces only meaningful phase changes', () => {
-    const first = progressAnnouncement({ phase: 'details', variant: 'plain', current: 1, total: 54 });
-    const second = progressAnnouncement({ phase: 'details', variant: 'plain', current: 12, total: 54 });
+    const first = progressAnnouncement({ phase: 'details', current: 1, total: 54 });
+    const second = progressAnnouncement({ phase: 'details', current: 12, total: 54 });
     expect(first).toBe(second);
     expect(first).not.toContain('12/54');
   });

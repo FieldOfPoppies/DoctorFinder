@@ -3,7 +3,7 @@ import { doctorId } from '../src/data/doctorId.ts';
 import { mergeDoctors } from '../src/data/mergeDoctors.ts';
 import { parseDoctorDetail } from '../src/data/parseDetail.ts';
 import { paginatorHtml, paginatorState, parseListPage } from '../src/data/parseList.ts';
-import type { SearchProgress, SearchVariant } from '../src/domain/searchProgress.ts';
+import type { SearchProgress } from '../src/domain/searchProgress.ts';
 import type { DoctorRecord } from '../src/domain/types';
 import { DEFAULT_UMKREIS, type Umkreis } from '../src/domain/umkreis.ts';
 
@@ -81,7 +81,6 @@ function delay(signal?: AbortSignal): Promise<void> {
 export function searchFields(
   html: string,
   plz: string,
-  withPt: boolean,
   umkreis: Umkreis = DEFAULT_UMKREIS,
 ): Fields {
   const fields: Fields = {
@@ -99,7 +98,7 @@ export function searchFields(
     'searchForm:permittedService:selectTree_scrollState': '0,0',
     'searchForm:displayEmpowered': 'no',
     'searchForm:displayEmpowered_clone': 'no',
-    'searchForm:consultationType_input': withPt ? '1' : '-UNSELECTED-',
+    'searchForm:consultationType_input': '-UNSELECTED-',
     'searchForm:accessibility_input': '-UNSELECTED-',
     'searchForm:foreignLanguage_input': '-UNSELECTED-',
     'searchForm:searchButton': '',
@@ -112,8 +111,8 @@ export function searchFields(
   return fields;
 }
 
-export function enableUmkreisFields(html: string, plz: string, withPt: boolean): Fields {
-  const fields = searchFields(html, plz, withPt, DEFAULT_UMKREIS);
+export function enableUmkreisFields(html: string, plz: string): Fields {
+  const fields = searchFields(html, plz, DEFAULT_UMKREIS);
   delete fields['searchForm:searchButton'];
   return {
     ...fields,
@@ -188,7 +187,6 @@ class KvsSession {
     formHtml: string,
     state: string,
     rows: ReturnType<typeof parseListPage>['rows'],
-    variant: SearchVariant,
   ): Promise<DoctorRecord[]> {
     const base = { ...formFields(formHtml, 'listForm'), 'javax.faces.ViewState': state };
     const doctors: DoctorRecord[] = [];
@@ -196,26 +194,21 @@ class KvsSession {
       const detailHtml = await this.request(url, { ...base, [row.detailButton]: '' });
       const parsed = parseDoctorDetail(detailHtml, 'pending');
       if (parsed) doctors.push({ ...parsed, id: doctorId(parsed) });
-      this.onProgress?.({ phase: 'details', variant, current: index + 1, total: rows.length });
+      this.onProgress?.({ phase: 'details', current: index + 1, total: rows.length });
       await delay(this.signal);
     }
     return doctors;
   }
 
-  async search(
-    plz: string,
-    withPt: boolean,
-    umkreis: Umkreis,
-    variant: SearchVariant,
-  ): Promise<DoctorRecord[]> {
-    this.onProgress?.({ phase: 'connect', variant });
+  async search(plz: string, umkreis: Umkreis): Promise<DoctorRecord[]> {
+    this.onProgress?.({ phase: 'connect' });
     const initial = await this.request(BASE);
     await delay(this.signal);
-    const fields = searchFields(initial, plz, withPt, umkreis);
+    const fields = searchFields(initial, plz, umkreis);
     if (umkreis !== DEFAULT_UMKREIS) {
       const xml = await this.request(
         actionUrl(initial, 'searchForm'),
-        enableUmkreisFields(initial, plz, withPt),
+        enableUmkreisFields(initial, plz),
         { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' },
       );
       const enabledState = ajaxViewState(xml);
@@ -228,9 +221,9 @@ class KvsSession {
     const listUrl = actionUrl(listHtml, 'listForm');
     const first = parseListPage(listHtml);
     const pages = Math.max(1, Math.ceil(first.rowCount / PAGE_SIZE));
-    this.onProgress?.({ phase: 'list', variant, current: 1, total: pages });
+    this.onProgress?.({ phase: 'list', current: 1, total: pages });
     let state = viewState(listHtml);
-    const doctors = await this.fetchDetails(listUrl, listHtml, state, first.rows, variant);
+    const doctors = await this.fetchDetails(listUrl, listHtml, state, first.rows);
     for (let pageNumber = 2; pageNumber <= pages; pageNumber += 1) {
       const xml = await this.request(
         listUrl,
@@ -238,14 +231,12 @@ class KvsSession {
       );
       const page = { html: paginatorHtml(xml), state: paginatorState(xml) };
       state = page.state || state;
-      this.onProgress?.({ phase: 'list', variant, current: pageNumber, total: pages });
-      doctors.push(
-        ...(await this.fetchDetails(listUrl, listHtml, state, parseListPage(page.html).rows, variant)),
-      );
+      this.onProgress?.({ phase: 'list', current: pageNumber, total: pages });
+      doctors.push(...(await this.fetchDetails(listUrl, listHtml, state, parseListPage(page.html).rows)));
       await delay(this.signal);
     }
     if (process.env.DEBUG) {
-      console.error(`PLZ ${plz} pt=${withPt}: ${first.rowCount} results, ${doctors.length} details`);
+      console.error(`PLZ ${plz}: ${first.rowCount} results, ${doctors.length} details`);
     }
     return doctors;
   }
@@ -257,8 +248,6 @@ export async function fetchDoctors(
   onProgress?: Progress,
   signal?: AbortSignal,
 ): Promise<DoctorRecord[]> {
-  const plain = await new KvsSession(onProgress, signal).search(plz, false, umkreis, 'plain');
-  const filtered = await new KvsSession(onProgress, signal).search(plz, true, umkreis, 'pt');
-  onProgress?.({ phase: 'merge' });
-  return mergeDoctors(plain, filtered);
+  const doctors = await new KvsSession(onProgress, signal).search(plz, umkreis);
+  return mergeDoctors(doctors);
 }
