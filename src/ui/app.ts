@@ -697,13 +697,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
 
   root.querySelector('.export-csv')?.addEventListener('click', () => {
-    download(`psychotherapeuten-${activePlz ?? 'plz'}.csv`, csv(currentRows()), 'text/csv;charset=utf-8');
+    download(`psychotherapeuten-${activePlz ?? 'plz'}.csv`, csv(allRows()), 'text/csv;charset=utf-8');
   });
 
   root.querySelector('.export-json')?.addEventListener('click', () => {
     download(
       `psychotherapeuten-${activePlz ?? 'plz'}.json`,
-      JSON.stringify(currentRows(), null, 2),
+      JSON.stringify(allRows(), null, 2),
       'application/json',
     );
   });

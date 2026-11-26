@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–14 are implemented; the latest full run has 104 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–15 are implemented; the latest full run has 105 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -125,6 +125,11 @@ Tests are written before implementation. Names below are the intended test cases
 80. The UI text filter projects and highlights only matching `Zeiten` lines.
 81. The `Zeiten` header toggles ascending/descending start-time order.
 
+## Iteration 15 — complete exports
+
+82. CSV export ignores text/weekday filters and sort order, writes all active-PLZ rows in stored order, and keeps canonical `Zeiten`.
+83. JSON export also includes all active-PLZ rows while a filter is active.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -135,5 +140,6 @@ Tests are written before implementation. Names below are the intended test cases
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
+- With a filter active, CSV/JSON export still contains every doctor for that PLZ and the full `Zeiten` text.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

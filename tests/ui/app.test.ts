@@ -87,6 +87,19 @@ const csvRow = (note: string, name: string, address: string, phone: string): str
 const names = () =>
   Array.from(document.querySelectorAll('tbody tr .name')).map((cell) => cell.textContent?.trim());
 
+async function exportedText(action: () => void): Promise<string> {
+  let blob: Blob | undefined;
+  const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+    blob = value as Blob;
+    return 'blob:test';
+  });
+  const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  action();
+  create.mockRestore();
+  revoke.mockRestore();
+  return blob ? blob.text() : '';
+}
+
 describe('mountApp', () => {
   it('shows the seven columns in the requested order', () => {
     setup({});
@@ -479,6 +492,44 @@ describe('mountApp', () => {
 
     timesSort.click();
     expect(names()).toEqual(['Frau Spät', 'Herr Früh']);
+  });
+
+  it('exports all active-PLZ rows and full Zeiten while a filter is active', async () => {
+    setup({
+      '01067': [
+        doctor(
+          'kvs-1',
+          'Frau Montag',
+          'Montag 10:00-12:30 Uhr; Dienstag 08:30-12:00 Uhr',
+        ),
+        doctor('kvs-2', 'Herr Dienstag', 'Dienstag 13:00-14:00 Uhr'),
+      ],
+    });
+    await submitPlz('01067');
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'herr';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(names()).toEqual(['Herr Dienstag']);
+
+    const text = await exportedText(() => {
+      document.querySelector<HTMLButtonElement>('.export-csv')!.click();
+    });
+
+    expect(text).toContain('Frau Montag');
+    expect(text).toContain('Herr Dienstag');
+    expect(text).toContain('Montag 10:00-12:30 Uhr; Dienstag 08:30-12:00 Uhr');
+    expect(text.indexOf('Frau Montag')).toBeLessThan(text.indexOf('Herr Dienstag'));
+    expect(text.split('\n')).toHaveLength(3);
+
+    const json = await exportedText(() => {
+      document.querySelector<HTMLButtonElement>('.export-json')!.click();
+    });
+    expect(JSON.parse(json)).toHaveLength(2);
   });
 
   it('shows an explicit loading panel while the search is pending', async () => {

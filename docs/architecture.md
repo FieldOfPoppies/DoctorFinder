@@ -27,6 +27,7 @@ src/main.ts        composition root
 4. On edit: `updateEdits(state, id, patch)` → `store.save()` → render. Edits are keyed by the global composite doctor id, not by PLZ.
 5. On sort/filter change: local sort mode and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. Raw `Zeiten` values are unchanged.
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
+7. On CSV/JSON export: `allRows()` → `csv`/`JSON.stringify` → download. Filters, weekday projection and sort modes affect rendering only, never the exported backup.
 
 ## 3. Source adapter
 

@@ -1,8 +1,16 @@
 # DoctorFinder
 
-Helps to find a doctor. Status: v0.9 queries KVS Sachsen live through a small Express server, uses the PoC-inspired dashboard layout, supports the KVS `Umkreis` dropdown, streams honest loading progress with found result-page count and `Arztdetails` wording, surfaces KVS result-limit errors, filters and sorts `Zeiten` by weekday and start time, keeps user edits in a global doctor registry, and can restore local edits from a CSV export; the bundled snapshot is no longer used at runtime.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and completion state across searches. Status: v0.9.
 
-In non-interactive shells, load nvm first: `source "$HOME/.nvm/nvm.sh"`.
+## Features
+
+- Live KVS Sachsen search by `PLZ` and labelled `Umkreis` selector.
+- Streaming progress for list pages and `Arztdetails`, including the number of found result pages.
+- German result-limit errors instead of an empty table when KVS reports more than 100 hits.
+- Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.
+- `Zeiten` weekday filter, text highlighting and start-time sorting with a strict full-weekday parser.
+- CSV/JSON export of the full active PLZ list, even while the table is filtered or sorted.
+- CSV import restores notes, `Zeiten` and `Erledigt` state by matching name, address and phone.
 
 ## Docs
 
@@ -13,7 +21,13 @@ In non-interactive shells, load nvm first: `source "$HOME/.nvm/nvm.sh"`.
 
 ## Setup
 
-Requires Node 22+ and npm (installed by the user; no system changes are made by this repo).
+Requires Node 22+ and npm. Installed by the user; this repo makes no system changes.
+
+In non-interactive shells, load nvm first:
+
+```sh
+source "$HOME/.nvm/nvm.sh"
+```
 
 ```sh
 npm install
@@ -22,16 +36,39 @@ npm run dev
 npm run build
 ```
 
-`npm run dev` starts Express and Vite together on `http://localhost:3000` (`PORT` can be overridden). The browser calls `GET /api/doctors?plz=01187&umkreis=10` with `Accept: application/x-ndjson`; `umkreis` accepts `-SAXONY-` (default), `3`, `5`, `10`, `15`, `20`, `25`, `30` or `50`. The server queries KVS live, activates the Umkreis control with a PrimeFaces `itemSelect` request when needed, streams progress events (connect, list pages, detail pages), walks all result pages and reads PT phone times from each detail page. A plain `Accept: */*` request still receives one JSON response. `npm run start` serves a built `dist/` from the same server in production.
+## Run
 
-Saved data lives in `localStorage` under `doctorfinder.v1`. Version 2 keeps one global doctor/edits registry and per-PLZ lists of doctor ids, so a doctor found under another PLZ reuses the same notes, times override and `Erledigt` state; old version 1 data is migrated on load. The `Umkreis` control has a visible label and no longer offers `1 km`, which KVS rejects. The table shows `Zeiten` as the third column with one timespan per line in a plain, content-sized field; CSV export/import uses the same column order, accepts comma or semicolon delimiters, and import applies CSV notes, times and `Erledigt` state to matching doctors.
+`npm run dev` starts Express and Vite together on `http://localhost:3000`; set `PORT` to override the port. The browser calls `GET /api/doctors?plz=01187&umkreis=10` with `Accept: application/x-ndjson`. Valid `umkreis` values are `-SAXONY-` (default), `3`, `5`, `10`, `15`, `20`, `25`, `30` and `50`; `1 km` is omitted because KVS rejects it.
 
-The old snapshot generator still shares the same KVS client and is kept for historical data only:
+The server queries KVS live, activates non-default radii with a PrimeFaces `itemSelect` request, streams `connect`, `list` and `details` progress, walks all result pages and reads each doctor's detail page. A plain `Accept: */*` request receives one JSON response instead of NDJSON.
+
+`npm run build && npm run start` serves the built `dist/` from the same server in production.
+
+## Data and backups
+
+Saved data lives in `localStorage` under `doctorfinder.v1`. Version 2 keeps one global doctor/edits registry and per-PLZ lists of doctor ids; version 1 data is migrated on load. Corrupt or unavailable storage produces a visible, non-technical message.
+
+The table keeps the seven-column layout `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
+
+CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text. Filters, weekday projection and sort modes affect rendering only. JSON export uses the same unfiltered rows. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Erledigt` state, and adds unknown doctors to the active PLZ or the PLZ parsed from their address.
+
+## Tests
+
+The project uses Vitest, TypeScript and Vite:
+
+```sh
+npm test -- --run
+npm run typecheck
+npm run build
+```
+
+Development follows `docs/test-plan.md`: one failing test at a time, then implementation, then refactor.
+
+## Historical snapshot generator
+
+The old snapshot generator shares the KVS client and is kept for historical data only; the bundled snapshot is not used at runtime.
 
 ```sh
 npm run generate:snapshot
+PLZ_ONLY=01187 npm run generate:snapshot
 ```
-
-For a pilot run use `PLZ_ONLY=01187 npm run generate:snapshot`.
-
-Development follows the test plan in `docs/test-plan.md`: one failing test at a time, then implementation, then refactor.
