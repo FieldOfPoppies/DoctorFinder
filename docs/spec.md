@@ -26,7 +26,7 @@ In scope:
 - a local table with exactly these columns, in this order: `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`;
 - notes, editable times as a multiline field, `Erledigt` checkbox, sorting by `Erledigt`;
 - local persistence with one global doctor/edits registry and one view per PLZ;
-- CSV export/import as a local note backup;
+- CSV export/import as a local backup of user edits;
 - a static HTML build that can later run on Android.
 
 Out of scope:
@@ -47,7 +47,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 5. The user can click the `Erledigt` column header to toggle sorting between "offen zuerst" and "erledigt zuerst".
 6. Entering another PLZ opens that PLZ's own list; a doctor found there under the same identity reuses the same edits.
 7. Refreshing a PLZ replaces the doctor data while keeping edits for doctors still present.
-8. The user can export the visible rows as CSV and later import that file to restore notes that are still empty.
+8. The user can export the visible rows as CSV and later import that file to restore notes, times and `Erledigt` state.
 
 ## 5. Functional requirements
 
@@ -68,7 +68,7 @@ KVS Sachsen only covers Saxony, so PLZs outside that region cannot return result
 | FR-13 | Loading visibility | While a search runs the UI shows a spinner, textual hint, elapsed time, skeleton rows and an `Abbrechen` button. The animation is decorative and reduced-motion settings are respected. |
 | FR-14 | Step progress | The API streams real progress phases; once totals are known the UI shows a step progress bar and text such as `Detailseite 12/54 wird gelesen …`. Screen readers receive phase announcements, not every counted detail. |
 | FR-15 | Android path | Production build is plain static HTML/CSS/JS so it can be wrapped (e.g. Capacitor) later. |
-| FR-16 | CSV backup | `CSV export` writes the visible rows with columns `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
+| FR-16 | CSV backup | `CSV export` writes the visible rows with columns `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `CSV import` accepts comma or semicolon delimiters, parses quoted fields and line breaks, matches by name/address/phone, applies CSV notes, times and `Erledigt` state to matching doctors, adds unknown doctors to the active PLZ or the PLZ in their address, and reports the German result or error. |
 | FR-17 | Visible form labels | Both `PLZ` and `Umkreis` selects/inputs have visible labels. |
 
 ## 6. Data model

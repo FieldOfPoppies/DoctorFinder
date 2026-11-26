@@ -108,14 +108,14 @@ Context: notes and `Zeiten` disappeared after a new search. Edits were nested in
 
 Decision: keep global `doctors` and `edits` maps keyed by the composite id hash of name+address+phone. Version 2 `lists[plz]` stores only `doctorIds` and `updatedAt`. `parseState` migrates version 1 by merging all list-local doctors/edits into the global maps. Raw names are not used as keys because they are not unique.
 
-Consequences: edits follow a doctor across searches and PLZs; refresh no longer loses notes because of a changed stored id. A changed name/address/phone still creates a new identity, so CSV backup import fills notes only when the composite identity matches.
+Consequences: edits follow a doctor across searches and PLZs; refresh no longer loses notes because of a changed stored id. A changed name/address/phone still creates a new identity, so CSV backup import applies edits only when the composite identity matches.
 
-## ADR-012 — CSV as a one-way note backup
+## ADR-012 — CSV as a one-way edit backup
 
 Date: 2026-11-26. Status: accepted.
 
 Context: local storage can be cleared, and the user wants a simple backup path without a server account.
 
-Decision: CSV export writes the visible rows in table order. CSV import accepts comma or semicolon delimiters, parses quoted fields and embedded line breaks, matches rows by the same composite identity, applies CSV notes to matching doctors, adds unknown doctors to the active PLZ or the PLZ parsed from their address, and leaves times overrides and `Erledigt` state untouched.
+Decision: CSV export writes the visible rows in table order. CSV import accepts comma or semicolon delimiters, parses quoted fields and embedded line breaks, matches rows by the same composite identity, applies CSV notes, times and `Erledigt` state to matching doctors, and adds unknown doctors to the active PLZ or the PLZ parsed from their address.
 
-Consequences: notes edited in an exported file are actually restored on import, and a backup can be imported into empty local storage. Because import intentionally replaces notes, users should keep a second copy of important local notes before importing an older file. `Zeiten` is stored semicolon-separated in CSV but displayed one timespan per line in a plain, content-sized field.
+Consequences: edits made in an exported file are actually restored on import, including a changed `Zeiten` value, and a backup can be imported into empty local storage. Import intentionally replaces the editable fields for matching doctors, so users should keep a second copy before importing an older file. `Zeiten` is stored semicolon-separated in CSV but displayed one timespan per line in a plain, content-sized field.

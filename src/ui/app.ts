@@ -500,8 +500,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
         }
 
         const record = doctorFromCsv(row);
+        const edits = {
+          notes: row.notes,
+          done: row.done,
+          timesOverride: normalizeTimes(row.times),
+        };
         if (state.doctors[record.id]) {
-          state = updateEdits(state, record.id, { notes: row.notes });
+          state = updateEdits(state, record.id, edits);
           imported += 1;
           continue;
         }
@@ -516,11 +521,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
           return doctor ? [doctor] : [];
         });
         state = mergeRefresh(state, targetPlz, [...current, record]);
-        state = updateEdits(state, record.id, {
-          notes: row.notes,
-          done: row.done,
-          timesOverride: null,
-        });
+        state = updateEdits(state, record.id, edits);
         if (!activePlz) {
           activePlz = targetPlz;
         }
@@ -530,8 +531,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
       persist();
       render();
       message.textContent = imported
-        ? `${imported} ${imported === 1 ? 'Notiz' : 'Notizen'} importiert.`
-        : 'Keine neuen Notizen importiert.';
+        ? `${imported} ${imported === 1 ? 'Eintrag' : 'Einträge'} importiert.`
+        : 'Keine Einträge importiert.';
       message.classList.remove('error');
     } catch (error) {
       message.textContent = error instanceof Error ? error.message : 'CSV konnte nicht gelesen werden.';

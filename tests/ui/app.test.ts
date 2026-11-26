@@ -187,7 +187,7 @@ describe('mountApp', () => {
     const saved = save.mock.calls.at(-1)![0];
     expect(saved.edits[withId.id].notes).toBe('Rückruf aus Backup');
     expect(Object.values(saved.doctors).some((doctor) => doctor.name === 'Herr Restore')).toBe(true);
-    expect(document.querySelector('.message')!.textContent).toContain('2 Notizen importiert');
+    expect(document.querySelector('.message')!.textContent).toContain('2 Einträge importiert');
   });
 
   it('replaces an existing local note with the imported note', async () => {
@@ -213,6 +213,34 @@ describe('mountApp', () => {
 
     expect(save.mock.calls.at(-1)![0].edits[withId.id].notes).toBe('Backup');
     expect(document.querySelector<HTMLInputElement>('tbody .notes')!.value).toBe('Backup');
+  });
+
+  it('applies imported Zeiten and Erledigt to an existing doctor', async () => {
+    const record: DoctorRecord = {
+      id: '',
+      name: 'Melanie Claus',
+      address: '01067 Musterstraße 1',
+      phone: '0351 123456',
+      specialty: 'Psychotherapie',
+      sourceTimes: 'Mo 09:00',
+    };
+    const withId: DoctorRecord = { ...record, id: doctorId(record) };
+    const { save } = setup({ '01067': [withId] });
+    await submitPlz('01067');
+
+    await importCsvText(
+      [
+        csvHeader,
+        `"ja","Notiz","Fr 15:00; Sa 10:00","${record.name}","${record.address}","${record.phone}","Psychotherapie"`,
+      ].join('\n'),
+    );
+
+    const edits = save.mock.calls.at(-1)![0].edits[withId.id];
+    expect(edits.timesOverride).toBe('Fr 15:00; Sa 10:00');
+    expect(edits.done).toBe(true);
+    expect(document.querySelector<HTMLTextAreaElement>('tbody .times')!.value).toBe(
+      'Fr 15:00\nSa 10:00',
+    );
   });
 
   it('imports into fresh storage using the address PLZ', async () => {

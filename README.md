@@ -1,6 +1,6 @@
 # DoctorFinder
 
-Helps to find a doctor. Status: v0.7 queries KVS Sachsen live through a small Express server, uses the PoC-inspired dashboard layout, supports the KVS `Umkreis` dropdown, streams honest loading progress, keeps user edits in a global doctor registry, and can restore notes from a CSV export; the bundled snapshot is no longer used at runtime.
+Helps to find a doctor. Status: v0.7 queries KVS Sachsen live through a small Express server, uses the PoC-inspired dashboard layout, supports the KVS `Umkreis` dropdown, streams honest loading progress, keeps user edits in a global doctor registry, and can restore local edits from a CSV export; the bundled snapshot is no longer used at runtime.
 
 In non-interactive shells, load nvm first: `source "$HOME/.nvm/nvm.sh"`.
 
@@ -24,7 +24,7 @@ npm run build
 
 `npm run dev` starts Express and Vite together on `http://localhost:3000` (`PORT` can be overridden). The browser calls `GET /api/doctors?plz=01187&umkreis=10` with `Accept: application/x-ndjson`; `umkreis` accepts `-SAXONY-` (default), `3`, `5`, `10`, `15`, `20`, `25`, `30` or `50`. The server queries KVS live, activates the Umkreis control with a PrimeFaces `itemSelect` request when needed, streams progress events (connect, list pages, detail pages), walks all result pages and reads PT phone times from each detail page. A plain `Accept: */*` request still receives one JSON response. `npm run start` serves a built `dist/` from the same server in production.
 
-Saved data lives in `localStorage` under `doctorfinder.v1`. Version 2 keeps one global doctor/edits registry and per-PLZ lists of doctor ids, so a doctor found under another PLZ reuses the same notes, times override and `Erledigt` state; old version 1 data is migrated on load. The `Umkreis` control has a visible label and no longer offers `1 km`, which KVS rejects. The table shows `Zeiten` as the third column with one timespan per line in a plain, content-sized field; CSV export/import uses the same column order, accepts comma or semicolon delimiters, and import applies the CSV notes to matching doctors.
+Saved data lives in `localStorage` under `doctorfinder.v1`. Version 2 keeps one global doctor/edits registry and per-PLZ lists of doctor ids, so a doctor found under another PLZ reuses the same notes, times override and `Erledigt` state; old version 1 data is migrated on load. The `Umkreis` control has a visible label and no longer offers `1 km`, which KVS rejects. The table shows `Zeiten` as the third column with one timespan per line in a plain, content-sized field; CSV export/import uses the same column order, accepts comma or semicolon delimiters, and import applies CSV notes, times and `Erledigt` state to matching doctors.
 
 The old snapshot generator still shares the same KVS client and is kept for historical data only:
 

@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–12 are implemented; the latest full run has 90 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–12 are implemented; the latest full run has 91 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -98,20 +98,21 @@ Tests are written before implementation. Names below are the intended test cases
 62. UI import applies CSV notes to matching doctors, including replacing an existing local note.
 63. UI import adds unknown CSV doctors to the active PLZ or the PLZ in their address, and reports the count.
 64. UI import shows the German error from an invalid CSV file.
+65. UI import applies CSV `Zeiten` and `Erledigt` to matching doctors and shows the imported times.
 
 ## Iteration 12 — Zeiten and form labels
 
-65. The table headers are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
-66. The `Zeiten` cell is a plain-styled textarea that displays semicolon-separated times on separate lines and sizes rows/cols to the content.
-67. Editing the multiline `Zeiten` field stores semicolon-separated `timesOverride`.
-68. The `Umkreis` select has a visible label and rejects `1 km`.
+66. The table headers are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
+67. The `Zeiten` cell is a plain-styled textarea that displays semicolon-separated times on separate lines and sizes rows/cols to the content.
+68. Editing the multiline `Zeiten` field stores semicolon-separated `timesOverride`.
+69. The `Umkreis` select has a visible label and rejects `1 km`.
 
 ## Acceptance checks (manual)
 
 - Notes, times and `Erledigt` survive page reload, refresh and a doctor appearing under another PLZ.
 - Two PLZs keep separate lists but reuse the same global doctor edits.
 - Refresh keeps edits and removes doctors no longer listed from that PLZ.
-- Notes edited in an exported CSV file appear on the matching doctors after import.
+- Notes, `Zeiten` and `Erledigt` edited in an exported CSV file appear on the matching doctors after import.
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - App is usable with keyboard only and with large text.
