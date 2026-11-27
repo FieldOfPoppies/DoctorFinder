@@ -107,6 +107,28 @@ describe('cross-profile declined import', () => {
     });
   });
 
+  it('appends unknown doctors without replacing the existing active PLZ list', () => {
+    const existingIds = Array.from({ length: 21 }, (_, index) => `existing-${index}`);
+    let source = mergeRefresh(createEmptyState(), '01159', [
+      doctor('new-1', 'Dr Neu Eins', '01159 Musterstraße'),
+      doctor('new-2', 'Dr Neu Zwei', '01159 Musterstraße'),
+    ]);
+    source = updateEdits(source, 'new-1', { outcome: 'declined', notes: 'Erste Notiz' });
+    source = updateEdits(source, 'new-2', { outcome: 'declined', notes: 'Zweite Notiz' });
+    const target = mergeRefresh(
+      createEmptyState(),
+      '01187',
+      existingIds.map((id, index) => doctor(id, `Frau Alt ${index}`, '01187 Musterstraße')),
+    );
+
+    const result = importDeclinedDoctors(target, source, ['new-1', 'new-2'], '01187');
+
+    expect(result.added).toBe(2);
+    expect(result.state.lists['01187']?.doctorIds).toHaveLength(23);
+    expect(result.state.lists['01187']?.doctorIds.slice(0, 21)).toEqual(existingIds);
+    expect(result.state.lists['01187']?.doctorIds.slice(21)).toEqual(['new-1', 'new-2']);
+  });
+
   it('falls back to the source address PLZ when no active PLZ is set', () => {
     let source = mergeRefresh(createEmptyState(), '04109', [
       doctor('unknown', 'Dr Neu', '04109 Musterstraße'),

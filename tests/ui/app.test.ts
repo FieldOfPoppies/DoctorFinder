@@ -1025,6 +1025,83 @@ describe('mountApp', () => {
     expect(document.querySelector<HTMLElement>('.profile-import-panel')!.hidden).toBe(true);
   });
 
+  it('keeps loaded PLZ rows when importing unknown doctors', () => {
+    const existingIds = Array.from({ length: 21 }, (_, index) => `existing-${index}`);
+    let source = mergeRefresh(createEmptyState(), '01159', [
+      atAddress('new-1', 'Dr Neu Eins', '01159 Musterstraße'),
+      atAddress('new-2', 'Dr Neu Zwei', '01159 Musterstraße'),
+    ]);
+    source = updateEdits(source, 'new-1', { outcome: 'declined', notes: 'Erste Notiz' });
+    source = updateEdits(source, 'new-2', { outcome: 'declined', notes: 'Zweite Notiz' });
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: {
+        standard: mergeRefresh(
+          createEmptyState(),
+          '01187',
+          existingIds.map((id, index) =>
+            atAddress(id, `Frau Alt ${index}`, '01187 Musterstraße'),
+          ),
+        ),
+        anna: source,
+      },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    openProfileImport('anna');
+    document.querySelector<HTMLButtonElement>('.profile-import-confirm')!.click();
+
+    expect(names()).toHaveLength(23);
+    expect(names()).toContain('Frau Alt 0');
+    expect(names()).toContain('Dr Neu Eins');
+    expect(names()).toContain('Dr Neu Zwei');
+    expect(document.querySelector('.message')!.textContent).toContain('2 Einträge importiert.');
+  });
+
+  it('keeps fetched rows when importing after creating a profile', async () => {
+    const fetched = Array.from({ length: 21 }, (_, index) =>
+      atAddress(`fetched-${index}`, `Frau Neu ${index}`, '01187 Musterstraße'),
+    );
+    const foreign = atAddress('foreign', 'Dr Fremd', '01159 Musterstraße');
+    let anna = mergeRefresh(createEmptyState(), '01159', [...fetched.slice(0, 3), foreign]);
+    for (const id of [...fetched.slice(0, 3).map((record) => record.id), foreign.id]) {
+      anna = updateEdits(anna, id, { outcome: 'declined', notes: `Notiz ${id}` });
+    }
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { anna },
+      activeId: 'standard',
+    });
+    setup({ '01187': fetched }, handle);
+
+    document.querySelector<HTMLButtonElement>('.profile-new')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-create-form')!;
+    document.querySelector<HTMLInputElement>('.profile-name')!.value = 'Neu';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await submitPlz('01187');
+    expect(names()).toHaveLength(21);
+
+    openProfileImport('anna');
+    document.querySelector<HTMLButtonElement>('.profile-import-confirm')!.click();
+
+    expect(names()).toHaveLength(22);
+    expect(names()).toContain('Frau Neu 0');
+    expect(names()).toContain('Dr Fremd');
+    const imported = handle.storage.load().state;
+    expect(imported.edits['fetched-0']).toMatchObject({
+      outcome: 'declined',
+      notes: 'Notiz fetched-0',
+    });
+    expect(document.querySelector('.message')!.textContent).toContain('4 Einträge importiert.');
+  });
+
   it('excludes unselected preview rows from the import', () => {
     const handle = createTestStorage({
       profiles: [

@@ -254,6 +254,12 @@ Tests are written before implementation. Names below are the intended test cases
 161. Canceling the import leaves the active profile unchanged.
 162. Importing persists once, closes the panel, renders and reports the applied count.
 
+## Iteration 31 — preserve active PLZ list on import
+
+163. Importing unknown doctors appends them to the active PLZ list without replacing the previously loaded rows.
+164. After importing from another profile, the active PLZ table still shows every previously loaded row plus the imported additions.
+165. Creating a profile, fetching a PLZ list, then importing declined rows from another profile preserves the fetched rows and applies the import.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -270,7 +276,7 @@ Tests are written before implementation. Names below are the intended test cases
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
-- With another active profile containing `Abgelehnt` rows, `Profil import` previews only those rows; unselecting one skips it, blank target fields are filled, unknown doctors join the active PLZ list, and the active profile stays selected.
+- With another active profile containing `Abgelehnt` rows, `Profil import` previews only those rows; unselecting one skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
 - The `Status: Follow-up` filter shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and its chip clears back to `Alle`.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

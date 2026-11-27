@@ -1,6 +1,6 @@
 import { plzFromAddress } from './plz';
 import { mergeRefresh, updateEdits } from './state';
-import type { AppState, DoctorId, UserEdits } from './types';
+import type { AppState, DoctorId, DoctorRecord, UserEdits } from './types';
 
 export interface DeclinedImportCandidate {
   id: DoctorId;
@@ -27,6 +27,18 @@ function sourcePlzById(state: AppState): Map<DoctorId, string> {
     }
   }
   return result;
+}
+
+function appendDoctorsToPlzList(
+  state: AppState,
+  plz: string,
+  doctors: readonly DoctorRecord[],
+): AppState {
+  const existing = (state.lists[plz]?.doctorIds ?? []).flatMap((id) => {
+    const doctor = state.doctors[id];
+    return doctor ? [doctor] : [];
+  });
+  return mergeRefresh(state, plz, [...existing, ...doctors]);
 }
 
 export function declinedImportCandidates(state: AppState): DeclinedImportCandidate[] {
@@ -84,7 +96,7 @@ export function importDeclinedDoctors(
         continue;
       }
 
-      state = mergeRefresh(state, plz, [doctor]);
+      state = appendDoctorsToPlzList(state, plz, [doctor]);
       state = updateEdits(state, id, {
         outcome: 'declined',
         notes: edits.notes,

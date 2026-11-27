@@ -259,3 +259,13 @@ Context: doctors marked `Abgelehnt` in one browser-local profile cannot currentl
 Decision: add a read-only `AppStorage.loadProfile(id)` method and a pure `src/domain/profileImport.ts` module. The UI offers every active profile except the current one, previews only source rows with outcome `declined` with all checkboxes initially checked, and applies unchecked exclusions before a single persist. Matching uses the global composite doctor id. Matched target rows receive source values only where status is `none`, `Notizen` is blank, or `timesOverride` is null; unknown doctors are added to the active PLZ, falling back to the source list PLZ or address-derived PLZ, and receive all three fields. The source profile and active profile selection are unchanged.
 
 Consequences: users can reuse declined decisions without a CSV round trip and without overwriting existing target work. The storage interface gains one read method, so test doubles must implement it. Unknown doctors may enlarge the active list, and stale source states are normalized by `parseState` during read. Rejected alternatives were CSV-only import (no preview or source selector), overwriting all fields (data loss), skipping unknown doctors (user rejected), and offering trashed profiles (user rejected).
+
+## ADR-027 — Append imported doctors to the active PLZ list
+
+Date: 2026-11-27. Status: accepted.
+
+Context: after importing declined rows, the active PLZ table showed only the imported line instead of the previously loaded results. `mergeRefresh` intentionally replaces a PLZ list with a freshly fetched result set, but reusing it for one imported doctor also replaced the entire active list. Re-fetching the PLZ restored the expected rows, confirming that stored doctor records and edits were intact and only the list membership was lost.
+
+Decision: keep `mergeRefresh` as the refresh replacement primitive for KVS searches. In `importDeclinedDoctors`, append unknown doctors by rebuilding the target PLZ list from its existing doctor ids plus the imported record before calling `mergeRefresh`. Each appended doctor is deduplicated by composite id, and the list `updatedAt` advances normally.
+
+Consequences: imports preserve the currently loaded list and can add several unknown rows in one operation. Fetching a PLZ still replaces stale rows with the current KVS result set. The helper is local to the import domain module, so the storage format and search behavior remain unchanged. Rejected alternatives were changing `mergeRefresh` globally (would break refresh semantics) and mutating `state.lists` directly (would bypass doctor/edit registry invariants).
