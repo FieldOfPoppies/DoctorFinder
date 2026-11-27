@@ -209,3 +209,33 @@ Context: exports wrote eight fields but declared only seven header columns becau
 Decision: add `Phone` to `CSV_COLUMNS` so future exports match their rows. When reading a header without `Phone`, `parseDoctorCsv` inserts the missing header at the position after `Adress` if the rows contain exactly one more cell than the header, so the existing phone and specialty cells line up again.
 
 Consequences: new backups are self-describing, and older broken exports remain importable without guessing in ambiguous files. Files with genuinely unexpected column counts are still rejected as `Ungültige CSV-Datei.`.
+
+## ADR-022 — Grouped filters with an active filter summary
+
+Date: 2026-11-27. Status: accepted.
+
+Context: user testing showed that the three filters were hard to find because free text was unlabelled, the status and weekday widgets were scattered in a toolbar, and only two of the active filters had visible chips. NN/g warns that continuous result updates disrupt users who set several criteria, while the Visa filter pattern calls for descriptive categories, an active summary at the top of results, individual clear controls and a clear-all action. GOV.UK/W3C guidance prefers visible labels and `fieldset`/`legend` grouping; Material chip guidance prefers a labelled chip set with explicit remove actions.
+
+Decision: put free text, status and weekday in one `<fieldset>` with legend `Filter` and visible sublabels in that order. Commit free text on Enter, change/blur and native search-clear rather than every keystroke. Show a persistent active-filter summary below the panel with `Keine aktiven Filter` or removable chips for all three filters, a clear-all button, and a separate polite live announcement. Chips are buttons with explicit German names, not decorative tags. Widget types and stored data stay unchanged; filters remain view-only.
+
+Consequences: users can find all filters in one labelled place and see what is currently narrowing the table, including typed text. Results no longer flicker on each keystroke, but the applied text appears only after the user finishes the field. More markup and tests are needed for chips, live announcements and clear behavior. Research: https://design.visa.com/patterns/filters/ , https://design-system.service.gov.uk/components/fieldset/ , https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/ , https://m3.material.io/components/chips/guidelines , https://m3.material.io/components/chips/accessibility , https://www.nngroup.com/articles/applying-filters/ .
+
+## ADR-023 — Remove the redundant Follow-ups shortcut
+
+Date: 2026-11-27. Status: accepted; supersedes the shortcut part of ADR-018.
+
+Context: ADR-018 added a pinned `Follow-ups` button next to the toolbar actions. With the new labelled `Filter` group already containing a `Follow-up` status button and an active-filter chip, users now see two controls for the same state, and the shortcut sits outside the group where users were looking for filters.
+
+Decision: remove the pinned `Follow-ups` button and its state wiring. Keep the `Follow-up` status option, the active status chip and the `Follow-ups` metric. JSON/CSV export actions remain the only toolbar actions.
+
+Consequences: there is one obvious control per filter state and the metric still answers "how many callbacks are visible" without acting as a control. JSON export is now the only toolbar action; other export actions remain unchanged. Tests and documentation that treated the shortcut as a feature are updated or marked superseded.
+
+## ADR-024 — CSV-only local export and full-width filter panel
+
+Date: 2026-11-27. Status: accepted; supersedes the JSON export part of ADR-012 and the toolbar-action consequence of ADR-023.
+
+Context: the UI offered both CSV and JSON downloads, but CSV is the only format users import back into the app; JSON uses the same rows in a form that cannot be restored through the UI. With the Follow-ups shortcut gone, the toolbar next to the filters contained only a JSON button, pushing filters into a narrower box. Users also asked for the filter box to match the table width and for the `Filter` legend to stand out more. Options considered: keep both exports and widen only the fieldset; hide the JSON button but leave its handler; or remove the local JSON export entirely while leaving the server API and persisted JSON untouched.
+
+Decision: remove the `JSON` button, its listener and the local JSON download path. CSV remains the only user-facing backup export in the top bar. The filter fieldset fills the full content width of the page, matching the table card, and its legend uses bold 0.875rem text. No action buttons sit beside the filter panel.
+
+Consequences: users get one unambiguous backup path and more room for filter controls. Historical JSON files and stored JSON state remain readable; the `/api/doctors` plain-client JSON response is unchanged because it is a transport concern, not a local export. Tests, README, spec, architecture and test-plan references to JSON export are updated, while earlier ADRs remain append-only history.

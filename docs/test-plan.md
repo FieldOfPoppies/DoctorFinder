@@ -59,7 +59,7 @@ Tests are written before implementation. Names below are the intended test cases
 35. The page shows the top bar, breadcrumb, query summary, metric strip, filter toolbar and table card from the PoC.
 36. The text filter reduces visible rows and updates the `Angezeigt` metric while `Einträge` stays unchanged.
 37. `HttpSource` records the server's `fetchedAt` value for the footer.
-38. Manual: search `01187`, filter by name, export CSV/JSON, edit notes/times and reload.
+38. Manual: search `01187`, filter by name, export CSV, edit notes/times and reload.
 
 ## Iteration 8 — Umkreis dropdown
 
@@ -128,7 +128,7 @@ Tests are written before implementation. Names below are the intended test cases
 ## Iteration 15 — complete exports
 
 82. CSV export ignores text/weekday filters and sort order, writes all active-PLZ rows in stored order, and keeps canonical `Zeiten`.
-83. JSON export also includes all active-PLZ rows while a filter is active.
+83. JSON export also includes all active-PLZ rows while a filter is active (superseded by iteration 26; local JSON export was removed).
 
 ## Iteration 16 — browser-local profiles
 
@@ -158,7 +158,7 @@ Tests are written before implementation. Names below are the intended test cases
 101. The table shows `Status` instead of `Erledigt`.
 102. Changing a row status saves the outcome, updates the visible tag and keeps the four labelled options.
 103. The segmented filter shows only the selected outcome, exposes counts and an active chip, and can be cleared.
-104. The pinned `Follow-ups` button toggles the same outcome filter and shows its count.
+104. The pinned `Follow-ups` button toggles the same outcome filter and shows its count (superseded by iteration 23; the shortcut was removed as redundant).
 
 ## Iteration 19 — robust Zeiten parser
 
@@ -194,6 +194,45 @@ Tests are written before implementation. Names below are the intended test cases
 125. An explicit `Internet:` entry suppresses a duplicate derived website.
 126. The UI renders the derived website as a safe link that opens in a new tab.
 
+## Iteration 23 — grouped filter panel
+
+127. The free-text, status and weekday controls are inside one fieldset whose legend is `Filter`.
+128. The free-text input has a visible `Freitext` label and the status group has a visible `Status` label.
+129. The Follow-ups shortcut button is absent while the status filter still offers `Follow-up`.
+130. The toolbar actions contain no filtering controls.
+
+## Iteration 24 — free-text commit
+
+131. Typing alone does not change visible rows or add a free-text chip.
+132. Enter commits the trimmed free-text value and filters rows.
+133. Blur/change commits the trimmed free-text value and filters rows.
+134. Clearing the search input commits an empty free-text filter.
+
+## Iteration 25 — active filter summary
+
+135. The summary shows `Keine aktiven Filter` when no filter is active.
+136. Free text, status and weekday each appear as a labelled removable chip when active.
+137. Removing a chip clears only that filter and its widget value.
+138. `Alle Filter löschen` clears all three filters and restores source order/time sorting behavior.
+139. A polite live region announces the current active-filter summary.
+
+## Iteration 26 — CSV-only local export
+
+140. The UI has no JSON export button and no toolbar action beside the filter panel.
+141. CSV export still includes every active-PLZ row while filters and sorting are active.
+
+## Iteration 27 — filter panel layout
+
+142. The filter fieldset has full width in the stylesheet, matching the table card below it.
+143. The `Filter` legend uses bold weight and larger text than other field labels.
+144. The three filter controls use equal-width columns at wide viewports, their widgets fill those columns, and narrow screens use a single-column fallback.
+
+## Iteration 28 — aligned labels and full table width
+
+145. The filter fields are top-aligned even when the status buttons wrap onto two lines.
+146. The page container widens to hold the table and the table has an `80rem` minimum width.
+147. The filter panel and table card remain co-aligned in the same page container.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -205,11 +244,11 @@ Tests are written before implementation. Names below are the intended test cases
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
 - A combined line such as `Mo-Fr 8:00-9:00 und Die: 14:00-15:00` is projected once for `Dienstag`, wrapping ranges include the weekend, and time-only lines do not affect weekday filters.
-- With a filter active, CSV/JSON export still contains every doctor for that PLZ and the full `Zeiten` text.
+- With a filter active, CSV export still contains every doctor for that PLZ and the full `Zeiten` text.
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
-- `Follow-ups` shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and the active chip clears back to `Alle`.
+- The `Status: Follow-up` filter shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and its chip clears back to `Alle`.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

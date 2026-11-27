@@ -17,7 +17,7 @@ src/ui/            DOM rendering and event wiring
 src/main.ts        composition root
 ```
 
-`src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, breadcrumb, metric strip, filter toolbar, card-wrapped table and local JSON export) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
+`src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, breadcrumb, metric strip, full-width filter panel, card-wrapped table) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
 
 ## 2. Data flow
 
@@ -25,12 +25,13 @@ src/main.ts        composition root
 2. On startup the store loads `AppState`; the active PLZ is the last used one (or none).
 3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(state, plz, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
 4. On edit: `updateEdits(state, id, patch)` → `store.save()` → render. Edits are keyed by the global composite doctor id, not by PLZ.
-5. On sort/filter change: local sort mode and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. Raw `Zeiten` values are unchanged.
+5. On sort/filter change: local sort mode, committed free text, status and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. The active-filter summary is rebuilt from those same values; raw `Zeiten` values are unchanged.
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
-7. On CSV/JSON export: `allRows()` → `csv`/`JSON.stringify` → download. Filters, weekday projection and sort modes affect rendering only, never the exported backup.
+7. On CSV export: `allRows()` → `csv` → download. CSV is the only local backup export; filters, weekday projection and sort modes affect rendering only, never the exported backup.
 8. On profile create/select/delete: `ProfileCatalog` in `doctorfinder.profiles.v1` points to one active state key (`doctorfinder.v1:profile:<id>`). Create writes a new empty state and selects it; select saves the current state first then loads the new key; delete moves the active profile into the internal `trashed` list and selects another active or fresh `Standard` profile. View-only UI state is reset after every profile change.
 9. On column resize: a labelled header handle updates the matching `colgroup` width in local view state; pointer dragging and arrow keys change rendering only, never stored or exported data.
-10. On address rendering: `parseAddress` derives display lines, `mailto:` links, explicit external web links and an optional root-domain website from a non-public email domain. The raw `Adress` value stays unchanged for identity, search, CSV and JSON.
+10. On address rendering: `parseAddress` derives display lines, `mailto:` links, explicit external web links and an optional root-domain website from a non-public email domain. The raw `Adress` value stays unchanged for identity, search and CSV.
+11. The filter fieldset is a full-width block aligned with the table card; its three controls use equal-width, top-aligned grid columns that stack on narrow screens, its legend is visually emphasized, and no action buttons sit beside it. The shared page container widens to a `1600px` maximum and the table keeps an `80rem` minimum so all seven default columns fit on wide screens.
 
 ## 3. Source adapter
 

@@ -182,9 +182,16 @@ const template = `
         <button type="button" class="btn-secondary cancel-search">Abbrechen</button>
       </div>
       <div class="toolbar">
-        <div class="toolbar-filters">
-          <input class="filter" type="search" placeholder="Nach Name, Adresse, Telefon, Fachgebiet oder Zeiten filtern …" aria-label="Einträge filtern" />
-          <div class="status-filter" role="group" aria-label="Nach Status filtern">${statusFilterOptions}</div>
+        <fieldset class="toolbar-filters filter-panel">
+          <legend>Filter</legend>
+          <div class="field filter-field">
+            <label for="filter">Freitext</label>
+            <input id="filter" class="filter" type="search" placeholder="Name, Adresse, Telefon, Fachgebiet oder Zeiten …" />
+          </div>
+          <div class="field status-field">
+            <span class="field-label status-filter-label" id="status-filter-label">Status</span>
+            <div class="status-filter" role="group" aria-labelledby="status-filter-label">${statusFilterOptions}</div>
+          </div>
           <div class="field weekday-field">
             <label for="weekday">Wochentag</label>
             <select id="weekday" class="weekday-filter">
@@ -192,14 +199,19 @@ const template = `
               ${weekdayOptions}
             </select>
           </div>
-        </div>
-        <div class="toolbar-actions">
-          <button type="button" class="btn-secondary followups-view" aria-pressed="false">Follow-ups <span class="followups-count">0</span></button>
-          <button type="button" class="btn-secondary export-json">JSON</button>
-        </div>
+        </fieldset>
       </div>
-      <p class="active-filter" hidden>Zeiten: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
-      <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
+      <div class="filter-summary">
+        <span class="filter-summary-label" id="filter-summary-label">Aktive Filter:</span>
+        <div class="active-filter-list" role="group" aria-labelledby="filter-summary-label">
+          <p class="empty-filter">Keine aktiven Filter</p>
+          <p class="active-filter active-text-filter" hidden>Freitext: „<span class="active-text-value"></span>“<button type="button" class="clear-text-filter" aria-label="Freitextfilter entfernen">×</button></p>
+          <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
+          <p class="active-filter active-weekday-filter" hidden>Wochentag: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+        </div>
+        <button type="button" class="btn-secondary clear-all-filters" hidden>Alle Filter löschen</button>
+      </div>
+      <p class="filter-announcement visually-hidden" role="status" aria-live="polite"></p>
       <p class="filter-status" role="status" aria-live="polite" hidden></p>
       <div class="table-card">
         <div class="table-scroll">
@@ -499,15 +511,19 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const statusFilterButtons = Array.from(
     statusFilter.querySelectorAll<HTMLButtonElement>('[data-outcome]'),
   );
-  const followupsView = root.querySelector<HTMLButtonElement>('.followups-view')!;
-  const followupsCount = root.querySelector<HTMLElement>('.followups-count')!;
   const weekdaySelect = root.querySelector<HTMLSelectElement>('#weekday')!;
-  const activeFilter = root.querySelector<HTMLElement>('.active-filter')!;
+  const emptyFilter = root.querySelector<HTMLElement>('.empty-filter')!;
+  const activeTextFilter = root.querySelector<HTMLElement>('.active-text-filter')!;
+  const activeTextValue = root.querySelector<HTMLElement>('.active-text-value')!;
+  const clearTextButton = root.querySelector<HTMLButtonElement>('.clear-text-filter')!;
+  const activeFilter = root.querySelector<HTMLElement>('.active-weekday-filter')!;
   const activeFilterValue = root.querySelector<HTMLElement>('.active-filter-value')!;
   const clearWeekdayButton = root.querySelector<HTMLButtonElement>('.clear-weekday')!;
   const activeStatusFilter = root.querySelector<HTMLElement>('.active-status-filter')!;
   const activeStatusValue = root.querySelector<HTMLElement>('.active-status-value')!;
   const clearStatusButton = root.querySelector<HTMLButtonElement>('.clear-status-filter')!;
+  const clearAllButton = root.querySelector<HTMLButtonElement>('.clear-all-filters')!;
+  const filterAnnouncement = root.querySelector<HTMLElement>('.filter-announcement')!;
   const filterStatus = root.querySelector<HTMLElement>('.filter-status')!;
   const activePlzLabel = root.querySelector<HTMLElement>('.active-plz')!;
   const activeUmkreisLabel = root.querySelector<HTMLElement>('.active-umkreis')!;
@@ -540,6 +556,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
   let sortMode: SortMode = 'source';
   let filter = '';
+  let appliedText = '';
   let outcomeFilter: StatusFilterValue = 'all';
   let weekday: Weekday | null = null;
   const expandedTimes = new Set<string>();
@@ -573,6 +590,49 @@ export function mountApp(root: Element, deps: AppDeps): void {
     message.classList.toggle('error', error);
   }
 
+  function commitFilter(): void {
+    const value = filterInput.value.trim();
+    const nextFilter = value.toLocaleLowerCase();
+    if (value === appliedText && nextFilter === filter) return;
+    appliedText = value;
+    filter = nextFilter;
+    expandedTimes.clear();
+    render();
+  }
+
+  function clearTextFilter(): void {
+    filterInput.value = '';
+    appliedText = '';
+    filter = '';
+    expandedTimes.clear();
+    render();
+  }
+
+  function clearWeekdayFilter(): void {
+    weekdaySelect.value = '';
+    weekday = null;
+    expandedTimes.clear();
+    if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
+    render();
+  }
+
+  function clearStatusFilter(): void {
+    outcomeFilter = 'all';
+    render();
+  }
+
+  function clearAllFilters(): void {
+    filterInput.value = '';
+    appliedText = '';
+    filter = '';
+    weekdaySelect.value = '';
+    weekday = null;
+    outcomeFilter = 'all';
+    expandedTimes.clear();
+    if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
+    render();
+  }
+
   function renderProfiles(value: ProfileCatalog): void {
     const options = value.profiles.map((profile) => {
       const option = document.createElement('option');
@@ -595,6 +655,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     activePlz = Object.keys(state.lists)[0] ?? null;
     sortMode = 'source';
     filter = '';
+    appliedText = '';
     filterInput.value = '';
     outcomeFilter = 'all';
     weekday = null;
@@ -702,8 +763,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
     metricShown.textContent = String(rows.length);
     metricFollowups.textContent = String(rows.filter((row) => row.outcome === 'followup').length);
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
-    followupsCount.textContent = String(counts.followup);
-    followupsView.setAttribute('aria-pressed', String(outcomeFilter === 'followup'));
     for (const button of statusFilterButtons) {
       const value = button.dataset.outcome as StatusFilterValue;
       button.setAttribute('aria-pressed', String(outcomeFilter === value));
@@ -711,11 +770,30 @@ export function mountApp(root: Element, deps: AppDeps): void {
       if (count) count.textContent = String(counts[value]);
     }
     fetchedAtLabel.textContent = (deps.source as SourceWithFetchedAt).lastFetchedAt ?? '—';
-    activeFilter.hidden = !weekday;
-    activeFilterValue.textContent = weekday ?? '';
-    activeStatusFilter.hidden = outcomeFilter === 'all';
+
+    const hasText = appliedText.length > 0;
+    const hasStatus = outcomeFilter !== 'all';
+    const hasWeekday = weekday !== null;
+    activeTextFilter.hidden = !hasText;
+    activeTextValue.textContent = appliedText;
+    activeStatusFilter.hidden = !hasStatus;
     activeStatusValue.textContent =
       outcomeFilter === 'all' ? '' : OUTCOME_LABELS[outcomeFilter];
+    activeFilter.hidden = !hasWeekday;
+    activeFilterValue.textContent = weekday ?? '';
+    emptyFilter.hidden = hasText || hasStatus || hasWeekday;
+    clearAllButton.hidden = !emptyFilter.hidden;
+
+    const summaryParts: string[] = [];
+    if (hasText) summaryParts.push(`Freitext: „${appliedText}“`);
+    if (outcomeFilter !== 'all') summaryParts.push(`Status: ${OUTCOME_LABELS[outcomeFilter]}`);
+    if (hasWeekday) summaryParts.push(`Wochentag: ${weekday}`);
+    const announcement = summaryParts.length
+      ? `Aktive Filter: ${summaryParts.join('; ')}.`
+      : 'Keine aktiven Filter.';
+    if (filterAnnouncement.textContent !== announcement) {
+      filterAnnouncement.textContent = announcement;
+    }
 
     let emptyText = '';
     if (all.length > 0 && rows.length === 0) {
@@ -871,11 +949,17 @@ export function mountApp(root: Element, deps: AppDeps): void {
     activateProfile(next, `Profil „${name}“ in den Papierkorb verschoben.`);
   });
 
-  filterInput.addEventListener('input', () => {
-    filter = filterInput.value.trim().toLocaleLowerCase();
-    expandedTimes.clear();
-    render();
+  filterInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitFilter();
+    }
   });
+  filterInput.addEventListener('change', commitFilter);
+  filterInput.addEventListener('blur', commitFilter);
+  filterInput.addEventListener('search', commitFilter);
+  clearTextButton.addEventListener('click', clearTextFilter);
+  clearAllButton.addEventListener('click', clearAllFilters);
 
   weekdaySelect.addEventListener('change', () => {
     weekday = (weekdaySelect.value || null) as Weekday | null;
@@ -888,13 +972,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     render();
   });
 
-  clearWeekdayButton.addEventListener('click', () => {
-    weekdaySelect.value = '';
-    weekday = null;
-    expandedTimes.clear();
-    if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
-    render();
-  });
+  clearWeekdayButton.addEventListener('click', clearWeekdayFilter);
 
   for (const button of statusFilterButtons) {
     button.addEventListener('click', () => {
@@ -904,15 +982,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
   }
 
-  followupsView.addEventListener('click', () => {
-    outcomeFilter = outcomeFilter === 'followup' ? 'all' : 'followup';
-    render();
-  });
-
-  clearStatusButton.addEventListener('click', () => {
-    outcomeFilter = 'all';
-    render();
-  });
+  clearStatusButton.addEventListener('click', clearStatusFilter);
 
   body.addEventListener('click', (event) => {
     const button = event.target;
@@ -1090,14 +1160,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   root.querySelector('.export-csv')?.addEventListener('click', () => {
     download(`psychotherapeuten-${activePlz ?? 'plz'}.csv`, csv(allRows()), 'text/csv;charset=utf-8');
-  });
-
-  root.querySelector('.export-json')?.addEventListener('click', () => {
-    download(
-      `psychotherapeuten-${activePlz ?? 'plz'}.json`,
-      JSON.stringify(allRows(), null, 2),
-      'application/json',
-    );
   });
 
   renderProfiles(catalog);

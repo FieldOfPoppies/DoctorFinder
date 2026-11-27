@@ -206,6 +206,156 @@ describe('mountApp', () => {
     ).toEqual(['Status', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
   });
 
+  it('groups all filters in a labelled panel and removes the Follow-ups shortcut', () => {
+    setup({});
+    const panel = document.querySelector<HTMLFieldSetElement>('fieldset.filter-panel')!;
+    expect(panel.querySelector('legend')?.textContent).toBe('Filter');
+    expect(panel.querySelector('label[for="filter"]')?.textContent).toBe('Freitext');
+    expect(panel.querySelector('.status-filter-label')?.textContent).toBe('Status');
+    expect(panel.querySelector('label[for="weekday"]')?.textContent).toBe('Wochentag');
+    expect(panel.querySelector('.filter')).not.toBeNull();
+    expect(panel.querySelector('.status-filter')).not.toBeNull();
+    expect(panel.querySelector('#weekday')).not.toBeNull();
+    expect(document.querySelector('.followups-view')).toBeNull();
+  });
+
+  it('offers CSV as the only local export button', () => {
+    setup({});
+    expect(document.querySelector('.export-json')).toBeNull();
+    expect(document.querySelector('.export-csv')).not.toBeNull();
+    expect(document.querySelector('.toolbar-actions')).toBeNull();
+  });
+
+  it('commits free text on Enter instead of on every keystroke', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'Frau Dresden'), doctor('kvs-2', 'Herr Leipzig')],
+    });
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'leipzig';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(names()).toEqual(['Frau Dresden', 'Herr Leipzig']);
+
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(names()).toEqual(['Herr Leipzig']);
+  });
+
+  it('commits free text on blur and on the native search clear', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'Frau Dresden'), doctor('kvs-2', 'Herr Leipzig')],
+    });
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'leipzig';
+    filter.dispatchEvent(new Event('blur', { bubbles: true }));
+    expect(names()).toEqual(['Herr Leipzig']);
+
+    filter.value = '';
+    filter.dispatchEvent(new Event('search', { bubbles: true }));
+    expect(names()).toEqual(['Frau Dresden', 'Herr Leipzig']);
+  });
+
+  it('shows an empty filter summary before any filter is active', async () => {
+    setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
+    await submitPlz('01067');
+
+    const empty = document.querySelector<HTMLElement>('.empty-filter')!;
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toBe('Keine aktiven Filter');
+    expect(document.querySelectorAll('.active-filter:not([hidden])')).toHaveLength(0);
+    expect(document.querySelector<HTMLElement>('.clear-all-filters')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('.filter-announcement')!.textContent).toContain(
+      'Keine aktiven Filter',
+    );
+  });
+
+  it('shows and individually removes chips for every active filter', async () => {
+    const records = [
+      doctor('kvs-1', 'Frau Montag', 'Montag 10:00-12:00 Uhr'),
+      doctor('kvs-2', 'Herr Dienstag', 'Dienstag 11:00-12:00 Uhr'),
+    ];
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'followup' });
+    setup({ '01067': records }, createTestStorage({ state }));
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'montag';
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    document
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+      .click();
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Montag']);
+    expect(document.querySelector<HTMLElement>('.empty-filter')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('.active-text-filter')!.textContent).toContain(
+      'Freitext: „montag“',
+    );
+    expect(document.querySelector<HTMLElement>('.active-status-filter')!.textContent).toContain(
+      'Status: Follow-up',
+    );
+    expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.textContent).toContain(
+      'Wochentag: Montag',
+    );
+    expect(document.querySelector<HTMLElement>('.filter-announcement')!.textContent).toContain(
+      'Freitext: „montag“',
+    );
+
+    document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
+    expect(
+      document
+        .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+        .getAttribute('aria-pressed'),
+    ).toBe('false');
+    expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('.active-text-filter')!.hidden).toBe(false);
+    expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.hidden).toBe(false);
+
+    document.querySelector<HTMLButtonElement>('.clear-weekday')!.click();
+    expect(weekday.value).toBe('');
+    expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.hidden).toBe(true);
+
+    document.querySelector<HTMLButtonElement>('.clear-text-filter')!.click();
+    expect(filter.value).toBe('');
+    expect(document.querySelector<HTMLElement>('.active-text-filter')!.hidden).toBe(true);
+    expect(names()).toEqual(['Frau Montag', 'Herr Dienstag']);
+  });
+
+  it('clears all filters and restores source order', async () => {
+    const records = [
+      doctor('kvs-1', 'Frau Spaet', 'Montag 14:00-15:00; Dienstag 14:00-15:00'),
+      doctor('kvs-2', 'Herr Frueh', 'Montag 08:00-09:00; Dienstag 08:00-09:00'),
+    ];
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'followup' });
+    setup({ '01067': records }, createTestStorage({ state }));
+    await submitPlz('01067');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'frau';
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    document
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+      .click();
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Spaet']);
+    expect(document.querySelector<HTMLElement>('.clear-all-filters')!.hidden).toBe(false);
+
+    document.querySelector<HTMLButtonElement>('.clear-all-filters')!.click();
+    expect(names()).toEqual(['Frau Spaet', 'Herr Frueh']);
+    expect(filter.value).toBe('');
+    expect(weekday.value).toBe('');
+    expect(document.querySelector<HTMLElement>('.empty-filter')!.hidden).toBe(false);
+    expect(document.querySelector<HTMLElement>('.clear-all-filters')!.hidden).toBe(true);
+    expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe('none');
+  });
+
   it('adds a labelled resize handle to every column', () => {
     setup({});
     expect(document.querySelectorAll('.column-resize')).toHaveLength(7);
@@ -524,24 +674,6 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
   });
 
-  it('pins a Follow-ups view that toggles the same outcome filter', async () => {
-    const doctors = [doctor('kvs-1', 'Frau Offen'), doctor('kvs-2', 'Herr Follow')];
-    const state = stateWithOutcomes('01067', doctors, { 'kvs-2': 'followup' });
-    setup({ '01067': doctors }, createTestStorage({ state }));
-    await submitPlz('01067');
-
-    const view = document.querySelector<HTMLButtonElement>('.followups-view')!;
-    expect(view.textContent).toContain('1');
-
-    view.click();
-    expect(names()).toEqual(['Herr Follow']);
-    expect(view.getAttribute('aria-pressed')).toBe('true');
-    expect(document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!.getAttribute('aria-pressed')).toBe('true');
-
-    view.click();
-    expect(names()).toEqual(['Frau Offen', 'Herr Follow']);
-  });
-
   it('rejects an invalid PLZ without searching', async () => {
     const { search } = setup({});
     await submitPlz('abc');
@@ -597,7 +729,7 @@ describe('mountApp', () => {
 
     const filter = document.querySelector<HTMLInputElement>('.filter')!;
     filter.value = 'standard';
-    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     weekday.value = 'Montag';
     weekday.dispatchEvent(new Event('change', { bubbles: true }));
@@ -611,7 +743,7 @@ describe('mountApp', () => {
     expect(filter.value).toBe('');
     expect(weekday.value).toBe('');
     expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe('none');
-    expect(document.querySelector<HTMLElement>('.active-filter')!.hidden).toBe(true);
+    expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.hidden).toBe(true);
     expect(document.querySelector('.message')!.textContent).toContain('Anna');
   });
 
@@ -718,7 +850,7 @@ describe('mountApp', () => {
 
     const filter = document.querySelector<HTMLInputElement>('.filter')!;
     filter.value = 'leipzig';
-    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(names()).toEqual(['Herr Leipzig']);
     expect(document.querySelector('.metric-total')!.textContent).toBe('2');
@@ -749,7 +881,7 @@ describe('mountApp', () => {
         view.textContent?.trim(),
       ),
     ).toEqual(['Dienstag 08:30-12:00 Uhr', 'Dienstag 13:00-14:00 Uhr']);
-    expect(document.querySelector('.active-filter')!.textContent).toContain('Dienstag');
+    expect(document.querySelector('.active-weekday-filter')!.textContent).toContain('Dienstag');
     expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe(
       'ascending',
     );
@@ -788,7 +920,7 @@ describe('mountApp', () => {
 
     const filter = document.querySelector<HTMLInputElement>('.filter')!;
     filter.value = 'montag';
-    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(names()).toEqual(['Frau Montag']);
     expect(document.querySelector('tbody .times-view')!.textContent?.trim()).toBe(
@@ -832,7 +964,7 @@ describe('mountApp', () => {
     weekday.dispatchEvent(new Event('change', { bubbles: true }));
     const filter = document.querySelector<HTMLInputElement>('.filter')!;
     filter.value = 'herr';
-    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(names()).toEqual(['Herr Dienstag']);
 
@@ -845,11 +977,6 @@ describe('mountApp', () => {
     expect(text).toContain('Montag 10:00-12:30 Uhr; Dienstag 08:30-12:00 Uhr');
     expect(text.indexOf('Frau Montag')).toBeLessThan(text.indexOf('Herr Dienstag'));
     expect(text.split('\n')).toHaveLength(3);
-
-    const json = await exportedText(() => {
-      document.querySelector<HTMLButtonElement>('.export-json')!.click();
-    });
-    expect(JSON.parse(json)).toHaveLength(2);
   });
 
   it('shows an explicit loading panel while the search is pending', async () => {
