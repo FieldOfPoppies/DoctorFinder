@@ -99,7 +99,11 @@ describe('sortRows', () => {
       { ...record, id: 'kvs-late', sourceTimes: 'Dienstag 13:00-14:00 Uhr' },
       edits,
     );
-    const input = [late, open, early];
+    const unparseable = makeRow(
+      { ...record, sourceTimes: 'Bitte anrufen' },
+      edits,
+    );
+    const input = [late, unparseable, early];
 
     expect(sortRows(input, 'timeAsc').map((row) => row.id)).toEqual([
       'kvs-early',

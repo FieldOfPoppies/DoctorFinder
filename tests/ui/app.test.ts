@@ -713,6 +713,23 @@ describe('mountApp', () => {
     expect(document.querySelector('tbody textarea.times')).toBeNull();
   });
 
+  it('projects a combined Zeiten line once for a matching weekday', async () => {
+    const line = 'Mo-Fr 8:00-9:00 und Die: 14:00-15:00';
+    setup({ '01067': [doctor('kvs-1', 'Frau Kombi', line)] });
+    await submitPlz('01067');
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Kombi']);
+    expect(
+      Array.from(document.querySelectorAll('tbody .times-view')).map((view) =>
+        view.textContent?.trim(),
+      ),
+    ).toEqual([line]);
+  });
+
   it('projects only matching Zeiten lines for the text filter', async () => {
     setup({
       '01067': [

@@ -1,6 +1,6 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–18 are implemented; the latest full run has 134 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–19 are implemented; the latest full run has 143 passing tests.
 
 ## Iteration 1 — domain basics (no DOM)
 
@@ -160,6 +160,19 @@ Tests are written before implementation. Names below are the intended test cases
 103. The segmented filter shows only the selected outcome, exposes counts and an active chip, and can be cleared.
 104. The pinned `Follow-ups` button toggles the same outcome filter and shows its count.
 
+## Iteration 19 — robust Zeiten parser
+
+105. `parseZeiten` expands weekday aliases and lists such as `Mo,Die,Mi,Do,Fr`.
+106. `parseZeiten` reads weekday ranges with `bis`, `-`, `–` and `—`.
+107. `parseZeiten` wraps weekday ranges such as `Fr-Mo` across the weekend.
+108. `parseZeiten` applies several time groups in one line and reuses the preceding weekday group.
+109. `parseZeiten` accepts compact and short clocks such as `0800`, `800`, `8`, `08` and `830`.
+110. `parseZeiten` accepts case-insensitive aliases with trailing dots.
+111. `parseZeiten` ignores `24:00`, end-before-start and weekday-less ranges.
+112. `projectZeiten` returns a multi-entry line once for a matching weekday.
+113. `hasWeekdayZeit` and `zeitenSortKey` use expanded weekday entries.
+114. The UI projects a combined `Zeiten` line once for a matching weekday.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -170,6 +183,7 @@ Tests are written before implementation. Names below are the intended test cases
 - CSV import also works into empty local storage when addresses contain a PLZ.
 - `Zeiten` shows full lines of plain text in the third column without an oversized editor box.
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
+- A combined line such as `Mo-Fr 8:00-9:00 und Die: 14:00-15:00` is projected once for `Dienstag`, wrapping ranges include the weekend, and time-only lines do not affect weekday filters.
 - With a filter active, CSV/JSON export still contains every doctor for that PLZ and the full `Zeiten` text.
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.

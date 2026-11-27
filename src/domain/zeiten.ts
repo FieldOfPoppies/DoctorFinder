@@ -24,12 +24,144 @@ export interface ZeitEntry {
   end: number;
 }
 
-const entryPattern =
-  /^(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s+(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*Uhr$/;
+interface ParsedTimeRange {
+  index: number;
+  length: number;
+  start: number;
+  end: number;
+}
 
-function minutes(hour: number, minute: number): number | null {
+const DAY_ALIASES: Record<string, Weekday> = {
+  montag: 'Montag',
+  mo: 'Montag',
+  dienstag: 'Dienstag',
+  die: 'Dienstag',
+  di: 'Dienstag',
+  mittwoch: 'Mittwoch',
+  mi: 'Mittwoch',
+  donnerstag: 'Donnerstag',
+  do: 'Donnerstag',
+  freitag: 'Freitag',
+  fr: 'Freitag',
+  samstag: 'Samstag',
+  sa: 'Samstag',
+  sonntag: 'Sonntag',
+  so: 'Sonntag',
+};
+
+const DAY_PATTERN =
+  /\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|die|di|mi|do|fr|sa|so)\b\.?/gi;
+
+const TIME_RANGE_PATTERN = /(\d{1,4}(?::\d{1,2})?)\s*-\s*(\d{1,4}(?::\d{1,2})?)/g;
+
+function normalize(value: string): string {
+  return value
+    .toLocaleLowerCase('de-DE')
+    .replace(/[–—]/g, '-')
+    .replace(/uhr/g, '')
+    .replace(/\bbis\b/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseClock(token: string): number | null {
+  const parts = token.split(':');
+  let hour: number;
+  let minute: number;
+
+  if (parts.length === 2) {
+    hour = Number(parts[0]);
+    minute = Number(parts[1]);
+  } else if (token.length <= 2) {
+    hour = Number(token);
+    minute = 0;
+  } else if (token.length === 3) {
+    hour = Number(token[0]);
+    minute = Number(token.slice(1));
+  } else if (token.length === 4) {
+    hour = Number(token.slice(0, 2));
+    minute = Number(token.slice(2));
+  } else {
+    return null;
+  }
+
   if (hour > 23 || minute > 59) return null;
   return hour * 60 + minute;
+}
+
+function timeRanges(value: string): ParsedTimeRange[] {
+  const ranges: ParsedTimeRange[] = [];
+
+  for (const match of value.matchAll(TIME_RANGE_PATTERN)) {
+    const start = parseClock(match[1]!);
+    const end = parseClock(match[2]!);
+    if (start === null || end === null || end <= start) continue;
+    ranges.push({ index: match.index ?? 0, length: match[0].length, start, end });
+  }
+
+  return ranges;
+}
+
+function expandRange(from: Weekday, to: Weekday): Weekday[] {
+  const fromIndex = WEEKDAYS.indexOf(from);
+  const toIndex = WEEKDAYS.indexOf(to);
+  const expanded: Weekday[] = [];
+  let index = fromIndex;
+
+  for (let count = 0; count < WEEKDAYS.length; count += 1) {
+    expanded.push(WEEKDAYS[index]!);
+    if (index === toIndex) break;
+    index = (index + 1) % WEEKDAYS.length;
+  }
+
+  return expanded;
+}
+
+function parseWeekdayExpression(value: string): Weekday[] | null {
+  const normalized = normalize(value);
+  const matches = Array.from(normalized.matchAll(DAY_PATTERN));
+  if (matches.length === 0) return null;
+
+  const tokens = matches.map((match) => ({
+    day: DAY_ALIASES[match[1]!.toLocaleLowerCase('de-DE')]!,
+    index: match.index ?? 0,
+    end: (match.index ?? 0) + match[0].length,
+  }));
+  const days: Weekday[] = [tokens[0]!.day];
+
+  for (let index = 1; index < tokens.length; index += 1) {
+    const previous = tokens[index - 1]!;
+    const current = tokens[index]!;
+    const gap = normalized.slice(previous.end, current.index ?? 0);
+    days.push(...(gap.includes('-') ? expandRange(previous.day, current.day) : [current.day]));
+  }
+
+  return [...new Set(days)];
+}
+
+function parseLine(raw: string): ZeitEntry[] {
+  const normalized = normalize(raw);
+  const ranges = timeRanges(normalized);
+  if (ranges.length === 0) return [];
+
+  const entries: ZeitEntry[] = [];
+  let previousDays: Weekday[] | null = null;
+
+  for (let index = 0; index < ranges.length; index += 1) {
+    const range = ranges[index]!;
+    const previousRange = index > 0 ? ranges[index - 1]! : null;
+    const from = previousRange ? previousRange.index + previousRange.length : 0;
+    const prefix = normalized.slice(from, range.index);
+    const days: Weekday[] | null = parseWeekdayExpression(prefix) ?? previousDays;
+    if (!days) continue;
+
+    previousDays = days;
+    for (const weekday of days) {
+      entries.push({ raw, weekday, start: range.start, end: range.end });
+    }
+  }
+
+  return entries;
 }
 
 export function splitZeiten(value: string): string[] {
@@ -40,14 +172,7 @@ export function splitZeiten(value: string): string[] {
 }
 
 export function parseZeiten(value: string): ZeitEntry[] {
-  return splitZeiten(value).flatMap((raw) => {
-    const match = entryPattern.exec(raw);
-    if (!match) return [];
-    const start = minutes(Number(match[2]), Number(match[3]));
-    const end = minutes(Number(match[4]), Number(match[5]));
-    if (start === null || end === null) return [];
-    return [{ raw, weekday: match[1] as Weekday, start, end }];
-  });
+  return splitZeiten(value).flatMap((raw) => parseLine(raw));
 }
 
 export function hasWeekdayZeit(value: string, weekday: Weekday): boolean {
@@ -67,15 +192,16 @@ export function projectZeiten(
   options: { query?: string; weekday?: Weekday | null },
 ): string[] | null {
   const query = options.query?.toLocaleLowerCase() ?? '';
+  const weekday = options.weekday;
   const lines = splitZeiten(value);
 
-  if (!options.weekday && !query) {
+  if (!weekday && !query) {
     return null;
   }
 
-  if (options.weekday) {
-    const weekdayLines = lines.filter(
-      (line) => parseZeiten(line)[0]?.weekday === options.weekday,
+  if (weekday) {
+    const weekdayLines = lines.filter((line) =>
+      parseZeiten(line).some((entry) => entry.weekday === weekday),
     );
     if (!query) return weekdayLines;
     const matching = weekdayLines.filter((line) => line.toLocaleLowerCase().includes(query));

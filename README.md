@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.14.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.15.
 
 ## Features
 
@@ -8,7 +8,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - Streaming progress for list pages and `Arztdetails`, including the number of found result pages.
 - German result-limit errors instead of an empty table when KVS reports more than 100 hits.
 - Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.
-- `Zeiten` weekday filter, text highlighting and start-time sorting with a strict full-weekday parser.
+- `Zeiten` weekday filter, text highlighting and start-time sorting with a robust German parser for weekday names, aliases, ranges and compact times.
 - CSV/JSON export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - Explicit row status (`Offen`, `Sonstige erledigt`, `Abgelehnt`, `Follow-up`) with a segmented quick filter and a pinned `Follow-ups` view.
@@ -63,7 +63,7 @@ Saved data lives in `localStorage`. The profile catalog is stored under `doctorf
 
 Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting a profile moves it into an internal trash list and selects another active profile or a fresh `Standard` profile; there is no restore/empty-trash UI.
 
-The table keeps the seven-column layout `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Status` is a labelled select on every row; `Follow-ups` filters to rows with a scheduled callback and appears as a shortcut in the toolbar. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The strict parser recognizes full German weekdays in `Wochentag HH:MM-HH:MM Uhr` form. Aliases such as `Mo` remain editable but are not filterable or sortable yet.
+The table keeps the seven-column layout `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Status` is a labelled select on every row; `Follow-ups` filters to rows with a scheduled callback and appears as a shortcut in the toolbar. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The parser recognizes full German weekdays and common aliases such as `Mo`, `Die` and `Fr`, optional trailing dots, weekday lists and ranges (`Mo,Die,Mi`, `Mo-Fr`, `Fr bis Mo`, en/em dashes), wrapping ranges, several time groups on one line, and clocks such as `8:00`, `08:00`, `0800`, `800` and `830`; `Uhr` is optional. Time-only lines are ignored for filters, and invalid times are not filterable or sortable.
 
 CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text and a `Status` column. Filters, weekday projection and sort modes affect rendering only. JSON export uses the same unfiltered rows. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Status`, and adds unknown doctors to the active PLZ or the PLZ parsed from their address. Old exports without `Status` still import by reading `Erledigt` as `Sonstige erledigt` when checked.
 

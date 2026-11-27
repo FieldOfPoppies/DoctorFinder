@@ -122,7 +122,7 @@ Consequences: edits made in an exported file are actually restored on import, in
 
 ## ADR-013 — Derived Zeiten projection with a strict first parser
 
-Date: 2026-11-26. Status: accepted.
+Date: 2026-11-26. Status: partially superseded by ADR-019.
 
 Context: the free-text filter matched the `Zeiten` string but left every workday visible. Users want to pick a weekday, see only that day's lines, and order doctors by start time. The user-provided `ZeitenExample.csv` shows a consistent KVS shape `Wochentag HH:MM-HH:MM Uhr`, while earlier test fixtures contain aliases such as `Mo` and `Mo–Fr`.
 
@@ -179,3 +179,13 @@ Context: a single `Erledigt` checkbox cannot distinguish a rejected doctor from 
 Decision: add `Outcome = 'none' | 'otherDone' | 'declined' | 'followup'` and store it in `UserEdits.outcome`. Keep `done` as a compatibility projection with `done = outcome !== 'none'`. Legacy checked rows become `otherDone` because there is no evidence for rejection or follow-up. CSV gains a human-readable `Status` column and keeps `Erledigt`; old CSV files still import through the legacy flag. The table header changes from `Erledigt` to `Status`, each row uses a labelled select, and a segmented `Alle | Offen | Follow-up | Abgelehnt | Sonstige` filter plus a pinned `Follow-ups` view act on the same field.
 
 Consequences: follow-ups are filterable and countable without parsing notes, and status has visible text plus colour rather than colour alone. Existing saved data is migrated without losing information; ambiguous old "done" rows are deliberately labelled `Sonstige erledigt`. Sorting still treats every non-`none` outcome as done, so the old done-first behaviour remains. Research: https://design-system.service.gov.uk/components/tag/ , https://m3.material.io/components/segmented-buttons/guidelines , https://design-patterns.service.justice.gov.uk/patterns/filter-a-list/ , https://www.accessible-data-interfaces.com/core-aria-keyboard-navigation-for-data-uis/tabs-and-view-switchers-for-data-views/saved-views-menus-for-data-grids/ , https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/ .
+
+## ADR-019 — Robust German Zeiten parser
+
+Date: 2026-11-27. Status: accepted.
+
+Context: ADR-013 made the common full-weekday KVS format filterable, but real notes also use `Mo`, `Die`, weekday lists, weekday ranges, `bis`, en/em dashes, compact clocks, `Uhr` omissions and several time groups in one line. The user confirmed that aliases, wrapping weekday ranges and multiple time groups should work, that time-only lines should be ignored for filters, and that invalid times should not be treated as parseable.
+
+Decision: replace the single strict regular expression in `src/domain/zeiten.ts` with a token parser over semicolon/newline-separated raw lines. Recognize full weekdays and case-insensitive aliases `Mo`, `Di`/`Die`, `Mi`, `Do`, `Fr`, `Sa`, `So` with optional dots; expand lists and ranges (`-`, `bis`, `–`, `—`), including wrap-around; parse `H:MM`, `HH:MM`, `HHMM`, `HMM` and `HH` clocks with optional `Uhr`; accept several time ranges per line and reuse the preceding weekday group when a time range has no new weekday text. Emit one `ZeitEntry` per weekday × time range with the original line as `raw`, reject `24:00` and end-before-start, and ignore lines without a parseable weekday/time range. `projectZeiten` keeps the original line once when any expanded entry matches the selected weekday.
+
+Consequences: weekday filtering, highlighting and time sorting cover the formats seen in practice without changing stored or exported `Zeiten`. Expansion is derived only, so CSV/JSON backups stay canonical and the editor never sees duplicated lines. Ambiguous text can still fail to parse and remains editable; the parser stays pure and unit-testable.
