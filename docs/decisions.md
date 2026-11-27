@@ -239,3 +239,23 @@ Context: the UI offered both CSV and JSON downloads, but CSV is the only format 
 Decision: remove the `JSON` button, its listener and the local JSON download path. CSV remains the only user-facing backup export in the top bar. The filter fieldset fills the full content width of the page, matching the table card, and its legend uses bold 0.875rem text. No action buttons sit beside the filter panel.
 
 Consequences: users get one unambiguous backup path and more room for filter controls. Historical JSON files and stored JSON state remain readable; the `/api/doctors` plain-client JSON response is unchanged because it is a transport concern, not a local export. Tests, README, spec, architecture and test-plan references to JSON export are updated, while earlier ADRs remain append-only history.
+
+## ADR-025 — Typed inline confirmation for profile deletion
+
+Date: 2026-11-27. Status: accepted.
+
+Context: profile deletion moves data into an internal trash list with no restore UI, so an accidental click on `Löschen` is effectively permanent for the user. A plain yes/no confirmation would not prove that the user understood which profile was selected. The UI already uses an inline labelled form for profile creation, while a native browser prompt would be visually inconsistent and harder to style or test.
+
+Decision: clicking `Löschen` reveals an inline labelled confirmation form instead of deleting. The user must type the active profile name exactly after trimming surrounding whitespace and collapsing internal whitespace; matching is case-sensitive. Empty or mismatched input shows a German error and leaves the catalog unchanged. `Abbrechen`, creating a profile, and switching profiles close any open confirmation and clear its input. The existing `trashActiveProfile` storage behavior remains unchanged after confirmation.
+
+Consequences: accidental single-click deletion is prevented without server-side state or accounts. The extra typed step costs a few seconds for intentional deletion. If profile renaming is added later, the confirmation must use the current display name at the time of deletion.
+
+## ADR-026 — Cross-profile declined import with preview
+
+Date: 2026-11-27. Status: accepted.
+
+Context: doctors marked `Abgelehnt` in one browser-local profile cannot currently be reused in another without exporting CSV, switching profiles and re-importing into a different active PLZ. CSV import would also overwrite existing notes and times, which risks losing work already done in the target profile. The user requested a source selector, a preview with per-row selection, and import of status, `Notizen` and `Zeiten`. The user chose other active profiles only, declined-only preview rows, adding unknown doctors, and filling only empty target fields.
+
+Decision: add a read-only `AppStorage.loadProfile(id)` method and a pure `src/domain/profileImport.ts` module. The UI offers every active profile except the current one, previews only source rows with outcome `declined` with all checkboxes initially checked, and applies unchecked exclusions before a single persist. Matching uses the global composite doctor id. Matched target rows receive source values only where status is `none`, `Notizen` is blank, or `timesOverride` is null; unknown doctors are added to the active PLZ, falling back to the source list PLZ or address-derived PLZ, and receive all three fields. The source profile and active profile selection are unchanged.
+
+Consequences: users can reuse declined decisions without a CSV round trip and without overwriting existing target work. The storage interface gains one read method, so test doubles must implement it. Unknown doctors may enlarge the active list, and stale source states are normalized by `parseState` during read. Rejected alternatives were CSV-only import (no preview or source selector), overwriting all fields (data loss), skipping unknown doctors (user rejected), and offering trashed profiles (user rejected).

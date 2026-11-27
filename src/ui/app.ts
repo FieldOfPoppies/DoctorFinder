@@ -18,6 +18,7 @@ import {
 } from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
+import { declinedImportCandidates, importDeclinedDoctors } from '../domain/profileImport';
 import { mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
@@ -123,6 +124,7 @@ const template = `
         <button type="button" class="btn-secondary profile-delete">Löschen</button>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn-secondary profile-import-open">Profil import</button>
         <button type="button" class="btn-secondary import-csv-button">CSV import</button>
         <button type="button" class="btn-primary export-csv">CSV export</button>
       </div>
@@ -134,10 +136,36 @@ const template = `
         <button type="submit" class="btn-primary">Anlegen</button>
         <button type="button" class="btn-secondary profile-create-cancel">Abbrechen</button>
       </form>
+      <form class="profile-delete-form" hidden>
+        <div class="field profile-delete-field">
+          <label for="profile-delete-name">Profilname zum Löschen</label>
+          <input id="profile-delete-name" class="profile-delete-name" type="text" maxlength="40" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn-primary">Löschen bestätigen</button>
+        <button type="button" class="btn-secondary profile-delete-cancel">Abbrechen</button>
+      </form>
       <input type="file" class="import-csv" accept=".csv,text/csv" hidden />
     </div>
   </header>
   <main class="page">
+    <section class="profile-import-panel" hidden aria-labelledby="profile-import-heading">
+      <h2 id="profile-import-heading">Abgelehnte Einträge aus einem anderen Profil importieren</h2>
+      <p class="profile-import-hint">Es werden nur Einträge mit Status „Abgelehnt“ angezeigt. Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
+      <div class="profile-import-controls">
+        <div class="field profile-import-field">
+          <label for="profile-import-source">Quellprofil</label>
+          <select id="profile-import-source" class="profile-import-source"></select>
+        </div>
+        <button type="button" class="btn-secondary profile-import-preview">Vorschau laden</button>
+      </div>
+      <div class="profile-import-preview-area" hidden>
+        <div class="profile-import-list" role="group" aria-label="Abgelehnte Einträge"></div>
+        <div class="profile-import-actions">
+          <button type="button" class="btn-primary profile-import-confirm">Auswahl importieren</button>
+          <button type="button" class="btn-secondary profile-import-cancel">Abbrechen</button>
+        </div>
+      </div>
+    </section>
     <section class="query-summary">
       <div class="breadcrumb">
         <span>frigg.kvs-sachsen.de/arztsuche</span><span aria-hidden="true">·</span>
@@ -549,6 +577,17 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const profileCreateForm = root.querySelector<HTMLFormElement>('.profile-create-form')!;
   const profileNameInput = root.querySelector<HTMLInputElement>('.profile-name')!;
   const profileCreateCancel = root.querySelector<HTMLButtonElement>('.profile-create-cancel')!;
+  const profileDeleteForm = root.querySelector<HTMLFormElement>('.profile-delete-form')!;
+  const profileDeleteNameInput = root.querySelector<HTMLInputElement>('.profile-delete-name')!;
+  const profileDeleteCancel = root.querySelector<HTMLButtonElement>('.profile-delete-cancel')!;
+  const profileImportOpenButton = root.querySelector<HTMLButtonElement>('.profile-import-open')!;
+  const profileImportPanel = root.querySelector<HTMLElement>('.profile-import-panel')!;
+  const profileImportSource = root.querySelector<HTMLSelectElement>('.profile-import-source')!;
+  const profileImportPreviewButton = root.querySelector<HTMLButtonElement>('.profile-import-preview')!;
+  const profileImportPreviewArea = root.querySelector<HTMLElement>('.profile-import-preview-area')!;
+  const profileImportList = root.querySelector<HTMLElement>('.profile-import-list')!;
+  const profileImportConfirm = root.querySelector<HTMLButtonElement>('.profile-import-confirm')!;
+  const profileImportCancel = root.querySelector<HTMLButtonElement>('.profile-import-cancel')!;
 
   let catalog: ProfileCatalog = deps.storage.profiles();
   const loaded = deps.storage.load();
@@ -588,6 +627,119 @@ export function mountApp(root: Element, deps: AppDeps): void {
   function setMessage(text: string, error = false): void {
     message.textContent = text;
     message.classList.toggle('error', error);
+  }
+
+  function closeProfileDeleteForm(): void {
+    profileDeleteForm.hidden = true;
+    profileDeleteNameInput.value = '';
+  }
+
+  function closeProfileImportPanel(): void {
+    profileImportPanel.hidden = true;
+    profileImportPreviewArea.hidden = true;
+    profileImportList.replaceChildren();
+  }
+
+  function renderProfileImportSources(): void {
+    const sources = catalog.profiles.filter((profile) => profile.id !== catalog.activeId);
+    const options = sources.map((profile) => {
+      const option = document.createElement('option');
+      option.value = profile.id;
+      option.textContent = profile.name;
+      return option;
+    });
+    profileImportSource.replaceChildren(...options);
+    profileImportSource.value = sources[0]?.id ?? '';
+  }
+
+  function openProfileImportPanel(): void {
+    closeProfileDeleteForm();
+    profileCreateForm.hidden = true;
+    renderProfileImportSources();
+    profileImportPreviewArea.hidden = true;
+    profileImportList.replaceChildren();
+    profileImportPanel.hidden = false;
+    if (!profileImportSource.value) {
+      setMessage('Kein anderes aktives Profil vorhanden.', true);
+      return;
+    }
+    setMessage('Quellprofil wählen und Vorschau laden.');
+    profileImportSource.focus();
+  }
+
+  function loadImportSource(): AppState | null {
+    const sourceId = profileImportSource.value;
+    if (!sourceId) {
+      setMessage('Bitte ein Quellprofil wählen.', true);
+      return null;
+    }
+    const source = deps.storage.loadProfile(sourceId);
+    if (!source.valid) {
+      setMessage('Quellprofil konnte nicht gelesen werden.', true);
+      return null;
+    }
+    return source.state;
+  }
+
+  function renderProfileImportPreview(): void {
+    const source = loadImportSource();
+    if (!source) {
+      profileImportPreviewArea.hidden = true;
+      profileImportList.replaceChildren();
+      return;
+    }
+
+    const candidates = declinedImportCandidates(source);
+    const rows = candidates.map((candidate) => {
+      const label = document.createElement('label');
+      label.className = 'profile-import-row';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'profile-import-checkbox';
+      checkbox.checked = true;
+      checkbox.dataset.doctorId = candidate.id;
+      const text = document.createElement('span');
+      text.className = 'profile-import-row-text';
+      text.textContent = `${candidate.name} · ${candidate.address} · ${candidate.phone} — Notizen: ${candidate.notes || '—'} · Zeiten: ${candidate.times || '—'}`;
+      label.append(checkbox, text);
+      return label;
+    });
+    profileImportList.replaceChildren(...rows);
+    profileImportPreviewArea.hidden = false;
+    setMessage(
+      candidates.length
+        ? `${candidates.length} abgelehnte ${candidates.length === 1 ? 'Zeile' : 'Zeilen'} in der Vorschau.`
+        : 'Keine abgelehnten Einträge im Quellprofil.',
+    );
+  }
+
+  function confirmProfileImport(): void {
+    const source = loadImportSource();
+    if (!source) return;
+
+    const ids = Array.from(
+      profileImportList.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'),
+    )
+      .filter((checkbox) => checkbox.checked)
+      .flatMap((checkbox) => (checkbox.dataset.doctorId ? [checkbox.dataset.doctorId] : []));
+    const result = importDeclinedDoctors(state, source, ids, activePlz);
+    closeProfileImportPanel();
+
+    if (result.imported === 0) {
+      render();
+      setMessage('Keine Einträge importiert.');
+      return;
+    }
+
+    state = result.state;
+    const saved = saveState();
+    render();
+    setMessage(
+      saved
+        ? `${result.imported} ${result.imported === 1 ? 'Eintrag' : 'Einträge'} importiert.`
+        : 'Speichern ist nicht möglich.',
+      !saved,
+    );
   }
 
   function commitFilter(): void {
@@ -642,6 +794,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
     profileSelect.replaceChildren(...options);
     profileSelect.value = value.activeId;
+    renderProfileImportSources();
   }
 
   function activateProfile(next: ProfileCatalog, text: string): void {
@@ -664,6 +817,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     selectedUmkreis = DEFAULT_UMKREIS;
     umkreisSelect.value = DEFAULT_UMKREIS;
     profileCreateForm.hidden = true;
+    closeProfileDeleteForm();
+    closeProfileImportPanel();
 
     setMessage(
       active.valid ? text : 'Gespeicherte Daten konnten nicht gelesen werden.',
@@ -887,6 +1042,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
 
   profileNewButton.addEventListener('click', () => {
+    closeProfileDeleteForm();
+    closeProfileImportPanel();
     profileCreateForm.hidden = false;
     profileNameInput.value = '';
     profileNameInput.focus();
@@ -894,6 +1051,20 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   profileCreateCancel.addEventListener('click', () => {
     profileCreateForm.hidden = true;
+  });
+
+  profileDeleteCancel.addEventListener('click', () => {
+    closeProfileDeleteForm();
+    setMessage('Löschen abgebrochen.');
+  });
+
+  profileImportOpenButton.addEventListener('click', openProfileImportPanel);
+  profileImportSource.addEventListener('change', renderProfileImportPreview);
+  profileImportPreviewButton.addEventListener('click', renderProfileImportPreview);
+  profileImportConfirm.addEventListener('click', confirmProfileImport);
+  profileImportCancel.addEventListener('click', () => {
+    closeProfileImportPanel();
+    setMessage('Import abgebrochen.');
   });
 
   profileCreateForm.addEventListener('submit', (event) => {
@@ -941,6 +1112,31 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   profileDeleteButton.addEventListener('click', () => {
     const name = activeProfile(catalog)?.name ?? 'Profil';
+    profileCreateForm.hidden = true;
+    closeProfileImportPanel();
+    profileDeleteForm.hidden = false;
+    profileDeleteNameInput.value = '';
+    profileDeleteNameInput.placeholder = name;
+    profileDeleteNameInput.focus();
+    setMessage(`Profil „${name}“ löschen? Gib den Namen zur Bestätigung ein.`);
+  });
+
+  profileDeleteForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = activeProfile(catalog)?.name ?? 'Profil';
+    const typed = profileDeleteNameInput.value.trim().replace(/\s+/g, ' ');
+    if (!typed) {
+      setMessage('Bitte einen Profilnamen eingeben.', true);
+      profileDeleteNameInput.focus();
+      return;
+    }
+    if (typed !== name) {
+      setMessage('Der Profilname stimmt nicht überein.', true);
+      profileDeleteNameInput.focus();
+      return;
+    }
+
+    closeProfileDeleteForm();
     const next = deps.storage.deleteActiveProfile();
     if (!next) {
       setMessage('Profil konnte nicht gelöscht werden.', true);

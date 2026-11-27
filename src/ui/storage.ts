@@ -20,6 +20,7 @@ export function profileStateKey(id: string): string {
 
 export interface AppStorage {
   load(): ParseResult;
+  loadProfile(id: string): ParseResult;
   save(state: AppState): boolean;
   profiles(): ProfileCatalog;
   createProfile(name: string): ProfileCatalog | null;
@@ -109,6 +110,14 @@ export class BrowserStorage implements AppStorage {
       result = { state: createEmptyState(), valid: false };
     }
     return { state: result.state, valid: valid && result.valid };
+  }
+
+  loadProfile(id: string): ParseResult {
+    try {
+      return parseState(this.store.getItem(profileStateKey(id)) ?? '');
+    } catch {
+      return { state: createEmptyState(), valid: false };
+    }
   }
 
   save(state: AppState): boolean {

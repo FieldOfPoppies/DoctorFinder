@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.19.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.21.
 
 ## Features
 
@@ -15,7 +15,8 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - Explicit row status (`Offen`, `Sonstige erledigt`, `Abgelehnt`, `Follow-up`) with a segmented filter and a visible `Follow-ups` metric.
-- Browser-local profiles with named creation, selection and deletion into an internal trash list.
+- Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
+- Cross-profile import of `Abgelehnt` decisions with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
 - Wrapping `Notizen` textarea and locally resizable table columns.
 - One-click Windows starter that installs, builds, serves, and opens the page.
 - Portable Windows distribution zip that includes Node.js and needs no install on the target PC.
@@ -64,7 +65,9 @@ The server queries KVS live, activates non-default radii with a PrimeFaces `item
 
 Saved data lives in `localStorage`. The profile catalog is stored under `doctorfinder.profiles.v1`; each profile's version 2 state is stored under `doctorfinder.v1:profile:<id>` and keeps one global doctor/edits registry plus per-PLZ lists of doctor ids. Existing `doctorfinder.v1` data becomes the active `Standard` profile on first load. Corrupt or unavailable storage produces a visible, non-technical message.
 
-Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting a profile moves it into an internal trash list and selects another active profile or a fresh `Standard` profile; there is no restore/empty-trash UI.
+Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting starts by clicking `Löschen`, which opens an inline confirmation; the user must type the exact active profile name before `Löschen bestätigen` moves it into an internal trash list and selects another active profile or a fresh `Standard` profile. `Abbrechen`, creating a profile, or switching profiles closes the confirmation. There is no restore/empty-trash UI.
+
+`Profil import` reuses `Abgelehnt` decisions from another active profile without switching profiles. Choose a source profile, review only its declined rows, unselect any lines to skip, then apply the selection. Matching uses the doctor's name, address and phone: existing rows receive only missing status, `Notizen` or `Zeiten`, while unknown doctors are added to the current PLZ list with all three values. Existing notes, times and non-empty statuses in the target are never overwritten.
 
 The table keeps the seven-column layout `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`. `Status` is a labelled select on every row; the `Follow-up` status filter narrows rows and the `Follow-ups` metric counts visible callbacks without a separate shortcut button. `Notizen` is a wrapping textarea and every column has a labelled header handle: drag it or use the arrow keys to resize that column; Shift uses larger steps and Home resets the width. `Zeiten` is editable raw text, shown one timespan per line. When a weekday or matching text filter is active, the cell shows a read-only projection; `Alle Zeiten bearbeiten` reveals the full editor so hidden lines are not overwritten. The parser recognizes full German weekdays and common aliases such as `Mo`, `Die` and `Fr`, optional trailing dots, weekday lists and ranges (`Mo,Die,Mi`, `Mo-Fr`, `Fr bis Mo`, en/em dashes), wrapping ranges, several time groups on one line, and clocks such as `8:00`, `08:00`, `0800`, `800` and `830`; `Uhr` is optional. Time-only lines are ignored for filters, and invalid times are not filterable or sortable. The `Adress` cell splits postal lines, embedded phone text, `Mail:` entries and `Internet:` entries for display only; mail becomes a labelled `mailto:` link and web entries become labelled links that open in a new tab with `noopener noreferrer`. When no explicit `Internet:` entry exists, a practice email on a non-public domain also produces a labelled `Website:` link to `https://` plus that domain's root; public providers such as GMX, web.de, Gmail and t-online are excluded. The canonical address string remains unchanged for identity, search and CSV.
 

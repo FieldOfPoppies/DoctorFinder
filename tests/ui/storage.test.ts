@@ -100,6 +100,18 @@ describe('BrowserStorage profiles', () => {
     expect(storage.load().state.lists['04109']).toEqual(list('04109'));
   });
 
+  it('reads another profile state without switching the active profile', () => {
+    const storage = new BrowserStorage(new MemoryStorage());
+    const created = storage.createProfile('Anna')!;
+    const annaId = created.profiles.find((profile) => profile.name === 'Anna')!.id;
+    expect(storage.save(stateWith('04109'))).toBe(true);
+    expect(storage.selectProfile('standard')?.activeId).toBe('standard');
+
+    expect(storage.load().state).toEqual(createEmptyState());
+    expect(storage.loadProfile(annaId).state.lists['04109']).toEqual(list('04109'));
+    expect(storage.profiles().activeId).toBe('standard');
+  });
+
   it('creates a fresh Standard profile after deleting the last one', () => {
     const storage = new BrowserStorage(new MemoryStorage());
     const before = storage.profiles();

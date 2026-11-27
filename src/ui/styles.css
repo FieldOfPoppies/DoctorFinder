@@ -77,14 +77,16 @@ a {
 }
 
 .profile-field label,
-.profile-name-field label {
+.profile-name-field label,
+.profile-delete-field label {
   color: #475569;
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .profile-select,
-.profile-name {
+.profile-name,
+.profile-delete-name {
   border: 1px solid #e2e8f0;
   border-radius: 0.5rem;
   background: #fff;
@@ -93,11 +95,94 @@ a {
   font-size: 0.75rem;
 }
 
-.profile-create-form {
+.profile-create-form,
+.profile-delete-form {
   display: flex;
   width: 100%;
   align-items: flex-end;
   gap: 0.5rem;
+}
+
+.profile-import-panel {
+  margin-bottom: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: #f8fafc;
+  padding: 1rem;
+}
+
+.profile-import-panel h2 {
+  margin: 0 0 0.25rem;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.profile-import-hint {
+  margin: 0 0 0.75rem;
+  color: #475569;
+  font-size: 0.8125rem;
+}
+
+.profile-import-controls,
+.profile-import-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.profile-import-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-import-field label {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.profile-import-source {
+  min-width: 16rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  color: #0f172a;
+  font-size: 0.75rem;
+}
+
+.profile-import-preview-area {
+  margin-top: 1rem;
+}
+
+.profile-import-list {
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.profile-import-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.profile-import-row:last-child {
+  border-bottom: 0;
+}
+
+.profile-import-row input {
+  margin-top: 0.125rem;
+}
+
+.profile-import-actions {
+  margin-top: 0.75rem;
 }
 
 .profile-name-field {
@@ -299,7 +384,10 @@ h1 {
 .clear-all-filters[hidden],
 .filter-status[hidden],
 .filter-announcement[hidden],
-.profile-create-form[hidden] {
+.profile-create-form[hidden],
+.profile-delete-form[hidden],
+.profile-import-panel[hidden],
+.profile-import-preview-area[hidden] {
   display: none;
 }
 

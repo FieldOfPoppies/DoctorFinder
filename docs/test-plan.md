@@ -233,6 +233,27 @@ Tests are written before implementation. Names below are the intended test cases
 146. The page container widens to hold the table and the table has an `80rem` minimum width.
 147. The filter panel and table card remain co-aligned in the same page container.
 
+## Iteration 29 — typed profile deletion confirmation
+
+148. Clicking `Löschen` reveals a labelled inline confirmation form and does not delete the active profile.
+149. An empty confirmation shows `Bitte den Profilnamen eingeben.` and keeps the profile.
+150. A mismatched or differently cased confirmation shows `Der Profilname stimmt nicht überein.` and keeps the profile.
+151. The exact active profile name moves the profile into the internal trash and selects the next profile.
+152. `Abbrechen` closes the confirmation without deleting.
+153. Creating or switching profiles closes any open confirmation form.
+
+## Iteration 30 — cross-profile declined import
+
+154. `BrowserStorage.loadProfile(id)` reads another profile's state without changing the active profile.
+155. `declinedImportCandidates` returns only source rows with status `declined`, including notes and effective times.
+156. `importDeclinedDoctors` fills only empty status, notes and times fields on matching target doctors.
+157. `importDeclinedDoctors` adds unknown doctors and applies status, notes and times to them.
+158. The UI source selector lists other active profiles and excludes the active profile.
+159. The preview shows only `Abgelehnt` source rows with checked checkboxes.
+160. Unselecting a preview row excludes it from the applied import.
+161. Canceling the import leaves the active profile unchanged.
+162. Importing persists once, closes the panel, renders and reports the applied count.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
@@ -245,10 +266,11 @@ Tests are written before implementation. Names below are the intended test cases
 - Importing `ZeitenExample.csv` and selecting `Dienstag` keeps only Tuesday lines and orders those doctors by start time.
 - A combined line such as `Mo-Fr 8:00-9:00 und Die: 14:00-15:00` is projected once for `Dienstag`, wrapping ranges include the weekend, and time-only lines do not affect weekday filters.
 - With a filter active, CSV export still contains every doctor for that PLZ and the full `Zeiten` text.
-- Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; deleting a profile selects another one and never reloads the trashed data.
+- Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; clicking `Löschen` only deletes after the exact profile name is typed, then selects another one and never reloads the trashed data.
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
+- With another active profile containing `Abgelehnt` rows, `Profil import` previews only those rows; unselecting one skips it, blank target fields are filled, unknown doctors join the active PLZ list, and the active profile stays selected.
 - The `Status: Follow-up` filter shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and its chip clears back to `Alle`.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

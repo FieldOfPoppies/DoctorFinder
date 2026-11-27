@@ -78,6 +78,10 @@ function createTestStorage(options: TestStorageOptions = {}): TestStorageHandle 
       state: states.get(catalog.activeId) ?? createEmptyState(),
       valid: options.valid ?? true,
     }),
+    loadProfile: (id) => ({
+      state: states.get(id) ?? createEmptyState(),
+      valid: options.valid ?? true,
+    }),
     save,
     profiles: cloneCatalog,
     createProfile: (name) => {
@@ -181,6 +185,40 @@ const csvRow = (
   status: Outcome = 'none',
 ): string =>
   `"${status === 'none' ? 'nein' : 'ja'}","${status}","${note}","Mo 09:00","${name}","${address}","${phone}","Psychotherapie"`;
+
+const atAddress = (
+  id: string,
+  name: string,
+  address: string,
+  times = 'Mo 09:00',
+): DoctorRecord => ({ ...doctor(id, name, times), address });
+
+const sourceImportState = (): AppState => {
+  let state = mergeRefresh(createEmptyState(), '04109', [
+    atAddress('declined-1', 'Frau Abgelehnt', '04109 Musterstraße'),
+    atAddress('open-1', 'Herr Offen', '04109 Musterstraße'),
+    atAddress('declined-2', 'Dr Unbekannt', '04109 Musterstraße'),
+  ]);
+  state = updateEdits(state, 'declined-1', {
+    outcome: 'declined',
+    notes: 'Quellnotiz',
+    timesOverride: 'Di 14:00',
+  });
+  state = updateEdits(state, 'declined-2', {
+    outcome: 'declined',
+    notes: 'Neue Notiz',
+    timesOverride: 'Do 16:00',
+  });
+  return state;
+};
+
+const openProfileImport = (profileId: string): void => {
+  document.querySelector<HTMLButtonElement>('.profile-import-open')!.click();
+  const source = document.querySelector<HTMLSelectElement>('.profile-import-source')!;
+  source.value = profileId;
+  source.dispatchEvent(new Event('change', { bubbles: true }));
+  document.querySelector<HTMLButtonElement>('.profile-import-preview')!.click();
+};
 
 const names = () =>
   Array.from(document.querySelectorAll('tbody tr .name')).map((cell) => cell.textContent?.trim());
@@ -747,6 +785,32 @@ describe('mountApp', () => {
     expect(document.querySelector('.message')!.textContent).toContain('Anna');
   });
 
+  it('opens a typed confirmation form without deleting when Löschen is clicked', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      activeId: 'anna',
+    });
+    setup({}, handle);
+
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    expect(form.hidden).toBe(false);
+    expect(form.querySelector('label[for="profile-delete-name"]')?.textContent).toBe(
+      'Profilname zum Löschen',
+    );
+    expect(form.querySelector('button[type="submit"]')?.textContent).toBe('Löschen bestätigen');
+    expect(form.querySelector('.profile-delete-cancel')).not.toBeNull();
+    const input = form.querySelector<HTMLInputElement>('.profile-delete-name')!;
+    expect(input.placeholder).toBe('Anna');
+    expect(document.activeElement).toBe(input);
+    expect(handle.catalog().profiles.map((profile) => profile.name)).toContain('Anna');
+    expect(handle.catalog().trashed).toHaveLength(0);
+  });
+
   it('deletes the active profile into the internal trash', () => {
     const handle = createTestStorage({
       profiles: [
@@ -763,13 +827,255 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Herr Anna']);
 
     document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    form.querySelector<HTMLInputElement>('.profile-delete-name')!.value = 'Anna';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 
+    expect(form.hidden).toBe(true);
     const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Standard']);
     expect(select.value).toBe('standard');
     expect(names()).toEqual(['Frau Standard']);
     expect(handle.catalog().trashed.map((profile) => profile.name)).toContain('Anna');
     expect(document.querySelector('.message')!.textContent).toContain('Anna');
+  });
+
+  it('rejects empty and mismatched profile confirmation names', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      activeId: 'anna',
+    });
+    setup({}, handle);
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    const input = form.querySelector<HTMLInputElement>('.profile-delete-name')!;
+
+    input.value = '';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(form.hidden).toBe(false);
+    expect(handle.catalog().profiles.map((profile) => profile.name)).toContain('Anna');
+    expect(handle.catalog().trashed).toHaveLength(0);
+    expect(document.querySelector('.message')!.textContent).toBe(
+      'Bitte einen Profilnamen eingeben.',
+    );
+    expect(document.querySelector('.message')!.classList.contains('error')).toBe(true);
+
+    input.value = 'anna';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(form.hidden).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(handle.catalog().profiles.map((profile) => profile.name)).toContain('Anna');
+    expect(handle.catalog().trashed).toHaveLength(0);
+    expect(document.querySelector('.message')!.textContent).toBe(
+      'Der Profilname stimmt nicht überein.',
+    );
+  });
+
+  it('accepts a whitespace-normalized profile confirmation name', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna-maria', name: 'Anna Maria' },
+      ],
+      activeId: 'anna-maria',
+    });
+    setup({}, handle);
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    form.querySelector<HTMLInputElement>('.profile-delete-name')!.value = '  Anna   Maria  ';
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    expect(form.hidden).toBe(true);
+    expect(handle.catalog().trashed.map((profile) => profile.name)).toContain('Anna Maria');
+  });
+
+  it('cancels typed deletion without changing the profile', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      activeId: 'anna',
+    });
+    setup({}, handle);
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    const input = form.querySelector<HTMLInputElement>('.profile-delete-name')!;
+    input.value = 'Anna';
+
+    form.querySelector<HTMLButtonElement>('.profile-delete-cancel')!.click();
+
+    expect(form.hidden).toBe(true);
+    expect(input.value).toBe('');
+    expect(handle.catalog().profiles.map((profile) => profile.name)).toContain('Anna');
+    expect(handle.catalog().trashed).toHaveLength(0);
+    expect(document.querySelector('.message')!.textContent).toBe('Löschen abgebrochen.');
+  });
+
+  it('closes the confirmation when switching profiles', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      activeId: 'anna',
+    });
+    setup({}, handle);
+    document.querySelector<HTMLButtonElement>('.profile-delete')!.click();
+    const form = document.querySelector<HTMLFormElement>('.profile-delete-form')!;
+    expect(form.hidden).toBe(false);
+
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    select.value = 'standard';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(form.hidden).toBe(true);
+    expect(form.querySelector<HTMLInputElement>('.profile-delete-name')!.value).toBe('');
+    expect(handle.catalog().trashed).toHaveLength(0);
+  });
+
+  it('offers only other active profiles as import sources', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+        { id: 'bernd', name: 'Bernd' },
+      ],
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    document.querySelector<HTMLButtonElement>('.profile-import-open')!.click();
+
+    const panel = document.querySelector<HTMLElement>('.profile-import-panel')!;
+    expect(panel.hidden).toBe(false);
+    const options = Array.from(
+      document.querySelectorAll<HTMLOptionElement>('.profile-import-source option'),
+    );
+    expect(options.map((option) => option.textContent)).toEqual(['Anna', 'Bernd']);
+    expect(options.map((option) => option.value)).toEqual(['anna', 'bernd']);
+  });
+
+  it('previews only declined source rows with all rows checked', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { anna: sourceImportState() },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    openProfileImport('anna');
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('.profile-import-row'));
+    expect(rows).toHaveLength(2);
+    expect(rows.some((row) => row.textContent?.includes('Frau Abgelehnt'))).toBe(true);
+    expect(rows.some((row) => row.textContent?.includes('Dr Unbekannt'))).toBe(true);
+    expect(rows.some((row) => row.textContent?.includes('Herr Offen'))).toBe(false);
+    const matchRow = rows.find((row) => row.textContent?.includes('Frau Abgelehnt'));
+    expect(matchRow?.textContent).toContain('Quellnotiz');
+    expect(matchRow?.textContent).toContain('Di 14:00');
+    const checkboxes = Array.from(
+      document.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'),
+    );
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes.every((checkbox) => checkbox.checked)).toBe(true);
+  });
+
+  it('imports selected declined rows and keeps the active profile', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: {
+        standard: mergeRefresh(createEmptyState(), '01067', [
+          atAddress('declined-1', 'Frau Abgelehnt', '01067 Musterstraße'),
+        ]),
+        anna: sourceImportState(),
+      },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    openProfileImport('anna');
+    document.querySelector<HTMLButtonElement>('.profile-import-confirm')!.click();
+
+    const imported = handle.storage.load().state;
+    expect(imported.edits['declined-1']).toMatchObject({
+      outcome: 'declined',
+      notes: 'Quellnotiz',
+      timesOverride: 'Di 14:00',
+    });
+    expect(imported.lists['01067']?.doctorIds).toContain('declined-2');
+    expect(imported.edits['declined-2']).toMatchObject({
+      outcome: 'declined',
+      notes: 'Neue Notiz',
+      timesOverride: 'Do 16:00',
+    });
+    expect(handle.catalog().activeId).toBe('standard');
+    expect(handle.save).toHaveBeenCalledTimes(1);
+    expect(names()).toContain('Dr Unbekannt');
+    expect(document.querySelector('.message')!.textContent).toContain('2 Einträge importiert.');
+    expect(document.querySelector<HTMLElement>('.profile-import-panel')!.hidden).toBe(true);
+  });
+
+  it('excludes unselected preview rows from the import', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: {
+        standard: mergeRefresh(createEmptyState(), '01067', [
+          atAddress('declined-1', 'Frau Abgelehnt', '01067 Musterstraße'),
+        ]),
+        anna: sourceImportState(),
+      },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    openProfileImport('anna');
+    document.querySelector<HTMLInputElement>(
+      '.profile-import-checkbox[data-doctor-id="declined-2"]',
+    )!.checked = false;
+    document.querySelector<HTMLButtonElement>('.profile-import-confirm')!.click();
+
+    const imported = handle.storage.load().state;
+    expect(imported.edits['declined-1'].outcome).toBe('declined');
+    expect(imported.lists['01067']?.doctorIds).not.toContain('declined-2');
+    expect(document.querySelector('.message')!.textContent).toContain('1 Eintrag importiert.');
+  });
+
+  it('cancels the import without changing the active profile', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: {
+        standard: mergeRefresh(createEmptyState(), '01067', [
+          atAddress('declined-1', 'Frau Abgelehnt', '01067 Musterstraße'),
+        ]),
+        anna: sourceImportState(),
+      },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    openProfileImport('anna');
+    document.querySelector<HTMLButtonElement>('.profile-import-cancel')!.click();
+
+    expect(document.querySelector<HTMLElement>('.profile-import-panel')!.hidden).toBe(true);
+    expect(handle.storage.load().state.edits['declined-1'].outcome).toBe('none');
+    expect(handle.catalog().activeId).toBe('standard');
+    expect(document.querySelector('.message')!.textContent).toBe('Import abgebrochen.');
   });
 
   it('shows a German error when the live source fails', async () => {
