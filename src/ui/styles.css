@@ -699,6 +699,26 @@ a[href^="tel:"]:hover {
   text-decoration: underline;
 }
 
+.address-line,
+.address-link-line {
+  overflow-wrap: anywhere;
+}
+
+.address-label {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+td.address a {
+  color: #0f766e;
+  text-decoration-color: #99f6e4;
+  text-underline-offset: 0.125rem;
+}
+
+td.address a:hover {
+  text-decoration-color: currentColor;
+}
+
 input[type="text"] {
   width: 100%;
   min-width: 8rem;

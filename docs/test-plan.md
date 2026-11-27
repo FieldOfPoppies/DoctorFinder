@@ -173,6 +173,27 @@ Tests are written before implementation. Names below are the intended test cases
 113. `hasWeekdayZeit` and `zeitenSortKey` use expanded weekday entries.
 114. The UI projects a combined `Zeiten` line once for a matching weekday.
 
+## Iteration 20 — address contact links
+
+115. `parseAddress` splits postal address lines from `Mail:` and `Internet:` entries without changing the raw string.
+116. `parseAddress` builds `mailto:` links for mail entries and normalizes bare `www.` links to `https://`.
+117. `parseAddress` preserves explicit `http://` and `https://` links and rejects non-web schemes.
+118. The UI renders `E-Mail:` and `Internet:` links with safe external-link attributes.
+119. The UI keeps postal address and embedded phone text readable on separate lines.
+
+## Iteration 21 — CSV Phone header
+
+120. The exported header contains `Phone` between `Adress` and `Fachgebiet`.
+121. An old export with a seven-column header and eight-cell rows imports phone and specialty correctly.
+
+## Iteration 22 — derived practice websites
+
+122. A non-public email domain yields a `Website:` link using `https://` and its root domain.
+123. A subdomain in the email address resolves to the registrable root domain, including multi-label suffixes.
+124. Broad public provider domains, including subdomains, yield no derived website.
+125. An explicit `Internet:` entry suppresses a duplicate derived website.
+126. The UI renders the derived website as a safe link that opens in a new tab.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.

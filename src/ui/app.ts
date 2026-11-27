@@ -1,5 +1,6 @@
 import { doctorId } from '../data/doctorId';
 import type { DoctorSource } from '../data/source';
+import { parseAddress, type AddressLink } from '../domain/address';
 import { CSV_COLUMNS, parseDoctorCsv, type CsvDoctor } from '../domain/csv';
 import {
   isOutcome,
@@ -231,6 +232,50 @@ function textCell(className: string, value: string): HTMLTableCellElement {
   return cell;
 }
 
+function addressLinkLine(link: AddressLink, external: boolean): HTMLDivElement {
+  const line = document.createElement('div');
+  line.className = 'address-link-line';
+
+  const label = document.createElement('span');
+  label.className = 'address-label';
+  label.textContent = `${link.label}: `;
+
+  const anchor = document.createElement('a');
+  anchor.href = link.href;
+  anchor.textContent = link.text;
+  if (external) {
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+  }
+
+  line.append(label, anchor);
+  return line;
+}
+
+function addressCell(value: string): HTMLTableCellElement {
+  const cell = document.createElement('td');
+  cell.className = 'address';
+  const details = parseAddress(value);
+
+  for (const line of details.lines) {
+    const text = document.createElement('div');
+    text.className = 'address-line';
+    text.textContent = line;
+    cell.append(text);
+  }
+  for (const email of details.emails) {
+    cell.append(addressLinkLine(email, false));
+  }
+  for (const website of details.websites) {
+    cell.append(addressLinkLine(website, true));
+  }
+  if (details.derivedWebsite) {
+    cell.append(addressLinkLine(details.derivedWebsite, true));
+  }
+
+  return cell;
+}
+
 function notesCell(value: string, label: string): HTMLTableCellElement {
   const cell = document.createElement('td');
   const notes = document.createElement('textarea');
@@ -355,7 +400,7 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
     notesCell(row.notes, `Notizen: ${row.name}`),
     timesCell(row, context),
     textCell('name', row.name),
-    textCell('address', row.address),
+    addressCell(row.address),
     phoneCell,
     textCell('specialty', row.specialty),
   );

@@ -189,3 +189,23 @@ Context: ADR-013 made the common full-weekday KVS format filterable, but real no
 Decision: replace the single strict regular expression in `src/domain/zeiten.ts` with a token parser over semicolon/newline-separated raw lines. Recognize full weekdays and case-insensitive aliases `Mo`, `Di`/`Die`, `Mi`, `Do`, `Fr`, `Sa`, `So` with optional dots; expand lists and ranges (`-`, `bis`, `–`, `—`), including wrap-around; parse `H:MM`, `HH:MM`, `HHMM`, `HMM` and `HH` clocks with optional `Uhr`; accept several time ranges per line and reuse the preceding weekday group when a time range has no new weekday text. Emit one `ZeitEntry` per weekday × time range with the original line as `raw`, reject `24:00` and end-before-start, and ignore lines without a parseable weekday/time range. `projectZeiten` keeps the original line once when any expanded entry matches the selected weekday.
 
 Consequences: weekday filtering, highlighting and time sorting cover the formats seen in practice without changing stored or exported `Zeiten`. Expansion is derived only, so CSV/JSON backups stay canonical and the editor never sees duplicated lines. Ambiguous text can still fail to parse and remains editable; the parser stays pure and unit-testable.
+
+## ADR-020 — Derive contact links without changing canonical addresses
+
+Date: 2026-11-27. Status: accepted.
+
+Context: the KVS `Adress` field contains postal address, sometimes embedded phone numbers, and contact entries such as `Mail:info@...` and `Internet:www....`. `doctorId`, CSV matching, stored records and snapshot JSON all use that raw string, and several emails use public mail providers rather than a practice website. The UI should show clickable mail and web links without changing identity, imports or exports.
+
+Decision: a pure `parseAddress` helper derives display-only parts from the canonical address. `Mail:` entries render as `E-Mail:` `mailto:` links. `Internet:` entries render as labelled external links that open in a new tab with `rel="noopener noreferrer"`; bare `www.` values get `https://`, explicit schemes are preserved, and non-web schemes are ignored. A further derived website uses `https://` plus the root domain of a non-public email domain against a broad, tested provider blocklist. An explicit `Internet:` link suppresses a duplicate derived link. No network or DNS lookup is performed.
+
+Consequences: the canonical `Adress` value is untouched, so no state migration is needed. Public-provider domains never become misleading practice websites. Links are display-only, keeping search, CSV and identity deterministic and offline. The domain blocklist and URL normalization need table-driven tests for future providers and scheme edge cases. Research: https://design-system.service.gov.uk/styles/hyperlinks/ , https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/noopener , https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/mailto , https://www.w3.org/WAI/ARIA/apg/patterns/link/ .
+
+## ADR-021 — Correct CSV Phone header with legacy import support
+
+Date: 2026-11-27. Status: accepted.
+
+Context: exports wrote eight fields but declared only seven header columns because `Phone` was missing between `Adress` and `Fachgebiet`. The parser correctly rejected that header, so an older export could not be imported even though every row still contained the phone value.
+
+Decision: add `Phone` to `CSV_COLUMNS` so future exports match their rows. When reading a header without `Phone`, `parseDoctorCsv` inserts the missing header at the position after `Adress` if the rows contain exactly one more cell than the header, so the existing phone and specialty cells line up again.
+
+Consequences: new backups are self-describing, and older broken exports remain importable without guessing in ambiguous files. Files with genuinely unexpected column counts are still rejected as `Ungültige CSV-Datei.`.

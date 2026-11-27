@@ -10,7 +10,7 @@ server/kvs.ts      browser-style KVS session, pagination and detail parsing
         ↓
 src/data/          DoctorSource interface, HttpSource, FixtureSource, SnapshotSource
         ↓
-src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model, parse saved state, parse CSV, manage profile catalogs
+src/domain/        pure functions: validate PLZ, merge refresh, sort, row view model, parse saved state, parse CSV, parse address contact links, manage profile catalogs
         ↓
 src/ui/            DOM rendering and event wiring
         ↓
@@ -30,6 +30,7 @@ src/main.ts        composition root
 7. On CSV/JSON export: `allRows()` → `csv`/`JSON.stringify` → download. Filters, weekday projection and sort modes affect rendering only, never the exported backup.
 8. On profile create/select/delete: `ProfileCatalog` in `doctorfinder.profiles.v1` points to one active state key (`doctorfinder.v1:profile:<id>`). Create writes a new empty state and selects it; select saves the current state first then loads the new key; delete moves the active profile into the internal `trashed` list and selects another active or fresh `Standard` profile. View-only UI state is reset after every profile change.
 9. On column resize: a labelled header handle updates the matching `colgroup` width in local view state; pointer dragging and arrow keys change rendering only, never stored or exported data.
+10. On address rendering: `parseAddress` derives display lines, `mailto:` links, explicit external web links and an optional root-domain website from a non-public email domain. The raw `Adress` value stays unchanged for identity, search, CSV and JSON.
 
 ## 3. Source adapter
 
@@ -56,7 +57,7 @@ KVS markup facts observed on 2026-11-25:
 
 ## 4. Persistence
 
-Single key `doctorfinder.v1`, value `AppState` as JSON. The key name is historical; the stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice, while version 1 data is migrated into version 2. Writes are synchronous and happen after every user edit.
+The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile's `AppState` uses `doctorfinder.v1:profile:<id>`. The legacy key `doctorfinder.v1` is migrated into the initial `Standard` profile on first load. The stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice. Writes are synchronous and happen after every user edit.
 
 ## 5. Testing
 

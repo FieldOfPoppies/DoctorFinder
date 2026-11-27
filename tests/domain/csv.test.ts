@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDoctorCsv } from '../../src/domain/csv';
+import { CSV_COLUMNS, parseDoctorCsv } from '../../src/domain/csv';
 
 describe('parseDoctorCsv', () => {
   it('reads the exported columns', () => {
@@ -52,6 +52,31 @@ describe('parseDoctorCsv', () => {
     expect(parseDoctorCsv(csv)[0]).toMatchObject({
       notes: 'Rückruf',
       times: 'Mo 09:00; Di 10:00',
+    });
+  });
+
+  it('exports the Phone column in the header', () => {
+    expect(CSV_COLUMNS).toEqual([
+      'Erledigt',
+      'Status',
+      'Notizen',
+      'Zeiten',
+      'Name',
+      'Adress',
+      'Phone',
+      'Fachgebiet',
+    ]);
+  });
+
+  it('imports old exports whose header omitted Phone', () => {
+    const csv = [
+      '"Erledigt","Status","Notizen","Zeiten","Name","Adress","Fachgebiet"',
+      '"nein","offen","","Mo 09:00","Frau Muster","Musterstraße 1","0351 123456","Psychotherapie"',
+    ].join('\n');
+
+    expect(parseDoctorCsv(csv)[0]).toMatchObject({
+      phone: '0351 123456',
+      specialty: 'Psychotherapie',
     });
   });
 

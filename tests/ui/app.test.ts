@@ -224,6 +224,49 @@ describe('mountApp', () => {
     expect(Number(notes.rows)).toBe(2);
   });
 
+  it('renders mail and internet entries as labelled links', async () => {
+    const record: DoctorRecord = {
+      ...doctor('kvs-1', 'Frau Muster'),
+      address:
+        'Liebigstr. 23, 01187 Dresden, Mail:info@ppp-dresden.de, Internet:www.ppp-dresden.de',
+    };
+    setup({ '01067': [record] });
+    await submitPlz('01067');
+
+    const cell = document.querySelector<HTMLTableCellElement>('tbody td.address')!;
+    expect(Array.from(cell.querySelectorAll('.address-line')).map((line) => line.textContent)).toEqual([
+      'Liebigstr. 23',
+      '01187 Dresden',
+    ]);
+
+    const mail = cell.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!;
+    expect(mail.href).toBe('mailto:info@ppp-dresden.de');
+    expect(mail.parentElement?.textContent).toBe('E-Mail: info@ppp-dresden.de');
+
+    const website = cell.querySelector<HTMLAnchorElement>('a[target="_blank"]')!;
+    expect(website.href).toBe('https://www.ppp-dresden.de/');
+    expect(website.rel).toBe('noopener noreferrer');
+    expect(website.parentElement?.textContent).toBe('Internet: www.ppp-dresden.de');
+  });
+
+  it('renders a derived website from a practice email', async () => {
+    const record: DoctorRecord = {
+      ...doctor('kvs-1', 'Frau Muster'),
+      address: 'Liebigstr. 23, 01187 Dresden, Mail:kontakt@psychologischepraxisdresden.de',
+    };
+    setup({ '01067': [record] });
+    await submitPlz('01067');
+
+    const cell = document.querySelector<HTMLTableCellElement>('tbody td.address')!;
+    const website = cell.querySelector<HTMLAnchorElement>('a[href^="https://"]')!;
+    expect(website.href).toBe('https://psychologischepraxisdresden.de/');
+    expect(website.target).toBe('_blank');
+    expect(website.rel).toBe('noopener noreferrer');
+    expect(website.parentElement?.textContent).toBe(
+      'Website: psychologischepraxisdresden.de',
+    );
+  });
+
   it('resizes columns with arrow keys and keeps the width after re-rendering', () => {
     setup({});
     const handle = document.querySelector<HTMLElement>('.column-resize[data-column="notes"]')!;

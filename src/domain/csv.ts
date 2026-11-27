@@ -18,6 +18,7 @@ export const CSV_COLUMNS = [
   'Zeiten',
   'Name',
   'Adress',
+  'Phone',
   'Fachgebiet',
 ] as const;
 
@@ -86,7 +87,16 @@ function splitCsv(text: string, delimiter: ',' | ';'): string[][] {
 export function parseDoctorCsv(text: string): CsvDoctor[] {
   const normalized = text.replace(/^\uFEFF/, '');
   const [header, ...lines] = splitCsv(normalized, delimiterFor(normalized));
-  const fields = header?.map((name) => name.trim()) ?? [];
+  let fields = header?.map((name) => name.trim()) ?? [];
+  const addressIndex = fields.indexOf('Adress');
+  if (
+    !fields.includes('Phone') &&
+    addressIndex >= 0 &&
+    lines.some((cells) => cells.length === fields.length + 1)
+  ) {
+    fields = [...fields.slice(0, addressIndex + 1), 'Phone', ...fields.slice(addressIndex + 1)];
+  }
+
   const required = ['Notizen', 'Name', 'Adress', 'Phone'];
 
   if (!required.every((name) => fields.includes(name))) {
