@@ -117,6 +117,44 @@ describe('sortRows', () => {
     ]);
   });
 
+  it('puts current rows first under a weekday filter and keeps normal order otherwise', () => {
+    const early = makeRow(
+      { ...record, id: 'kvs-early', sourceTimes: 'Montag 08:00-09:00 Uhr' },
+      edits,
+    );
+    const current = makeRow(
+      { ...record, id: 'kvs-current', sourceTimes: 'Montag 11:00-12:00 Uhr' },
+      edits,
+    );
+    const otherDay = makeRow(
+      { ...record, id: 'kvs-other', sourceTimes: 'Dienstag 07:00-08:00 Uhr' },
+      edits,
+    );
+    const input = [early, otherDay, current];
+    const currentIds = new Set(['kvs-current']);
+
+    expect(sortRows(input, 'timeAsc', 'Montag', undefined, currentIds).map((row) => row.id)).toEqual([
+      'kvs-current',
+      'kvs-early',
+      'kvs-other',
+    ]);
+    expect(sortRows(input, 'timeDesc', 'Montag', undefined, currentIds).map((row) => row.id)).toEqual([
+      'kvs-current',
+      'kvs-early',
+      'kvs-other',
+    ]);
+    expect(sortRows(input, 'source', 'Montag', undefined, currentIds).map((row) => row.id)).toEqual([
+      'kvs-current',
+      'kvs-early',
+      'kvs-other',
+    ]);
+    expect(sortRows(input, 'timeAsc', null, undefined, currentIds).map((row) => row.id)).toEqual([
+      'kvs-other',
+      'kvs-early',
+      'kvs-current',
+    ]);
+  });
+
   it('does not mutate the input', () => {
     const copy = [...rows];
     sortRows(rows, 'doneFirst');

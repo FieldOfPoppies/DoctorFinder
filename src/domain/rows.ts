@@ -24,9 +24,14 @@ export function sortRows(
   mode: SortMode,
   weekday?: Weekday | null,
   entriesFor?: (value: string) => readonly ZeitEntry[],
+  currentIds: ReadonlySet<string> = new Set(),
 ): DoctorRow[] {
+  const currentFirst = weekday
+    ? (a: DoctorRow, b: DoctorRow) => Number(currentIds.has(b.id)) - Number(currentIds.has(a.id))
+    : () => 0;
+
   if (mode === 'source') {
-    return [...rows];
+    return [...rows].sort(currentFirst);
   }
 
   if (mode === 'timeAsc' || mode === 'timeDesc') {
@@ -39,15 +44,15 @@ export function sortRows(
           ? null
           : zeitenSortKey(row.zeiten, weekday, entriesFor?.(row.zeiten)),
       }))
-      .sort((a, b) => {
-        if (a.key === null && b.key === null) return a.index - b.index;
-        if (a.key === null) return 1;
-        if (b.key === null) return -1;
-        return (a.key - b.key) * direction || a.index - b.index;
-      })
+      .sort((a, b) => currentFirst(a.row, b.row) || (
+        a.key === null && b.key === null ? a.index - b.index
+          : a.key === null ? 1
+            : b.key === null ? -1
+              : (a.key - b.key) * direction || a.index - b.index
+      ))
       .map((item) => item.row);
   }
 
   const direction = mode === 'doneFirst' ? -1 : 1;
-  return [...rows].sort((a, b) => (Number(a.done) - Number(b.done)) * direction);
+  return [...rows].sort((a, b) => currentFirst(a, b) || (Number(a.done) - Number(b.done)) * direction);
 }

@@ -315,6 +315,12 @@ Tests are written before implementation. Names below are the intended test cases
 183. Manual: At narrow and wide widths, use the keyboard to select a weekday and then an incompatible status. The reset message names the selected status and appears next to the field without static helper text; a screen reader announces the reset without moving focus, and the disabled selector is skipped (FR-43).
 184. Under `Offen` and a weekday, change a visible row to `Abgelehnt` and confirm it stays visible with the day still selected. Click `Offen` again to reapply filters without losing the day, then select `Abgelehnt` and confirm the day and chip are reset with the polite message (FR-42, FR-43).
 
+## Currently reachable rows first (FR-44)
+
+185. With the current weekday selected, a row whose displayed range is marked `(jetzt)` appears above earlier-starting rows without that marker; switching the Zeiten sort direction keeps the current group first and reverses order only inside each group (FR-39, FR-44).
+186. Selecting another weekday or clearing the filter removes the priority grouping and restores the normal time or source order (FR-43, FR-44).
+187. At a minute boundary or after editing hours, rows enter or leave the current group without replacing cells, changing focus/selection in an open editor, saving data, or changing filter chips (FR-39, FR-44).
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.

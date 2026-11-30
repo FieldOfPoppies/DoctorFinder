@@ -14,9 +14,24 @@ export function currentAvailabilityTime(date = new Date()) {
   return { weekday: part('weekday'), minute: Number(part('hour')) * 60 + Number(part('minute')) };
 }
 
-type AvailabilityTime = ReturnType<typeof currentAvailabilityTime>;
+export type AvailabilityTime = ReturnType<typeof currentAvailabilityTime>;
 type RangeStatus = 'past' | 'current' | 'upcoming';
 type TimedRange = Pick<ZeitRange, 'offset' | 'length'> & { status: RangeStatus };
+
+function rangeStatus(entry: ZeitRange, now: AvailabilityTime): RangeStatus {
+  return now.minute >= entry.end ? 'past' : now.minute >= entry.start ? 'current' : 'upcoming';
+}
+
+export function hasCurrentZeit(
+  entries: readonly ZeitRange[],
+  now: AvailabilityTime,
+  weekday: Weekday | null,
+): boolean {
+  if (weekday && weekday !== now.weekday) return false;
+  return entries.some(
+    (entry) => entry.weekday === now.weekday && rangeStatus(entry, now) === 'current',
+  );
+}
 
 export function availabilityLayer(
   content: HTMLElement,
@@ -53,8 +68,8 @@ export function availabilityLayer(
     if (!weekday || weekday === now.weekday) {
       for (const entry of entries) {
         if (entry.weekday !== now.weekday) continue;
-        const { raw, offset, length, start, end } = entry;
-        const status = now.minute >= end ? 'past' : now.minute >= start ? 'current' : 'upcoming';
+        const { raw, offset, length } = entry;
+        const status = rangeStatus(entry, now);
         if (status !== 'upcoming') hasMarks = true;
         const ranges = today.get(raw);
         const range: TimedRange = { offset, length, status };
