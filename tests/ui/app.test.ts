@@ -1213,13 +1213,13 @@ describe('mountApp', () => {
     document.querySelector<HTMLButtonElement>('.profile-import-open')!.click();
     const status = document.querySelector<HTMLSelectElement>('.profile-import-status')!;
     const hint = document.getElementById(status.getAttribute('aria-describedby') ?? '');
-    expect(hint?.textContent ?? '').toContain('Für beide Status sind zwei getrennte Importe nötig.');
+    expect(hint?.textContent ?? '').toContain('Für jeden weiteren Status ist ein eigener Import nötig.');
     document.querySelector<HTMLButtonElement>('.profile-import-preview')!.click();
     const confirm = document.querySelector<HTMLButtonElement>('.profile-import-confirm')!;
     expect(confirm.textContent).toBe('2 Einträge mit Status „Abgelehnt“ importieren');
     expect(status.value).toBe('declined');
     expect(Array.from(status.options, (option) => option.textContent)).toEqual([
-      'Abgelehnt', 'Erledigt',
+      'Abgelehnt', 'Erledigt', 'Nicht Erreicht',
     ]);
     status.value = 'otherDone';
     status.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1242,6 +1242,42 @@ describe('mountApp', () => {
       outcome: 'otherDone',
       notes: 'Quellnotiz',
       timesOverride: 'Mo 09:00',
+    });
+  });
+
+  it('previews and imports only rows marked Nicht Erreicht', () => {
+    let anna = mergeRefresh(sourceImportState(), '04110', [
+      atAddress('retry-1', 'Frau Rückruf', '04110 Musterstraße'),
+      atAddress('done-1', 'Herr Fertig', '04110 Musterstraße'),
+    ]);
+    anna = updateEdits(anna, 'retry-1', {
+      outcome: 'retry', notes: 'Morgen anrufen', timesOverride: 'Di 14:00',
+    });
+    anna = updateEdits(anna, 'done-1', { outcome: 'otherDone' });
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { anna },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+    openProfileImport('anna');
+
+    const status = document.querySelector<HTMLSelectElement>('.profile-import-status')!;
+    status.value = 'retry';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    const rows = Array.from(document.querySelectorAll<HTMLInputElement>('.profile-import-checkbox:checked'));
+    expect(rows.map((row) => row.dataset.doctorId)).toEqual(['retry-1']);
+    const confirm = document.querySelector<HTMLButtonElement>('.profile-import-confirm')!;
+    expect(confirm.textContent).toBe('1 Eintrag mit Status „Nicht Erreicht“ importieren');
+    confirm.click();
+
+    const imported = handle.storage.load().state;
+    expect(Object.keys(imported.doctors)).toEqual(['retry-1']);
+    expect(imported.edits['retry-1']).toMatchObject({
+      outcome: 'retry', notes: 'Morgen anrufen', timesOverride: 'Di 14:00',
     });
   });
 
@@ -1278,6 +1314,47 @@ describe('mountApp', () => {
     expect(status.value).toBe('declined');
     expect(handle.save).not.toHaveBeenCalled();
   });
+
+  it.each(['.profile-import-open', '.profile-import-close'])(
+    'dismisses the profile import without saving via %s',
+    (dismissSelector) => {
+      const anna = updateEdits(sourceImportState(), 'declined-2', { outcome: 'retry' });
+      const handle = createTestStorage({
+        profiles: [
+          { id: 'standard', name: 'Standard' },
+          { id: 'anna', name: 'Anna' },
+        ],
+        states: { anna },
+        activeId: 'standard',
+      });
+      setup({}, handle);
+      const trigger = document.querySelector<HTMLButtonElement>('.profile-import-open')!;
+      const panel = document.querySelector<HTMLElement>('.profile-import-panel')!;
+      const dismiss = () => document.querySelector<HTMLButtonElement>(dismissSelector)!.click();
+
+      trigger.click();
+      dismiss();
+      expect(panel.hidden).toBe(true);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger);
+
+      openProfileImport('anna');
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      const status = document.querySelector<HTMLSelectElement>('.profile-import-status')!;
+      status.value = 'retry';
+      status.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(document.querySelectorAll('.profile-import-checkbox:checked')).toHaveLength(1);
+      dismiss();
+      expect(panel.hidden).toBe(true);
+      expect(document.querySelectorAll('.profile-import-row')).toHaveLength(0);
+
+      trigger.click();
+      expect(status.value).toBe('declined');
+      expect(document.querySelector<HTMLElement>('.profile-import-preview-area')!.hidden).toBe(true);
+      expect(handle.save).not.toHaveBeenCalled();
+      expect(handle.catalog().activeId).toBe('standard');
+    },
+  );
 
   it('imports selected declined rows and keeps the active profile', () => {
     const handle = createTestStorage({

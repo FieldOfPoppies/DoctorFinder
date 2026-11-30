@@ -277,7 +277,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 33 — communicate profile import scope
 
-169. Before previewing, the panel explains that importing both statuses takes two imports and associates that hint with the status selector (FR-36).
+169. Before previewing, the panel explains that each additional status requires a separate import and associates that hint with the status selector (FR-36).
 170. In a mixed source profile, the confirmation button names the current status and checked count. Unchecking rows updates the count; clearing the last check explains why the action is disabled, and checking a row re-enables it (FR-36).
 
 ## Contact statuses (FR-37)
@@ -297,6 +297,11 @@ Tests are written before implementation. Names below are the intended test cases
 174. Manual: A line with multiple active ranges shows one green `(jetzt)` at the end, in both the editor and projected view. The label disappears once no ranges on that line are active and is absent from edited values and CSV export.
 175. At a range's end minute it dims and its label becomes `(vorbei)` if no other ranges for today on the line are active or upcoming. Mixed lines show `(jetzt)` while a range is active; another weekday's ranges stay undimmed. At midnight, statuses update for the new weekday (FR-40).
 176. Manual: A line marked `(vorbei)` is dimmed from the weekday through the end of the schedule text. In a mixed line only elapsed ranges are dimmed; active ranges have a green underline and no availability background fill (FR-39, FR-40).
+
+## Profile import improvements
+
+177. From a mixed-status source, select `Nicht Erreicht` and confirm that the preview and saved import include only matching rows, retaining their status, notes and times (FR-34, FR-35).
+178. Close the panel via its close button or `Profil import` before and after previewing. Verify it collapses without saving or switching profiles, focus returns to `Profil import`, and reopening shows `Abgelehnt` with no preview (FR-41).
 
 ## CI merge gate acceptance
 
@@ -322,7 +327,7 @@ Tests are written before implementation. Names below are the intended test cases
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
-- With another active profile containing both `Abgelehnt` and `Erledigt` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
+- With another active profile containing `Abgelehnt`, `Erledigt` and `Nicht Erreicht` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
 - Select `Termin vereinbart` and verify only matching rows show; clearing its status chip removes the status filter.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

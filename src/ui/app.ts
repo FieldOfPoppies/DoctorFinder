@@ -127,7 +127,7 @@ const template = `
         <button type="button" class="btn-secondary profile-delete">Löschen</button>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn-secondary profile-import-open">Profil import</button>
+        <button type="button" class="btn-secondary profile-import-open" aria-expanded="false" aria-controls="profile-import-panel">Profil import</button>
         <button type="button" class="btn-secondary import-csv-button">CSV import</button>
         <button type="button" class="btn-primary export-csv">CSV export</button>
       </div>
@@ -151,9 +151,12 @@ const template = `
     </div>
   </header>
   <main class="page">
-    <section class="profile-import-panel" hidden aria-labelledby="profile-import-heading">
-      <h2 id="profile-import-heading">Einträge aus einem anderen Profil importieren</h2>
-      <p id="profile-import-scope" class="profile-import-hint">Pro Import werden nur die angehakten Einträge des gewählten Status übernommen. Für beide Status sind zwei getrennte Importe nötig.</p>
+    <section id="profile-import-panel" class="profile-import-panel" hidden aria-labelledby="profile-import-heading">
+      <div class="profile-import-header">
+        <h2 id="profile-import-heading">Einträge aus einem anderen Profil importieren</h2>
+        <button type="button" class="btn-secondary profile-import-close" aria-label="Import schließen">×</button>
+      </div>
+      <p id="profile-import-scope" class="profile-import-hint">Pro Import werden nur die angehakten Einträge des gewählten Status übernommen. Für jeden weiteren Status ist ein eigener Import nötig.</p>
       <p class="profile-import-hint">Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
       <div class="profile-import-controls">
         <div class="field profile-import-field">
@@ -614,6 +617,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const profileDeleteNameInput = root.querySelector<HTMLInputElement>('.profile-delete-name')!;
   const profileDeleteCancel = root.querySelector<HTMLButtonElement>('.profile-delete-cancel')!;
   const profileImportOpenButton = root.querySelector<HTMLButtonElement>('.profile-import-open')!;
+  const profileImportCloseButton = root.querySelector<HTMLButtonElement>('.profile-import-close')!;
   const profileImportPanel = root.querySelector<HTMLElement>('.profile-import-panel')!;
   const profileImportSource = root.querySelector<HTMLSelectElement>('.profile-import-source')!;
   const profileImportStatus = root.querySelector<HTMLSelectElement>('.profile-import-status')!;
@@ -670,8 +674,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   function closeProfileImportPanel(): void {
     profileImportPanel.hidden = true;
+    profileImportOpenButton.setAttribute('aria-expanded', 'false');
     profileImportPreviewArea.hidden = true;
     profileImportList.replaceChildren();
+  }
+
+  function cancelProfileImport(): void {
+    closeProfileImportPanel();
+    profileImportOpenButton.focus();
+    setMessage('Import abgebrochen.');
   }
 
   function renderProfileImportSources(): void {
@@ -694,6 +705,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     profileImportPreviewArea.hidden = true;
     profileImportList.replaceChildren();
     profileImportPanel.hidden = false;
+    profileImportOpenButton.setAttribute('aria-expanded', 'true');
     if (!profileImportSource.value) {
       setMessage('Kein anderes aktives Profil vorhanden.', true);
       return;
@@ -1156,16 +1168,17 @@ export function mountApp(root: Element, deps: AppDeps): void {
     setMessage('Löschen abgebrochen.');
   });
 
-  profileImportOpenButton.addEventListener('click', openProfileImportPanel);
+  profileImportOpenButton.addEventListener('click', () => {
+    if (profileImportPanel.hidden) openProfileImportPanel();
+    else cancelProfileImport();
+  });
+  profileImportCloseButton.addEventListener('click', cancelProfileImport);
   profileImportSource.addEventListener('change', renderProfileImportPreview);
   profileImportStatus.addEventListener('change', renderProfileImportPreview);
   profileImportPreviewButton.addEventListener('click', renderProfileImportPreview);
   profileImportList.addEventListener('change', updateProfileImportAction);
   profileImportConfirm.addEventListener('click', confirmProfileImport);
-  profileImportCancel.addEventListener('click', () => {
-    closeProfileImportPanel();
-    setMessage('Import abgebrochen.');
-  });
+  profileImportCancel.addEventListener('click', cancelProfileImport);
 
   profileCreateForm.addEventListener('submit', (event) => {
     event.preventDefault();
