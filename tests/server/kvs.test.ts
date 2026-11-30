@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   actionUrl,
   ajaxViewState,
   enableUmkreisFields,
+  fetchDoctors,
   paginationFields,
   parseKvsError,
   searchFields,
@@ -11,6 +12,37 @@ import { readFileSync } from 'node:fs';
 
 const searchHtml = `<form id="searchForm" action="/arztsuche/pages/search.jsf;jsessionid=abc"><input name="javax.faces.ViewState" value="v1"><input name="searchForm:lastName" value=""></form>`;
 const listHtml = readFileSync('fixtures/kvs/list-pilot.html', 'utf8');
+
+it('paces redirects, pagination and detail requests without delaying the result', async () => {
+  vi.useFakeTimers({ now: 0 });
+  const detail = readFileSync('fixtures/kvs/detail-01067.html', 'utf8');
+  const responses = [
+    new Response(searchHtml),
+    new Response(null, { status: 302, headers: { location: '/arztsuche/pages/list.jsf' } }),
+    new Response(listHtml.replace('rowCount: 2', 'rowCount: 9')),
+    new Response(detail),
+    new Response(detail),
+    new Response(`<update id="listForm:tabs:table"><![CDATA[${listHtml}]]></update>`),
+    new Response(detail),
+    new Response(detail),
+  ];
+  const times: number[] = [];
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    times.push(Date.now());
+    return responses.shift()!;
+  });
+  try {
+    const result = fetchDoctors('01067').then((doctors) => ({ doctors, completed: Date.now() }));
+    await vi.runAllTimersAsync();
+    const { doctors, completed } = await result;
+    expect(doctors).toHaveLength(1);
+    expect(times).toEqual([0, 250, 500, 750, 1000, 1250, 1500, 1750]);
+    expect(completed).toBe(1750);
+  } finally {
+    fetchMock.mockRestore();
+    vi.useRealTimers();
+  }
+});
 
 describe('KVS form serialization', () => {
   it('uses the PLZ and Umkreis from the arguments', () => {

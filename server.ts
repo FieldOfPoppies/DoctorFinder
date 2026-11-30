@@ -50,9 +50,10 @@ app.get('/api/doctors', async (req, res) => {
       return;
     }
 
-    const doctors = await fetchDoctors(plz, umkreis);
+    const doctors = await fetchDoctors(plz, umkreis, undefined, controller.signal);
     res.json({ plz, umkreis, fetchedAt: new Date().toISOString(), doctors });
   } catch (error) {
+    if (controller.signal.aborted) return;
     const message = error instanceof Error ? error.message : 'Unbekannter Fehler';
     if (streaming && res.headersSent) {
       writeEvent({ type: 'error', error: message });

@@ -179,30 +179,34 @@ export function hasWeekdayZeit(value: string, weekday: Weekday): boolean {
   return parseZeiten(value).some((entry) => entry.weekday === weekday);
 }
 
-export function zeitenSortKey(value: string, weekday?: Weekday | null): number | null {
-  const entries = weekday
-    ? parseZeiten(value).filter((entry) => entry.weekday === weekday)
-    : parseZeiten(value);
-  if (entries.length === 0) return null;
-  return Math.min(...entries.map((entry) => entry.start));
+export function zeitenSortKey(
+  value: string,
+  weekday?: Weekday | null,
+  entries: readonly ZeitEntry[] = parseZeiten(value),
+): number | null {
+  let earliest: number | null = null;
+  for (const entry of entries) {
+    if (weekday && entry.weekday !== weekday) continue;
+    if (earliest === null || entry.start < earliest) earliest = entry.start;
+  }
+  return earliest;
 }
 
 export function projectZeiten(
   value: string,
-  options: { query?: string; weekday?: Weekday | null },
+  options: { query?: string; weekday?: Weekday | null; entries?: readonly ZeitEntry[] },
 ): string[] | null {
   const query = options.query?.toLocaleLowerCase() ?? '';
   const weekday = options.weekday;
+  if (!weekday && !query) return null;
   const lines = splitZeiten(value);
 
-  if (!weekday && !query) {
-    return null;
-  }
-
   if (weekday) {
-    const weekdayLines = lines.filter((line) =>
-      parseZeiten(line).some((entry) => entry.weekday === weekday),
-    );
+    const matchingLines = new Set<string>();
+    for (const entry of options.entries ?? parseZeiten(value)) {
+      if (entry.weekday === weekday) matchingLines.add(entry.raw);
+    }
+    const weekdayLines = lines.filter((line) => matchingLines.has(line));
     if (!query) return weekdayLines;
     const matching = weekdayLines.filter((line) => line.toLocaleLowerCase().includes(query));
     return matching.length ? matching : weekdayLines;

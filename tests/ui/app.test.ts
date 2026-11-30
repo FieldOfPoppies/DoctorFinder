@@ -164,6 +164,32 @@ async function dispatchSubmit(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+it('keeps a replacement search visible and cancellable after stale callbacks', async () => {
+  const calls: SearchOptions[] = [];
+  document.body.innerHTML = '';
+  mountApp(document.body, {
+    storage: createTestStorage().storage,
+    source: {
+      search: (_plz, _radius, options = {}) => {
+        calls.push(options);
+        return new Promise((_, reject) => {
+          options.signal!.addEventListener('abort', () => reject(options.signal!.reason));
+        });
+      },
+    },
+  });
+  await submitPlz('01067');
+  await submitPlz('01187');
+  calls[0]!.onProgress?.({ phase: 'list', current: 1, total: 9 });
+  const panel = document.querySelector<HTMLElement>('.loading-panel')!;
+  const hidden = panel.hidden;
+  const progress = document.querySelector('.progress-detail')!.textContent;
+  document.querySelector<HTMLButtonElement>('.cancel-search')!.click();
+  const cancelled = calls[1]!.signal!.aborted;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect({ hidden, progress, cancelled }).toEqual({ hidden: false, progress: '', cancelled: true });
+});
+
 async function importCsvText(text: string): Promise<void> {
   const input = document.querySelector<HTMLInputElement>('.import-csv')!;
   Object.defineProperty(input, 'files', {
@@ -470,17 +496,25 @@ describe('mountApp', () => {
     );
   });
 
-  it('saves notes as they are typed', async () => {
+  it('coalesces rapid note input into one idle save', async () => {
     const { save } = setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
     await submitPlz('01067');
 
     const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
-    notes.value = 'Rückruf';
-    notes.dispatchEvent(new Event('input', { bubbles: true }));
-
-    expect(save).toHaveBeenCalled();
-    const saved = save.mock.calls.at(-1)![0];
-    expect(saved.edits['kvs-1'].notes).toBe('Rückruf');
+    save.mockClear();
+    vi.useFakeTimers();
+    try {
+      for (const value of ['Rück', 'Rückruf']) {
+        notes.value = value;
+        notes.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      expect(save).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.calls[0]![0].edits['kvs-1'].notes).toBe('Rückruf');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows Zeiten on separate lines and stores semicolons', async () => {
@@ -494,8 +528,34 @@ describe('mountApp', () => {
 
     times.value = 'Mi 11:00\nDo 12:00';
     times.dispatchEvent(new Event('input', { bubbles: true }));
+    times.dispatchEvent(new Event('focusout', { bubbles: true }));
 
     expect(save.mock.calls.at(-1)![0].edits['kvs-1'].timesOverride).toBe('Mi 11:00; Do 12:00');
+  });
+
+  it('flushes pending text on page exit and before changing profiles', () => {
+    const handle = createTestStorage({
+      profiles: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
+      state: stateWith('01067', doctor('kvs-1', 'Frau Muster')),
+    });
+    setup({}, handle);
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
+    const type = (value: string) => {
+      notes.value = value;
+      notes.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    type('Rückruf');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(handle.storage.loadProfile('a').state.edits['kvs-1']?.notes).toBe('Rückruf');
+
+    type('Rückruf morgen');
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    select.value = 'b';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(handle.catalog().activeId).toBe('b');
+    expect(handle.storage.loadProfile('a').state.edits['kvs-1']?.notes).toBe('Rückruf morgen');
+    expect(handle.storage.loadProfile('b').state.edits).toEqual({});
   });
 
   it('sizes the Zeiten field to its visible lines', async () => {
@@ -1286,6 +1346,26 @@ describe('mountApp', () => {
         view.textContent?.trim(),
       ),
     ).toEqual([line]);
+  });
+
+  it('toggles one times editor without replacing unrelated rows or losing button focus', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'A', 'Mo 10:00-11:00'), doctor('kvs-2', 'B', 'Mo 11:00-12:00')],
+    });
+    await submitPlz('01067');
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const first = document.querySelector('tr[data-id="kvs-1"]')!;
+    const second = document.querySelector('tr[data-id="kvs-2"]')!;
+    const toggle = first.querySelector<HTMLButtonElement>('.edit-times')!;
+    toggle.focus();
+    toggle.click();
+
+    expect(document.querySelector('tr[data-id="kvs-2"]')).toBe(second);
+    expect(first.querySelector<HTMLTextAreaElement>('textarea.times')?.value).toBe('Mo 10:00-11:00');
+    expect(document.activeElement).toBe(first.querySelector('.edit-times'));
   });
 
   it('projects only matching Zeiten lines for the text filter', async () => {

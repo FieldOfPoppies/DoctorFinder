@@ -23,11 +23,11 @@ src/main.ts        composition root
 
 1. `main.ts` creates a store (localStorage), an `HttpSource` and a renderer.
 2. On startup the store loads `AppState`; the active PLZ is the last used one (or none).
-3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(state, plz, doctors)` → `store.save()` → render. The UI shows a spinner, elapsed time, hint, step progress and an `Abbrechen` button while the request is running.
-4. On edit: `updateEdits(state, id, patch)` → `store.save()` → render. Edits are keyed by the global composite doctor id, not by PLZ.
-5. On sort/filter change: local sort mode, committed free text, status and weekday filter (not persisted) → `sortRows` and `projectZeiten` derive row order and the highlighted cell lines → render. The active-filter summary is rebuilt from those same values; raw `Zeiten` values are unchanged.
+3. On "Suchen": validate PLZ and `umkreis` → `source.search(plz, umkreis, { signal, onProgress })` → `mergeRefresh(state, plz, doctors)` → `store.save()` → render. Only the search owning the current abort controller can update progress, apply results, or clear loading.
+4. Edits are keyed by the global composite doctor id, not by PLZ. Status changes save and render immediately; note and time input updates a draft and coalesces persistence (see §4).
+5. On sort/filter change: derive the active rows once and share parsed schedules across weekday filtering, sorting, and cell projection. Raw `Zeiten` values are unchanged. Toggling a projected times editor replaces only that cell unless edited hours require the table to be filtered or sorted again.
 6. On CSV import: `parseDoctorCsv(file)` → match by composite id from name/address/phone → apply CSV notes, times and `Erledigt` state to matching doctors, add unknown doctors to the active PLZ or the PLZ from their address → `store.save()` → render and show a German status.
-7. On CSV export: `allRows()` → `csv` → download. CSV is the only local backup export; filters, weekday projection and sort modes affect rendering only, never the exported backup.
+7. CSV and cross-profile imports share `batchDoctorUpdates`, which copies modified maps once and finalizes each affected PLZ list once. On CSV export: `allRows()` → `csv` → download. CSV is the only local backup export; filters, weekday projection and sort modes affect rendering only, never the exported backup.
 8. On profile create/select/delete: `ProfileCatalog` in `doctorfinder.profiles.v1` points to one active state key (`doctorfinder.v1:profile:<id>`). Create writes a new empty state and selects it; select saves the current state first then loads the new key. Delete first opens an inline form requiring the exact active profile name; only a confirmed match moves the profile into the internal `trashed` list and selects another active or fresh `Standard` profile. View-only UI state and open confirmation forms are reset after every profile change.
 9. On column resize: a labelled header handle updates the matching `colgroup` width in local view state; pointer dragging and arrow keys change rendering only, never stored or exported data.
 10. On address rendering: `parseAddress` derives display lines, `mailto:` links, explicit external web links and an optional root-domain website from a non-public email domain. The raw `Adress` value stays unchanged for identity, search and CSV.
@@ -57,9 +57,11 @@ KVS markup facts observed on 2026-11-25:
 - the `Umkreis` select starts disabled, so a radius is ignored unless a PrimeFaces `itemSelect` request enables it first; `01187` with `3 km` returns 53 entries after deduplication, while `-SAXONY-` returns 21;
 - paginator POST is an AJAX request to `list.jsf` with `listForm:tabs:table_first` and returns a CDATA update for `listForm:tabs:table` plus a new ViewState.
 
+KVS pacing is enforced at the outbound request boundary: each subsequent request in a session waits 250 ms, including redirects and the first detail on a new page. The last response has no trailing delay.
+
 ## 4. Persistence
 
-The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile's `AppState` uses `doctorfinder.v1:profile:<id>`. The legacy key `doctorfinder.v1` is migrated into the initial `Standard` profile on first load. The stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice. Writes are synchronous and happen after every user edit.
+The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile's `AppState` uses `doctorfinder.v1:profile:<id>`. The legacy key `doctorfinder.v1` is migrated into the initial `Standard` profile on first load. The stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice. Text input updates an in-memory draft immediately. Synchronous writes are coalesced until 250 ms of inactivity, with pending edits flushed on focus leaving the editor, profile transitions, or page exit. Saves target the explicitly selected profile ID.
 
 ## 5. Testing
 

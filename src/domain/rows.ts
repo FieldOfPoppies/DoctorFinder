@@ -1,6 +1,6 @@
 import { doneForOutcome, isOutcome, outcomeFromDone } from './outcome';
 import type { DoctorRecord, DoctorRow, SortMode, UserEdits } from './types';
-import { zeitenSortKey, type Weekday } from './zeiten';
+import { zeitenSortKey, type Weekday, type ZeitEntry } from './zeiten';
 
 export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
   const outcome = isOutcome(edits.outcome) ? edits.outcome : outcomeFromDone(edits.done);
@@ -22,17 +22,16 @@ export function sortRows(
   rows: readonly DoctorRow[],
   mode: SortMode,
   weekday?: Weekday | null,
+  entriesFor?: (value: string) => readonly ZeitEntry[],
 ): DoctorRow[] {
-  const sorted = [...rows];
-
   if (mode === 'source') {
-    return sorted;
+    return [...rows];
   }
 
   if (mode === 'timeAsc' || mode === 'timeDesc') {
     const direction = mode === 'timeAsc' ? 1 : -1;
-    return sorted
-      .map((row, index) => ({ row, index, key: zeitenSortKey(row.zeiten, weekday) }))
+    return rows
+      .map((row, index) => ({ row, index, key: zeitenSortKey(row.zeiten, weekday, entriesFor?.(row.zeiten)) }))
       .sort((a, b) => {
         if (a.key === null && b.key === null) return a.index - b.index;
         if (a.key === null) return 1;
@@ -43,5 +42,5 @@ export function sortRows(
   }
 
   const direction = mode === 'doneFirst' ? -1 : 1;
-  return sorted.sort((a, b) => (Number(a.done) - Number(b.done)) * direction);
+  return [...rows].sort((a, b) => (Number(a.done) - Number(b.done)) * direction);
 }

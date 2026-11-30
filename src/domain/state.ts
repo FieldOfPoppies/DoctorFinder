@@ -23,12 +23,12 @@ export function mergeRefresh(
 ): AppState {
   const nextDoctors: Record<DoctorId, DoctorRecord> = { ...state.doctors };
   const nextEdits: Record<DoctorId, UserEdits> = { ...state.edits };
-  const doctorIds: DoctorId[] = [];
+  const doctorIds = new Set<DoctorId>();
 
   for (const doctor of doctors) {
     nextDoctors[doctor.id] = doctor;
     nextEdits[doctor.id] = nextEdits[doctor.id] ?? createEdits();
-    if (!doctorIds.includes(doctor.id)) doctorIds.push(doctor.id);
+    doctorIds.add(doctor.id);
   }
 
   return {
@@ -37,7 +37,7 @@ export function mergeRefresh(
     edits: nextEdits,
     lists: {
       ...state.lists,
-      [plz]: { plz, doctorIds, updatedAt },
+      [plz]: { plz, doctorIds: [...doctorIds], updatedAt },
     },
   };
 }
@@ -51,20 +51,64 @@ export function updateEdits(
     return state;
   }
 
-  const base = state.edits[id] ?? createEdits();
+  return {
+    ...state,
+    edits: { ...state.edits, [id]: patchedEdits(state.edits[id], patch) },
+  };
+}
+
+function patchedEdits(previous: UserEdits | undefined, patch: Partial<UserEdits>): UserEdits {
+  const base = previous ?? createEdits();
   const merged = { ...base, ...patch };
   const outcome =
     patch.outcome !== undefined ? patch.outcome : outcomeFromDone(merged.done, base.outcome);
   merged.outcome = outcome;
   merged.done = doneForOutcome(outcome);
 
-  return {
-    ...state,
-    edits: {
-      ...state.edits,
-      [id]: merged,
+  return merged;
+}
+
+interface DoctorBatch {
+  hasDoctor(id: DoctorId): boolean;
+  getEdits(id: DoctorId): UserEdits | undefined;
+  update(id: DoctorId, patch: Partial<UserEdits>): void;
+  append(plz: string, doctor: DoctorRecord, patch: Partial<UserEdits>): void;
+}
+
+export function batchDoctorUpdates(state: AppState, apply: (batch: DoctorBatch) => void): AppState {
+  const appended = new Map<string, Set<DoctorId>>();
+  let doctors = state.doctors;
+  let edits = state.edits;
+  function update(id: DoctorId, patch: Partial<UserEdits>): void {
+    if (edits === state.edits) edits = { ...edits };
+    edits[id] = patchedEdits(edits[id], patch);
+  }
+
+  apply({
+    hasDoctor: (id) => Object.hasOwn(doctors, id),
+    getEdits: (id) => edits[id],
+    update,
+    append(plz, doctor, patch) {
+      if (doctors === state.doctors) doctors = { ...doctors };
+      doctors[doctor.id] = doctor;
+      update(doctor.id, patch);
+      let ids = appended.get(plz);
+      if (!ids) {
+        ids = new Set(state.lists[plz]?.doctorIds);
+        appended.set(plz, ids);
+      }
+      ids.add(doctor.id);
     },
-  };
+  });
+
+  if (edits === state.edits) return state;
+  let lists = state.lists;
+  if (appended.size > 0) {
+    lists = { ...lists };
+    const updatedAt = new Date().toISOString();
+    for (const [plz, ids] of appended) lists[plz] = { plz, doctorIds: [...ids], updatedAt };
+  }
+  return { ...state, doctors, edits, lists };
 }
 
 export function parseState(raw: string): ParseResult {
@@ -228,7 +272,7 @@ function migrateV1(value: Record<string, unknown>): AppState | null {
     const doctorIds: DoctorId[] = [];
 
     for (const [id, doctor] of Object.entries(list.doctors)) {
-      if (!doctorIds.includes(id)) doctorIds.push(id);
+      doctorIds.push(id);
       doctors[id] = doctor;
       edits[id] = mergeEdits(edits[id], list.edits[id] ?? createEdits());
     }

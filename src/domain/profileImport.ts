@@ -1,6 +1,6 @@
 import { plzFromAddress } from './plz';
-import { mergeRefresh, updateEdits } from './state';
-import type { AppState, DoctorId, DoctorRecord, UserEdits } from './types';
+import { batchDoctorUpdates } from './state';
+import type { AppState, DoctorId, UserEdits } from './types';
 
 export interface DeclinedImportCandidate {
   id: DoctorId;
@@ -27,18 +27,6 @@ function sourcePlzById(state: AppState): Map<DoctorId, string> {
     }
   }
   return result;
-}
-
-function appendDoctorsToPlzList(
-  state: AppState,
-  plz: string,
-  doctors: readonly DoctorRecord[],
-): AppState {
-  const existing = (state.lists[plz]?.doctorIds ?? []).flatMap((id) => {
-    const doctor = state.doctors[id];
-    return doctor ? [doctor] : [];
-  });
-  return mergeRefresh(state, plz, [...existing, ...doctors]);
 }
 
 export function declinedImportCandidates(state: AppState): DeclinedImportCandidate[] {
@@ -73,51 +61,49 @@ export function importDeclinedDoctors(
   ids: readonly DoctorId[],
   activePlz: string | null = null,
 ): ProfileImportResult {
-  const sourcePlz = sourcePlzById(source);
-  let state = target;
+  const sourcePlz = activePlz ? undefined : sourcePlzById(source);
   let imported = 0;
   let added = 0;
   let skipped = 0;
 
-  for (const id of ids) {
-    const doctor = source.doctors[id];
-    const edits: UserEdits | undefined = source.edits[id];
-    if (!doctor || edits?.outcome !== 'declined') {
-      skipped += 1;
-      continue;
-    }
-
-    const times = edits.timesOverride?.trim() ? edits.timesOverride : doctor.sourceTimes;
-
-    if (!state.doctors[id]) {
-      const plz = activePlz || sourcePlz.get(id) || plzFromAddress(doctor.address);
-      if (!plz) {
+  const state = batchDoctorUpdates(target, (batch) => {
+    for (const id of ids) {
+      const doctor = source.doctors[id];
+      const edits = source.edits[id];
+      if (!doctor || edits?.outcome !== 'declined') {
         skipped += 1;
         continue;
       }
 
-      state = appendDoctorsToPlzList(state, plz, [doctor]);
-      state = updateEdits(state, id, {
-        outcome: 'declined',
-        notes: edits.notes,
-        timesOverride: times.trim() ? times : null,
-      });
-      imported += 1;
-      added += 1;
-      continue;
-    }
+      const times = edits.timesOverride?.trim() ? edits.timesOverride : doctor.sourceTimes;
+      if (!batch.hasDoctor(id)) {
+        const plz = activePlz || sourcePlz?.get(id) || plzFromAddress(doctor.address);
+        if (!plz) {
+          skipped += 1;
+          continue;
+        }
+        batch.append(plz, doctor, {
+          outcome: 'declined',
+          notes: edits.notes,
+          timesOverride: times.trim() ? times : null,
+        });
+        imported += 1;
+        added += 1;
+        continue;
+      }
 
-    const targetEdits = state.edits[id];
-    const patch: Partial<UserEdits> = {};
-    if ((targetEdits?.outcome ?? 'none') === 'none') patch.outcome = 'declined';
-    if (!targetEdits?.notes.trim() && edits.notes.trim()) patch.notes = edits.notes;
-    if (targetEdits?.timesOverride == null && times.trim()) patch.timesOverride = times;
+      const targetEdits = batch.getEdits(id);
+      const patch: Partial<UserEdits> = {};
+      if ((targetEdits?.outcome ?? 'none') === 'none') patch.outcome = 'declined';
+      if (!targetEdits?.notes.trim() && edits.notes.trim()) patch.notes = edits.notes;
+      if (targetEdits?.timesOverride == null && times.trim()) patch.timesOverride = times;
 
-    if (Object.keys(patch).length > 0) {
-      state = updateEdits(state, id, patch);
-      imported += 1;
+      if (Object.keys(patch).length > 0) {
+        batch.update(id, patch);
+        imported += 1;
+      }
     }
-  }
+  });
 
   return { state, imported, added, skipped };
 }

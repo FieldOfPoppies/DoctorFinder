@@ -160,6 +160,7 @@ export function paginationFields(html: string, first: number, state: string): Fi
 
 class KvsSession {
   private cookie = '';
+  private hasRequested = false;
   private readonly onProgress?: Progress;
   private readonly signal?: AbortSignal;
 
@@ -169,6 +170,9 @@ class KvsSession {
   }
 
   async request(url: string, fields?: Fields, extraHeaders: Record<string, string> = {}): Promise<string> {
+    this.signal?.throwIfAborted();
+    if (this.hasRequested) await delay(this.signal);
+    this.hasRequested = true;
     const isPost = fields !== undefined;
     const response = await fetch(url, {
       method: isPost ? 'POST' : 'GET',
@@ -188,7 +192,6 @@ class KvsSession {
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location');
       if (!location) throw new Error(`Redirect ohne Ziel von ${url}`);
-      await delay(this.signal);
       return this.request(new URL(location, url).toString().replace(/^http:/, 'https:'));
     }
     if (!response.ok) throw new Error(`KVS-Anfrage fehlgeschlagen: ${response.status} ${url}`);
@@ -209,7 +212,6 @@ class KvsSession {
       const parsed = parseDoctorDetail(detailHtml, 'pending');
       if (parsed) doctors.push({ ...parsed, id: doctorId(parsed) });
       this.onProgress?.({ phase: 'details', current: index + 1, total: rows.length, pages });
-      await delay(this.signal);
     }
     return doctors;
   }
@@ -217,7 +219,6 @@ class KvsSession {
   async search(plz: string, umkreis: Umkreis): Promise<DoctorRecord[]> {
     this.onProgress?.({ phase: 'connect' });
     const initial = await this.request(BASE);
-    await delay(this.signal);
     const fields = searchFields(initial, plz, umkreis);
     if (umkreis !== DEFAULT_UMKREIS) {
       const xml = await this.request(
@@ -228,12 +229,10 @@ class KvsSession {
       const enabledState = ajaxViewState(xml);
       if (!enabledState) throw new Error('KVS-Umkreis konnte nicht aktiviert werden.');
       fields['javax.faces.ViewState'] = enabledState;
-      await delay(this.signal);
     }
     const listHtml = await this.request(actionUrl(initial, 'searchForm'), fields);
     const listError = parseKvsError(listHtml);
     if (listError) throw new Error(listError);
-    await delay(this.signal);
     const listUrl = actionUrl(listHtml, 'listForm');
     const first = parseListPage(listHtml);
     const pages = Math.max(1, Math.ceil(first.rowCount / PAGE_SIZE));
@@ -259,7 +258,6 @@ class KvsSession {
           pages,
         )),
       );
-      await delay(this.signal);
     }
     if (process.env.DEBUG) {
       console.error(`PLZ ${plz}: ${first.rowCount} results, ${doctors.length} details`);

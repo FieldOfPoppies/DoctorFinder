@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { declinedImportCandidates, importDeclinedDoctors } from '../../src/domain/profileImport';
 import { createEmptyState, mergeRefresh, updateEdits } from '../../src/domain/state';
 import type { DoctorRecord } from '../../src/domain/types';
@@ -18,6 +18,21 @@ const doctor = (
 });
 
 describe('cross-profile declined import', () => {
+  it('appends a selection across PLZs in order with one batch timestamp', () => {
+    let source = mergeRefresh(createEmptyState(), '01067', [doctor('a', 'A'), doctor('b', 'B')]);
+    source = mergeRefresh(source, '04109', [doctor('c', 'C')]);
+    for (const id of ['a', 'b', 'c']) source = updateEdits(source, id, { outcome: 'declined' });
+    const timestamp = vi.spyOn(Date.prototype, 'toISOString');
+    try {
+      const { state, added } = importDeclinedDoctors(createEmptyState(), source, ['b', 'c', 'a', 'b']);
+      expect(added).toBe(3);
+      expect(state.lists['01067']?.doctorIds).toEqual(['b', 'a']);
+      expect(state.lists['04109']?.doctorIds).toEqual(['c']);
+      expect(timestamp).toHaveBeenCalledTimes(1);
+    } finally {
+      timestamp.mockRestore();
+    }
+  });
   it('lists only declined source rows with notes and effective times', () => {
     let source = mergeRefresh(createEmptyState(), '01067', [
       doctor('d1', 'Frau Abgelehnt'),

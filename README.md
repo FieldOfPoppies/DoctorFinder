@@ -36,7 +36,7 @@ Double-click `start-doctorfinder.bat`. Node.js 22+ must already be installed. Th
 
 ### Windows distribution zip
 
-On a build machine with Node.js and internet access, run `npm run package:windows`. This builds the page, downloads the Windows Node runtime, installs production-only dependencies, and writes `release/DoctorFinder-Windows.zip`. Recipients unpack the zip and double-click `start-doctorfinder.bat`; no Node.js or npm installation is needed on the target PC. The zip includes `LIES-MICH.txt` and the Node.js license. `release/` is ignored by git.
+On a build machine with Node.js and internet access, run `npm run package:windows`. This builds the page, stages the built frontend and server runtime modules, downloads the Windows Node runtime, installs production-only dependencies, and writes `release/DoctorFinder-Windows.zip`. Recipients unpack the zip and double-click `start-doctorfinder.bat`; no Node.js or npm installation is needed on the target PC. The zip includes `LIES-MICH.txt` and the Node.js license. `release/` is ignored by git.
 
 Requires Node 22+ and npm. Installed by the user; this repo makes no system changes.
 

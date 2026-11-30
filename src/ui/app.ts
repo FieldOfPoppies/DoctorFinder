@@ -19,15 +19,16 @@ import {
 import { makeRow, sortRows } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
 import { declinedImportCandidates, importDeclinedDoctors } from '../domain/profileImport';
-import { mergeRefresh, updateEdits } from '../domain/state';
+import { batchDoctorUpdates, mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
 import {
-  hasWeekdayZeit,
+  parseZeiten,
   projectZeiten,
   splitZeiten,
   WEEKDAYS,
   type Weekday,
+  type ZeitEntry,
 } from '../domain/zeiten';
 import type { AppStorage } from './storage';
 
@@ -332,7 +333,10 @@ interface TimesViewContext {
   filter: string;
   weekday: Weekday | null;
   expanded: Set<string>;
+  entriesFor?: (value: string) => readonly ZeitEntry[];
 }
+
+const renderedTimes = new WeakMap<HTMLTableCellElement, string>();
 
 function normalizeTimes(value: string): string {
   return splitZeiten(value).join('; ');
@@ -373,9 +377,11 @@ function appendHighlighted(parent: HTMLElement, text: string, query: string): vo
 
 function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElement {
   const cell = document.createElement('td');
+  renderedTimes.set(cell, row.zeiten);
   const projection = projectZeiten(row.zeiten, {
     query: context.filter,
     weekday: context.weekday,
+    entries: context.weekday ? context.entriesFor?.(row.zeiten) : undefined,
   });
   const projected =
     Boolean(context.weekday) || (Boolean(context.filter) && Boolean(projection?.length));
@@ -464,13 +470,9 @@ function skeletonRow(): HTMLTableRowElement {
 function matchesFilter(
   row: DoctorRow,
   filter: string,
-  weekday: Weekday | null,
   outcomeFilter: StatusFilterValue,
 ): boolean {
   if (outcomeFilter !== 'all' && row.outcome !== outcomeFilter) {
-    return false;
-  }
-  if (weekday && !hasWeekdayZeit(row.zeiten, weekday)) {
     return false;
   }
   if (!filter) return true;
@@ -604,7 +606,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let elapsedTimer: ReturnType<typeof setInterval> | null = null;
   let startedAt = 0;
   let lastAnnouncement = '';
-  let profileGeneration = 0;
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
   const columnWidths: Record<ColumnKey, number> = { ...defaultColumnWidths };
 
   function setColumnWidth(key: ColumnKey, width: number): void {
@@ -798,7 +800,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
   }
 
   function activateProfile(next: ProfileCatalog, text: string): void {
-    profileGeneration += 1;
     controller?.abort();
     stopLoading();
 
@@ -892,14 +893,22 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
   }
 
-  function currentRows(): DoctorRow[] {
-    const rows = sortRows(allRows(), sortMode, weekday);
-    return rows.filter((row) => matchesFilter(row, filter, weekday, outcomeFilter));
-  }
-
   function render(): void {
-    const rows = currentRows();
     const all = allRows();
+    const schedules = new Map<string, ZeitEntry[]>();
+    const entriesFor = (value: string): readonly ZeitEntry[] => {
+      let entries = schedules.get(value);
+      if (!entries) {
+        entries = parseZeiten(value);
+        schedules.set(value, entries);
+      }
+      return entries;
+    };
+    const matching = all.filter(
+      (row) => matchesFilter(row, filter, outcomeFilter) &&
+        (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
+    );
+    const rows = sortRows(matching, sortMode, weekday, entriesFor);
     const counts: Record<StatusFilterValue, number> = {
       all: all.length,
       none: 0,
@@ -973,18 +982,38 @@ export function mountApp(root: Element, deps: AppDeps): void {
       'aria-sort',
       sortMode === 'timeAsc' ? 'ascending' : sortMode === 'timeDesc' ? 'descending' : 'none',
     );
-    body.replaceChildren(
-      ...rows.map((row) => renderRow(row, { filter, weekday, expanded: expandedTimes })),
-    );
+    const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor };
+    body.replaceChildren(...rows.map((row) => renderRow(row, timesContext)));
   }
 
   function saveState(): boolean {
-    return deps.storage.save(state);
+    if (saveTimer !== undefined) {
+      clearTimeout(saveTimer);
+      saveTimer = undefined;
+      window.removeEventListener('pagehide', flushTextEdits);
+    }
+    return deps.storage.save(state, catalog.activeId);
   }
 
   function persist(): void {
     const saved = saveState();
     setMessage(saved ? 'Gespeichert' : 'Speichern ist nicht möglich.', !saved);
+  }
+
+  function flushTextEdits(): void {
+    if (saveTimer !== undefined) persist();
+  }
+
+  function editText(id: string, patch: Pick<Partial<UserEdits>, 'notes' | 'timesOverride'>): void {
+    if (saveTimer === undefined) {
+      // Keep saved snapshots immutable, but reuse this draft for the current input burst.
+      state = { ...state, edits: { ...state.edits } };
+      window.addEventListener('pagehide', flushTextEdits);
+    } else {
+      clearTimeout(saveTimer);
+    }
+    state.edits[id] = { ...(state.edits[id] ?? emptyEdits), ...patch };
+    saveTimer = setTimeout(flushTextEdits, 250);
   }
 
   form.addEventListener('submit', async (event) => {
@@ -998,19 +1027,21 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
-    const generation = profileGeneration;
     const activeController = startLoading();
 
     let doctors;
     try {
       doctors = await deps.source.search(plz, umkreis, {
         signal: activeController.signal,
-        onProgress: applyProgress,
+        onProgress: (progress) => {
+          if (controller === activeController && !activeController.signal.aborted) applyProgress(progress);
+        },
       });
-      if (generation !== profileGeneration) return;
+      if (controller !== activeController) return;
+      activeController.signal.throwIfAborted();
       selectedUmkreis = umkreis;
     } catch (error) {
-      if (generation !== profileGeneration) return;
+      if (controller !== activeController) return;
       stopLoading();
       const aborted = activeController.signal.aborted;
       const reason = error instanceof Error ? error.message : 'unbekannter Fehler';
@@ -1083,6 +1114,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
+    if (saveTimer !== undefined && !saveState()) {
+      setMessage('Speichern ist nicht möglich.', true);
+      return;
+    }
     const next = deps.storage.createProfile(name);
     if (!next) {
       setMessage('Profil konnte nicht angelegt werden.', true);
@@ -1137,6 +1172,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     closeProfileDeleteForm();
+    if (saveTimer !== undefined && !saveState()) {
+      setMessage('Speichern ist nicht möglich.', true);
+      return;
+    }
     const next = deps.storage.deleteActiveProfile();
     if (!next) {
       setMessage('Profil konnte nicht gelöscht werden.', true);
@@ -1186,13 +1225,28 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
     const id = button.dataset.id;
-    if (!id) return;
+    const record = id ? state.doctors[id] : undefined;
+    const cell = button.closest('td');
+    if (!id || !record || !cell) return;
     if (expandedTimes.has(id)) {
       expandedTimes.delete(id);
     } else {
       expandedTimes.add(id);
     }
-    render();
+    const row = makeRow(record, state.edits[id] ?? emptyEdits);
+    const hadFocus = document.activeElement === button;
+    if (row.zeiten !== renderedTimes.get(cell)) {
+      // Edited hours can change row visibility or sort position.
+      render();
+      if (hadFocus) {
+        Array.from(body.rows).find((item) => item.dataset.id === id)
+          ?.querySelector<HTMLButtonElement>('.edit-times')?.focus();
+      }
+      return;
+    }
+    const replacement = timesCell(row, { filter, weekday, expanded: expandedTimes });
+    cell.replaceWith(replacement);
+    if (hadFocus) replacement.querySelector<HTMLButtonElement>('.edit-times')?.focus();
   });
 
   body.addEventListener('input', (event) => {
@@ -1206,13 +1260,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     if (editable.classList.contains('notes')) {
-      state = updateEdits(state, id, { notes: editable.value });
-      persist();
+      editText(id, { notes: editable.value });
     } else if (editable.classList.contains('times')) {
-      state = updateEdits(state, id, { timesOverride: normalizeTimes(editable.value) });
-      persist();
+      editText(id, { timesOverride: normalizeTimes(editable.value) });
     }
   });
+
+  body.addEventListener('focusout', flushTextEdits);
 
   body.addEventListener('change', (event) => {
     const control = event.target;
@@ -1305,40 +1359,27 @@ export function mountApp(root: Element, deps: AppDeps): void {
       const rows = parseDoctorCsv(await file.text());
       let imported = 0;
 
-      for (const row of rows) {
-        if (!row.name) {
-          continue;
-        }
-
-        const record = doctorFromCsv(row);
-        const edits: UserEdits = {
-          notes: row.notes,
-          outcome: row.status,
-          done: row.done,
-          timesOverride: normalizeTimes(row.times),
-        };
-        if (state.doctors[record.id]) {
-          state = updateEdits(state, record.id, edits);
+      state = batchDoctorUpdates(state, (batch) => {
+        for (const row of rows) {
+          if (!row.name) continue;
+          const record = doctorFromCsv(row);
+          const edits: UserEdits = {
+            notes: row.notes,
+            outcome: row.status,
+            done: row.done,
+            timesOverride: normalizeTimes(row.times),
+          };
+          if (batch.hasDoctor(record.id)) {
+            batch.update(record.id, edits);
+          } else {
+            const targetPlz = activePlz ?? plzFromAddress(row.address);
+            if (!targetPlz) continue;
+            batch.append(targetPlz, record, edits);
+            activePlz ??= targetPlz;
+          }
           imported += 1;
-          continue;
         }
-
-        const targetPlz = activePlz ?? plzFromAddress(row.address);
-        if (!targetPlz) {
-          continue;
-        }
-
-        const current = (state.lists[targetPlz]?.doctorIds ?? []).flatMap((id) => {
-          const doctor = state.doctors[id];
-          return doctor ? [doctor] : [];
-        });
-        state = mergeRefresh(state, targetPlz, [...current, record]);
-        state = updateEdits(state, record.id, edits);
-        if (!activePlz) {
-          activePlz = targetPlz;
-        }
-        imported += 1;
-      }
+      });
 
       persist();
       render();

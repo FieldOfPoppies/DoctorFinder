@@ -14,6 +14,16 @@ const RELEASE = path.join(ROOT, 'release');
 const CACHE = path.join(RELEASE, '.cache');
 const STAGE = path.join(RELEASE, 'DoctorFinder');
 const OUTPUT = path.join(RELEASE, 'DoctorFinder-Windows.zip');
+// Node runs these modules directly; the browser gets only the built dist assets.
+const SERVER_FILES = [
+  'server.ts',
+  'server/kvs.ts',
+  'src/data/doctorId.ts',
+  'src/data/mergeDoctors.ts',
+  'src/data/parseDetail.ts',
+  'src/data/parseList.ts',
+  'src/domain/umkreis.ts',
+];
 
 const launcher = `@echo off
 setlocal
@@ -138,9 +148,9 @@ async function main() {
   await extractNodeRuntime(runtimeZip);
 
   await cp(path.join(ROOT, 'dist'), path.join(STAGE, 'dist'), { recursive: true });
-  await cp(path.join(ROOT, 'src'), path.join(STAGE, 'src'), { recursive: true });
-  await cp(path.join(ROOT, 'server'), path.join(STAGE, 'server'), { recursive: true });
-  await cp(path.join(ROOT, 'server.ts'), path.join(STAGE, 'server.ts'));
+  for (const file of SERVER_FILES) {
+    await cp(path.join(ROOT, file), path.join(STAGE, file));
+  }
   await cp(path.join(ROOT, 'package.json'), path.join(STAGE, 'package.json'));
   await cp(path.join(ROOT, 'package-lock.json'), path.join(STAGE, 'package-lock.json'));
 

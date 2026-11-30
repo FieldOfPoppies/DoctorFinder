@@ -1,6 +1,15 @@
 # Test Plan
 
-Tests are written before implementation. Names below are the intended test cases, ordered by iteration. Iterations 1–19 are implemented; the latest full run has 143 passing tests.
+Tests are written before implementation. Names below are the intended test cases, ordered by iteration.
+
+## Performance review regression checks
+
+- PERF-T1 (PERF-1): replace an in-flight search, deliver its stale progress/rejection, then cancel the still-visible replacement. Disconnect JSON and NDJSON clients during an upstream request.
+- PERF-T2 (PERF-2): type multiple times in one editor, assert one save after idle; blur/switch/exit before idle and verify the latest edit is saved to its original profile.
+- PERF-T3 (PERF-3): import duplicates and records across PLZs; verify order and edit precedence, then measure a synthetic large batch.
+- PERF-T4 (PERF-4): use mocked requests and fake time to verify spacing across request types and immediate completion after the last response.
+- PERF-T5 (PERF-5): toggle one projected editor; verify other rows retain DOM identity and schedule filtering/sorting remains correct.
+- PERF-T6 (PERF-6): inspect Windows staging for the runtime module graph and absence of historical/client-only files; smoke-test the staged server.
 
 ## Iteration 1 — domain basics (no DOM)
 

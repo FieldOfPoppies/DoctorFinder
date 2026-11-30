@@ -147,3 +147,7 @@ A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOver
 1. Are we allowed to query/scrape the KVS page automatically, and how often?
 2. Should the column labels stay exactly `Adress` and `Phone` as requested, or become German `Adresse` / `Telefon`?
 3. How should the final app be packaged for Android (PWA vs. Capacitor wrapper)? Decide after v0.1 works.
+
+## 9. Performance acceptance
+
+Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [performance review](performance-review.md).

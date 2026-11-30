@@ -21,7 +21,7 @@ export function profileStateKey(id: string): string {
 export interface AppStorage {
   load(): ParseResult;
   loadProfile(id: string): ParseResult;
-  save(state: AppState): boolean;
+  save(state: AppState, profileId?: string): boolean;
   profiles(): ProfileCatalog;
   createProfile(name: string): ProfileCatalog | null;
   selectProfile(id: string): ProfileCatalog | null;
@@ -120,9 +120,9 @@ export class BrowserStorage implements AppStorage {
     }
   }
 
-  save(state: AppState): boolean {
-    const profile = activeProfile(this.readCatalog().catalog);
-    return profile ? this.writeState(profile.id, state) : false;
+  save(state: AppState, profileId?: string): boolean {
+    const id = profileId ?? activeProfile(this.readCatalog().catalog)?.id;
+    return id ? this.writeState(id, state) : false;
   }
 
   profiles(): ProfileCatalog {
