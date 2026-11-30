@@ -375,7 +375,7 @@ describe('mountApp', () => {
     expect(panel.querySelector('legend')?.textContent).toBe('Filter');
     expect(panel.querySelector('label[for="filter"]')?.textContent).toBe('Freitext');
     expect(panel.querySelector('.status-filter-label')?.textContent).toBe('Status');
-    expect(panel.querySelector('label[for="weekday"]')?.textContent).toBe('Wochentag');
+    expect(panel.querySelector('label[for="weekday"]')?.textContent).toBe('Telefonische Erreichbarkeit');
     expect(panel.querySelector('.filter')).not.toBeNull();
     expect(panel.querySelector('.status-filter')).not.toBeNull();
     expect(panel.querySelector('#weekday')).not.toBeNull();
@@ -441,12 +441,57 @@ describe('mountApp', () => {
     );
   });
 
+  it.each([
+    ['declined', 'Abgelehnt'],
+    ['otherDone', 'Erledigt'],
+    ['waitlist', 'Warteliste'],
+    ['appointment', 'Termin vereinbart'],
+  ] as const)(
+    'resets phone availability only when switching to the incompatible status %s', async (outcome, label) => {
+      const records = [
+        doctor('kvs-1', 'Frau Montag', 'Montag 10:00-12:00 Uhr'),
+        doctor('kvs-2', 'Herr Dienstag', 'Dienstag 11:00-12:00 Uhr'),
+      ];
+      const state = stateWithOutcomes('01067', records, { 'kvs-2': outcome });
+      setup({ '01067': records }, createTestStorage({ state }));
+      await submitPlz('01067');
+
+      const status = (value: string) => document.querySelector<HTMLButtonElement>(
+        `.status-filter [data-outcome="${value}"]`,
+      )!;
+      const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+      const chip = document.querySelector<HTMLElement>('.active-weekday-filter')!;
+      const feedback = document.querySelector<HTMLElement>('.weekday-reset[role="status"]');
+      status('none').click();
+      weekday.value = 'Montag';
+      weekday.dispatchEvent(new Event('change', { bubbles: true }));
+      status('retry').click();
+      expect(weekday.value).toBe('Montag');
+      expect(chip.hidden).toBe(false);
+
+      status(outcome).focus();
+      status(outcome).click();
+      expect(weekday.value).toBe('');
+      expect(weekday.disabled).toBe(true);
+      expect(chip.hidden).toBe(true);
+      expect(feedback?.textContent).toBe(`Wochentagsfilter zurückgesetzt für „${label}“.`);
+      expect(document.activeElement).toBe(status(outcome));
+      expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe('none');
+      expect(names()).toEqual(['Herr Dienstag']);
+
+      document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
+      expect(weekday.disabled).toBe(false);
+      expect(weekday.value).toBe('');
+      expect(feedback?.textContent).toBe('');
+    },
+  );
+
   it('shows and individually removes chips for every active filter', async () => {
     const records = [
       doctor('kvs-1', 'Frau Montag', 'Montag 10:00-12:00 Uhr'),
       doctor('kvs-2', 'Herr Dienstag', 'Dienstag 11:00-12:00 Uhr'),
     ];
-    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'appointment' });
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'retry' });
     setup({ '01067': records }, createTestStorage({ state }));
     await submitPlz('01067');
 
@@ -454,7 +499,7 @@ describe('mountApp', () => {
     filter.value = 'montag';
     filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     document
-      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!
       .click();
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     weekday.value = 'Montag';
@@ -466,7 +511,7 @@ describe('mountApp', () => {
       'Freitext: „montag“',
     );
     expect(document.querySelector<HTMLElement>('.active-status-filter')!.textContent).toContain(
-      'Status: Termin vereinbart',
+      'Status: Nicht Erreicht',
     );
     expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.textContent).toContain(
       'Wochentag: Montag',
@@ -478,7 +523,7 @@ describe('mountApp', () => {
     document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
     expect(
       document
-        .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
+        .querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!
         .getAttribute('aria-pressed'),
     ).toBe('false');
     expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(true);
@@ -500,7 +545,7 @@ describe('mountApp', () => {
       doctor('kvs-1', 'Frau Spaet', 'Montag 14:00-15:00; Dienstag 14:00-15:00'),
       doctor('kvs-2', 'Herr Frueh', 'Montag 08:00-09:00; Dienstag 08:00-09:00'),
     ];
-    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'appointment' });
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'retry' });
     setup({ '01067': records }, createTestStorage({ state }));
     await submitPlz('01067');
 
@@ -508,7 +553,7 @@ describe('mountApp', () => {
     filter.value = 'frau';
     filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     document
-      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!
       .click();
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     weekday.value = 'Dienstag';
@@ -975,6 +1020,52 @@ describe('mountApp', () => {
     applyText();
     expect(names()).toEqual([]);
     expect(document.querySelector<HTMLElement>('.filter-status')!.hidden).toBe(false);
+  });
+
+  it('reapplies status edits while preserving or resetting the weekday as required', () => {
+    const doctors = [
+      doctor('edited', 'Praxis Offen', 'Montag 10:00-11:00'),
+      doctor('declined', 'Praxis Abgelehnt', 'Montag 09:00-10:00'),
+    ];
+    const state = stateWithOutcomes('01067', doctors, { declined: 'declined' });
+    setup({}, createTestStorage({ state }));
+
+    const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
+    const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    const chip = document.querySelector<HTMLElement>('.active-weekday-filter')!;
+    const feedback = document.querySelector<HTMLElement>('.weekday-reset[role="status"]');
+
+    open.click();
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis Offen']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.focus();
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis Offen']);
+    expect(document.activeElement).toBe(document.querySelector('tbody .status'));
+    expect(weekday.value).toBe('Montag');
+    expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
+
+    open.click();
+    expect(names()).toEqual([]);
+    expect(weekday.value).toBe('Montag');
+    expect(chip.hidden).toBe(false);
+
+    declined.click();
+    expect(weekday.value).toBe('');
+    expect(weekday.disabled).toBe(true);
+    expect(chip.hidden).toBe(true);
+    expect(feedback?.textContent).toBe('Wochentagsfilter zurückgesetzt für „Abgelehnt“.');
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Abgelehnt']);
+
+    open.click();
+    expect(weekday.disabled).toBe(false);
+    expect(weekday.value).toBe('');
+    expect(feedback?.textContent).toBe('');
   });
 
   it('rejects an invalid PLZ without searching', async () => {
@@ -1668,6 +1759,38 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Herr Leipzig']);
     expect(document.querySelector('.metric-total')!.textContent).toBe('2');
     expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
+  });
+
+  it('keeps other statuses visible and unprojected in the mixed weekday view', async () => {
+    const records = [
+      doctor('kvs-1', 'Frau Warteliste', 'Mittwoch 10:00-11:00'),
+      doctor('kvs-2', 'Herr Offen', 'Montag 10:00-11:00; Dienstag 12:00-13:00'),
+      doctor('kvs-3', 'Frau Nicht Erreicht', 'Dienstag 09:00-10:00'),
+      doctor('kvs-4', 'Herr Ohne Treffer', 'Montag 09:00-10:00'),
+      doctor('kvs-5', 'Frau Erledigt', 'Montag 09:00-10:00; Dienstag 08:00-09:00'),
+    ];
+    const state = stateWithOutcomes('01067', records, {
+      'kvs-1': 'waitlist', 'kvs-3': 'retry', 'kvs-5': 'otherDone',
+    });
+    setup({ '01067': records }, createTestStorage({ state }));
+    await submitPlz('01067');
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    expect(weekday.disabled).toBe(false);
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Frau Nicht Erreicht', 'Herr Offen', 'Frau Warteliste', 'Frau Erledigt']);
+    expect(Array.from(document.querySelectorAll('tbody .times-view'), (view) => view.textContent)).toEqual([
+      'Dienstag 09:00-10:00', 'Dienstag 12:00-13:00',
+    ]);
+    expect(Array.from(document.querySelectorAll<HTMLTextAreaElement>('tbody textarea.times'), (editor) => editor.value))
+      .toEqual(['Mittwoch 10:00-11:00', 'Montag 09:00-10:00\nDienstag 08:00-09:00']);
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'warteliste';
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(names()).toEqual(['Frau Warteliste']);
   });
 
   it('filters by weekday, projects the cell and sorts by time', async () => {

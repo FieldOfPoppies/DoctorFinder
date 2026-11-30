@@ -1,4 +1,4 @@
-import { doneForOutcome, outcomeFromDone, storedOutcome } from './outcome';
+import { doneForOutcome, outcomeFromDone, storedOutcome, supportsWeekdayFilter } from './outcome';
 import type { DoctorRecord, DoctorRow, SortMode, UserEdits } from './types';
 import { zeitenSortKey, type Weekday, type ZeitEntry } from './zeiten';
 
@@ -32,7 +32,13 @@ export function sortRows(
   if (mode === 'timeAsc' || mode === 'timeDesc') {
     const direction = mode === 'timeAsc' ? 1 : -1;
     return rows
-      .map((row, index) => ({ row, index, key: zeitenSortKey(row.zeiten, weekday, entriesFor?.(row.zeiten)) }))
+      .map((row, index) => ({
+        row,
+        index,
+        key: weekday && !supportsWeekdayFilter(row.outcome)
+          ? null
+          : zeitenSortKey(row.zeiten, weekday, entriesFor?.(row.zeiten)),
+      }))
       .sort((a, b) => {
         if (a.key === null && b.key === null) return a.index - b.index;
         if (a.key === null) return 1;

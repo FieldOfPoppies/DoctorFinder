@@ -205,7 +205,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 23 — grouped filter panel
 
-127. The free-text, status and weekday controls are inside one fieldset whose legend is `Filter`.
+127. The free-text, status and weekday controls are inside one fieldset whose legend is `Filter`. The weekday select is visibly labelled `Telefonische Erreichbarkeit` (FR-17).
 128. The free-text input has a visible `Freitext` label and the status group has a visible `Status` label.
 129. The Follow-ups shortcut button is absent while the status filter still offers `Follow-up`.
 130. The toolbar actions contain no filtering controls.
@@ -307,6 +307,13 @@ Tests are written before implementation. Names below are the intended test cases
 
 179. Under `Offen`, change a visible row to `Abgelehnt`. It keeps focus, stays editable through a sort, and saves a note. The `Offen` count reflects the saved status; unrelated declined rows stay hidden. Click `Offen` again to hide the edited row, then select `Abgelehnt` and verify both its status and note.
 180. Under a free-text search for `offen`, changing the only match to `Abgelehnt` leaves it visible until Enter reapplies the same query and shows the empty result.
+
+## Status-aware phone availability
+
+181. Select a weekday, move between `Offen` and `Nicht Erreicht`, and verify the day is kept. Choose each incompatible status and verify the day, chip and time sort are cleared; the control is disabled, feedback is visible in a polite status region, and focus stays on the selected status button. Re-enable the control without restoring the old day (FR-43).
+182. In a mixed view, verify only `Offen` and `Nicht Erreicht` are narrowed, projected and sorted by weekday; other statuses retain their full schedules and relative order and remain subject to free text (FR-43).
+183. Manual: At narrow and wide widths, use the keyboard to select a weekday and then an incompatible status. The reset message names the selected status and appears next to the field without static helper text; a screen reader announces the reset without moving focus, and the disabled selector is skipped (FR-43).
+184. Under `Offen` and a weekday, change a visible row to `Abgelehnt` and confirm it stays visible with the day still selected. Click `Offen` again to reapply filters without losing the day, then select `Abgelehnt` and confirm the day and chip are reset with the polite message (FR-42, FR-43).
 
 ## CI merge gate acceptance
 

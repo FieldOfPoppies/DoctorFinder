@@ -34,6 +34,10 @@ export function doneForOutcome(outcome: Outcome): boolean {
   return outcome === 'otherDone' || outcome === 'declined';
 }
 
+export function supportsWeekdayFilter(outcome: Outcome): boolean {
+  return outcome === 'none' || outcome === 'retry';
+}
+
 export function outcomeFromDone(done: boolean, previous?: Outcome): Outcome {
   if (!done) return 'none';
   if (previous && doneForOutcome(previous)) return previous;
