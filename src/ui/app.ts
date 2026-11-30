@@ -49,20 +49,17 @@ const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false, out
 
 type StatusFilterValue = Outcome | 'all';
 
-const statusFilters: { value: StatusFilterValue; label: string }[] = [
-  { value: 'all', label: 'Alle' },
-  { value: 'none', label: 'Offen' },
-  { value: 'followup', label: 'Follow-up' },
-  { value: 'declined', label: 'Abgelehnt' },
-  { value: 'otherDone', label: 'Sonstige' },
-];
+function statusFilterButton(value: Outcome): string {
+  return `<button type="button" data-outcome="${value}" aria-pressed="false">${OUTCOME_LABELS[value]} <span class="status-filter-count">0</span></button>`;
+}
 
-const statusFilterOptions = statusFilters
-  .map(
-    ({ value, label }) =>
-      `<button type="button" data-outcome="${value}" aria-pressed="false">${label} <span class="status-filter-count">0</span></button>`,
-  )
-  .join('');
+const statusFilterOptions = `
+  <div class="status-filter-group" role="group" aria-label="Allgemeine Status">
+    ${(['none', 'declined', 'otherDone'] as const).map(statusFilterButton).join('')}
+  </div>
+  <div class="status-filter-group" role="group" aria-label="Kontaktstatus">
+    ${(['waitlist', 'appointment', 'retry'] as const).map(statusFilterButton).join('')}
+  </div>`;
 
 const umkreisOptions = UMKREIS_OPTIONS.map(
   (option) => `<option value="${option.value}">${option.label}</option>`,
@@ -95,7 +92,7 @@ const columnLabels: Record<ColumnKey, string> = {
 };
 
 const defaultColumnWidths: Record<ColumnKey, number> = {
-  status: 144,
+  status: 164,
   notes: 192,
   times: 192,
   name: 192,
@@ -205,7 +202,6 @@ const template = `
     <section class="metrics" hidden>
       <div class="metric"><span>Einträge</span><strong class="metric-total">0</strong></div>
       <div class="metric"><span>Angezeigt</span><strong class="metric-shown">0</strong></div>
-      <div class="metric"><span>Follow-ups</span><strong class="metric-followups">0</strong></div>
       <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
     </section>
     <section class="results" aria-busy="false" hidden>
@@ -445,6 +441,17 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
   }
   status.value = row.outcome;
   statusCell.append(status);
+  if (row.outcome === 'waitlist') {
+    const label = document.createElement('label');
+    label.className = 'waitlist-call-label';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'waitlist-call';
+    checkbox.checked = row.waitlistCall === true;
+    checkbox.setAttribute('aria-label', `Selbst anrufen: ${row.name}`);
+    label.append(checkbox, 'Selbst anrufen');
+    statusCell.append(label);
+  }
 
   const phoneCell = document.createElement('td');
   const phoneLink = document.createElement('a');
@@ -507,7 +514,7 @@ function csv(rows: DoctorRow[]): string {
   const lines = rows.map((row) =>
     [
       row.done ? 'ja' : 'nein',
-      outcomeCsvValue(row.outcome),
+      outcomeCsvValue(row.outcome, row.waitlistCall),
       row.notes,
       row.zeiten,
       row.name,
@@ -572,7 +579,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const fetchedAtLabel = root.querySelector<HTMLElement>('.fetched-at')!;
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
-  const metricFollowups = root.querySelector<HTMLElement>('.metric-followups')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
@@ -940,12 +946,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
         (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
     );
     const rows = sortRows(matching, sortMode, weekday, entriesFor);
-    const counts: Record<StatusFilterValue, number> = {
-      all: all.length,
+    const counts: Record<Outcome, number> = {
       none: 0,
       otherDone: 0,
       declined: 0,
-      followup: 0,
+      waitlist: 0,
+      appointment: 0,
+      retry: 0,
     };
     for (const row of all) counts[row.outcome] += 1;
 
@@ -956,10 +963,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);
     metricShown.textContent = String(rows.length);
-    metricFollowups.textContent = String(rows.filter((row) => row.outcome === 'followup').length);
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
     for (const button of statusFilterButtons) {
-      const value = button.dataset.outcome as StatusFilterValue;
+      const value = button.dataset.outcome as Outcome;
       button.setAttribute('aria-pressed', String(outcomeFilter === value));
       const count = button.querySelector<HTMLElement>('.status-filter-count');
       if (count) count.textContent = String(counts[value]);
@@ -1303,6 +1309,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   body.addEventListener('change', (event) => {
     const control = event.target;
+    if (control instanceof HTMLInputElement && control.classList.contains('waitlist-call')) {
+      const id = control.closest('tr')?.dataset.id;
+      if (id && activePlz) {
+        state = updateEdits(state, id, { waitlistCall: control.checked });
+        persist();
+      }
+      return;
+    }
     if (!(control instanceof HTMLSelectElement) || !control.classList.contains('status')) {
       return;
     }
@@ -1313,9 +1327,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     const outcome = isOutcome(control.value) ? control.value : 'none';
+    const hadFocus = document.activeElement === control;
     state = updateEdits(state, id, { outcome });
     persist();
     render();
+    if (hadFocus) {
+      const row = Array.from(body.querySelectorAll('tr')).find((item) => item.dataset.id === id);
+      (row?.querySelector<HTMLSelectElement>('.status') ?? statusFilterButtons.find((button) =>
+        button.dataset.outcome === outcomeFilter))?.focus();
+    }
   });
 
   let resizingColumn: { key: ColumnKey; startX: number; startWidth: number } | null = null;
@@ -1400,6 +1420,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
             notes: row.notes,
             outcome: row.status,
             done: row.done,
+            waitlistCall: row.waitlistCall,
             timesOverride: normalizeTimes(row.times),
           };
           if (batch.hasDoctor(record.id)) {

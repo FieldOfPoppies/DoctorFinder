@@ -76,7 +76,7 @@ describe('cross-profile declined import', () => {
       doctor('keep', 'Herr Keep'),
     ]);
     target = updateEdits(target, 'keep', {
-      outcome: 'followup',
+      outcome: 'appointment',
       notes: 'Bestehende Notiz',
       timesOverride: 'Mo 08:00',
     });
@@ -91,7 +91,7 @@ describe('cross-profile declined import', () => {
       done: true,
     });
     expect(result.state.edits.keep).toMatchObject({
-      outcome: 'followup',
+      outcome: 'appointment',
       notes: 'Bestehende Notiz',
       timesOverride: 'Mo 08:00',
     });

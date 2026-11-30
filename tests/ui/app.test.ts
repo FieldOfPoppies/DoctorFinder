@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import { doctorId } from '../../src/data/doctorId';
+import { parseDoctorCsv } from '../../src/domain/csv';
 import type { DoctorSource, SearchOptions } from '../../src/data/source';
 import {
   addProfile,
@@ -270,7 +271,7 @@ describe('mountApp', () => {
     ).toEqual(['Status', 'Notizen', 'Zeiten', 'Name', 'Adress', 'Phone', 'Fachgebiet']);
   });
 
-  it('groups all filters in a labelled panel and removes the Follow-ups shortcut', () => {
+  it('groups status filters in the labelled panel and removes Follow-up', () => {
     setup({});
     const panel = document.querySelector<HTMLFieldSetElement>('fieldset.filter-panel')!;
     expect(panel.querySelector('legend')?.textContent).toBe('Filter');
@@ -280,7 +281,14 @@ describe('mountApp', () => {
     expect(panel.querySelector('.filter')).not.toBeNull();
     expect(panel.querySelector('.status-filter')).not.toBeNull();
     expect(panel.querySelector('#weekday')).not.toBeNull();
-    expect(document.querySelector('.followups-view')).toBeNull();
+    expect(panel.querySelector('.status-filter [data-outcome="all"]')).toBeNull();
+    expect(Array.from(panel.querySelectorAll('.status-filter-group'), (group) =>
+      Array.from(group.querySelectorAll('button'), (button) => button.firstChild?.textContent?.trim()),
+    )).toEqual([
+      ['Offen', 'Abgelehnt', 'Erledigt'],
+      ['Warteliste', 'Termin vereinbart', 'Nicht Erreicht'],
+    ]);
+    expect(document.querySelector('.metric-followups')).toBeNull();
   });
 
   it('offers CSV as the only local export button', () => {
@@ -340,7 +348,7 @@ describe('mountApp', () => {
       doctor('kvs-1', 'Frau Montag', 'Montag 10:00-12:00 Uhr'),
       doctor('kvs-2', 'Herr Dienstag', 'Dienstag 11:00-12:00 Uhr'),
     ];
-    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'followup' });
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'appointment' });
     setup({ '01067': records }, createTestStorage({ state }));
     await submitPlz('01067');
 
@@ -348,7 +356,7 @@ describe('mountApp', () => {
     filter.value = 'montag';
     filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     document
-      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
       .click();
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     weekday.value = 'Montag';
@@ -360,7 +368,7 @@ describe('mountApp', () => {
       'Freitext: „montag“',
     );
     expect(document.querySelector<HTMLElement>('.active-status-filter')!.textContent).toContain(
-      'Status: Follow-up',
+      'Status: Termin vereinbart',
     );
     expect(document.querySelector<HTMLElement>('.active-weekday-filter')!.textContent).toContain(
       'Wochentag: Montag',
@@ -372,7 +380,7 @@ describe('mountApp', () => {
     document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
     expect(
       document
-        .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+        .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
         .getAttribute('aria-pressed'),
     ).toBe('false');
     expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(true);
@@ -394,7 +402,7 @@ describe('mountApp', () => {
       doctor('kvs-1', 'Frau Spaet', 'Montag 14:00-15:00; Dienstag 14:00-15:00'),
       doctor('kvs-2', 'Herr Frueh', 'Montag 08:00-09:00; Dienstag 08:00-09:00'),
     ];
-    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'followup' });
+    const state = stateWithOutcomes('01067', records, { 'kvs-1': 'appointment' });
     setup({ '01067': records }, createTestStorage({ state }));
     await submitPlz('01067');
 
@@ -402,7 +410,7 @@ describe('mountApp', () => {
     filter.value = 'frau';
     filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     document
-      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="followup"]')!
+      .querySelector<HTMLButtonElement>('.status-filter [data-outcome="appointment"]')!
       .click();
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     weekday.value = 'Dienstag';
@@ -672,8 +680,8 @@ describe('mountApp', () => {
 
     const edits = save.mock.calls.at(-1)![0].edits[withId.id];
     expect(edits.timesOverride).toBe('Fr 15:00; Sa 10:00');
-    expect(edits.outcome).toBe('followup');
-    expect(edits.done).toBe(true);
+    expect(edits.outcome).toBe('none');
+    expect(edits.done).toBe(false);
     expect(document.querySelector<HTMLTextAreaElement>('tbody .times')!.value).toBe(
       'Fr 15:00\nSa 10:00',
     );
@@ -703,20 +711,58 @@ describe('mountApp', () => {
     const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
     expect(Array.from(status.options).map((option) => option.value)).toEqual([
       'none',
-      'otherDone',
       'declined',
-      'followup',
+      'otherDone',
+      'waitlist',
+      'appointment',
+      'retry',
     ]);
 
-    status.value = 'followup';
+    status.value = 'otherDone';
     status.dispatchEvent(new Event('change', { bubbles: true }));
 
     const saved = save.mock.calls.at(-1)![0];
-    expect(saved.edits['kvs-1']).toMatchObject({ outcome: 'followup', done: true });
-    expect(document.querySelector<HTMLSelectElement>('tbody .status')!.value).toBe('followup');
+    expect(saved.edits['kvs-1']).toMatchObject({ outcome: 'otherDone', done: true });
+    expect(document.querySelector<HTMLSelectElement>('tbody .status')!.value).toBe('otherDone');
     expect(document.querySelector<HTMLSelectElement>('tbody .status')!.className).toContain(
-      'status--followup',
+      'status--otherDone',
     );
+  });
+
+  it('records and filters the new contact statuses and keeps the waiting-list call detail in backups', async () => {
+    const { save, handle } = setup({ '01067': [
+      doctor('wait', 'Praxis Warte'), doctor('appointment', 'Praxis Termin'), doctor('retry', 'Praxis Rückruf'),
+    ] });
+    await submitPlz('01067');
+    const row = (id: string) => document.querySelector(`[data-id="${id}"]`)!;
+    const setStatus = (id: string, outcome: string) => {
+      const select = row(id).querySelector<HTMLSelectElement>('.status')!;
+      select.value = outcome;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    setStatus('wait', 'waitlist');
+    const checkbox = row('wait').querySelector<HTMLInputElement>('.waitlist-call')!;
+    expect(checkbox.checked).toBe(false);
+    checkbox.click();
+    setStatus('appointment', 'appointment');
+    setStatus('retry', 'retry');
+    expect(save.mock.calls.at(-1)![0].edits.wait).toMatchObject({ outcome: 'waitlist', waitlistCall: true, done: false });
+    const csv = await exportedText(() => document.querySelector<HTMLButtonElement>('.export-csv')!.click());
+    expect(parseDoctorCsv(csv)).toMatchObject([
+      { status: 'waitlist', waitlistCall: true, done: false },
+      { status: 'appointment', done: false }, { status: 'retry', done: false },
+    ]);
+
+    setup({}, handle);
+    expect(row('wait').querySelector<HTMLInputElement>('.waitlist-call')!.checked).toBe(true);
+    for (const [outcome, name] of [['appointment', 'Praxis Termin'], ['retry', 'Praxis Rückruf'], ['waitlist', 'Praxis Warte']]) {
+      const button = document.querySelector<HTMLButtonElement>(`.status-filter [data-outcome="${outcome}"]`)!;
+      button.click();
+      expect(names()).toEqual([name]);
+      expect(button.textContent).toContain('1');
+    }
+    setStatus('wait', 'retry');
+    expect(save.mock.calls.at(-1)![0].edits.wait.waitlistCall).toBeUndefined();
   });
 
   it('toggles sorting by status', async () => {
@@ -751,22 +797,22 @@ describe('mountApp', () => {
       doctor('kvs-3', 'Frau Abgelehnt'),
     ];
     const state = stateWithOutcomes('01067', doctors, {
-      'kvs-2': 'followup',
+      'kvs-2': 'appointment',
       'kvs-3': 'declined',
     });
     setup({ '01067': doctors }, createTestStorage({ state }));
     await submitPlz('01067');
 
-    const followup = document.querySelector<HTMLButtonElement>(
-      '.status-filter [data-outcome="followup"]',
+    const appointment = document.querySelector<HTMLButtonElement>(
+      '.status-filter [data-outcome="appointment"]',
     )!;
-    expect(followup.textContent).toContain('1');
+    expect(appointment.textContent).toContain('1');
 
-    followup.click();
+    appointment.click();
     expect(names()).toEqual(['Herr Follow']);
-    expect(followup.getAttribute('aria-pressed')).toBe('true');
+    expect(appointment.getAttribute('aria-pressed')).toBe('true');
     expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(false);
-    expect(document.querySelector('.active-status-value')!.textContent).toContain('Follow-up');
+    expect(document.querySelector('.active-status-value')!.textContent).toContain('Termin vereinbart');
 
     document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
     expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
@@ -1055,7 +1101,7 @@ describe('mountApp', () => {
     ]);
     anna = updateEdits(anna, 'done-1', { outcome: 'otherDone', notes: 'Quellnotiz' });
     anna = updateEdits(anna, 'done-2', { outcome: 'otherDone' });
-    anna = updateEdits(anna, 'followup-1', { outcome: 'followup' });
+    anna = updateEdits(anna, 'followup-1', { outcome: 'appointment' });
     const handle = createTestStorage({
       profiles: [
         { id: 'standard', name: 'Standard' },
@@ -1075,16 +1121,16 @@ describe('mountApp', () => {
     expect(confirm.textContent).toBe('2 Einträge mit Status „Abgelehnt“ importieren');
     expect(status.value).toBe('declined');
     expect(Array.from(status.options, (option) => option.textContent)).toEqual([
-      'Abgelehnt', 'Sonstige erledigt',
+      'Abgelehnt', 'Erledigt',
     ]);
     status.value = 'otherDone';
     status.dispatchEvent(new Event('change', { bubbles: true }));
     const rows = Array.from(document.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'));
     expect(rows.map((row) => row.dataset.doctorId)).toEqual(['done-1', 'done-2']);
     expect(rows.every((row) => row.checked)).toBe(true);
-    expect(confirm.textContent).toBe('2 Einträge mit Status „Sonstige erledigt“ importieren');
+    expect(confirm.textContent).toBe('2 Einträge mit Status „Erledigt“ importieren');
     rows[1].click();
-    expect(confirm.textContent).toBe('1 Eintrag mit Status „Sonstige erledigt“ importieren');
+    expect(confirm.textContent).toBe('1 Eintrag mit Status „Erledigt“ importieren');
     rows[0].click();
     expect(confirm.textContent).toBe('Keine Einträge ausgewählt');
     expect(confirm.disabled).toBe(true);
@@ -1121,7 +1167,7 @@ describe('mountApp', () => {
     };
     changeStatus('otherDone');
     expect(document.querySelectorAll('.profile-import-row')).toHaveLength(0);
-    expect(document.querySelector('.message')?.textContent).toContain('„Sonstige erledigt“');
+    expect(document.querySelector('.message')?.textContent).toContain('„Erledigt“');
     expect(confirm.disabled).toBe(true);
 
     changeStatus('declined');

@@ -1,4 +1,4 @@
-import { doneForOutcome, parseOutcome, type Outcome } from './outcome';
+import { doneForOutcome, parseOutcome, parseWaitlistCall, type Outcome } from './outcome';
 
 export interface CsvDoctor {
   name: string;
@@ -9,6 +9,7 @@ export interface CsvDoctor {
   notes: string;
   status: Outcome;
   done: boolean;
+  waitlistCall?: boolean;
 }
 
 export const CSV_COLUMNS = [
@@ -116,7 +117,8 @@ export function parseDoctorCsv(text: string): CsvDoctor[] {
     const statusIndex = fields.indexOf('Status');
     const legacyDone =
       doneIndex >= 0 ? (cells[doneIndex] ?? '').trim().toLocaleLowerCase('de-DE') === 'ja' : false;
-    const status = parseOutcome(statusIndex >= 0 ? cells[statusIndex] : undefined, legacyDone);
+    const rawStatus = cells[statusIndex];
+    const status = parseOutcome(rawStatus, legacyDone);
 
     return {
       name: value('name').trim(),
@@ -127,6 +129,7 @@ export function parseDoctorCsv(text: string): CsvDoctor[] {
       notes: value('notes').trim(),
       status,
       done: doneForOutcome(status),
+      ...(parseWaitlistCall(rawStatus) ? { waitlistCall: true } : {}),
     };
   });
 }

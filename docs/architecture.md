@@ -61,6 +61,10 @@ KVS pacing is enforced at the outbound request boundary: each subsequent request
 
 ## 4. Persistence
 
+Version 2 supports the optional `waitlistCall` flag on waiting-list edits. The row model and CSV share the same outcome and done projection; the CSV `Status` cell preserves the flag as `Warteliste (selbst anrufen)` without adding a header.
+
+Legacy `followup` is accepted during profile decoding and resolves to `none` without changing notes or times. `otherDone` retains its stored key and is displayed and exported as `Erledigt`.
+
 The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile's `AppState` uses `doctorfinder.v1:profile:<id>`. The legacy key `doctorfinder.v1` is migrated into the initial `Standard` profile on first load. The stored schema is version 2. `AppState` holds global `doctors` and `edits` maps plus per-PLZ `lists` with `doctorIds`. Reads validate the shape defensively; invalid data is treated as empty state with a visible notice. Text input updates an in-memory draft immediately. Synchronous writes are coalesced until 250 ms of inactivity, with pending edits flushed on focus leaving the editor, profile transitions, or page exit. Saves target the explicitly selected profile ID.
 
 ## 5. Testing

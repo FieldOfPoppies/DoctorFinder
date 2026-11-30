@@ -280,6 +280,15 @@ Tests are written before implementation. Names below are the intended test cases
 169. Before previewing, the panel explains that importing both statuses takes two imports and associates that hint with the status selector (FR-36).
 170. In a mixed source profile, the confirmation button names the current status and checked count. Unchecking rows updates the count; clearing the last check explains why the action is disabled, and checking a row re-enables it (FR-36).
 
+## Contact statuses (FR-37)
+
+- Select `Warteliste`, toggle `Selbst anrufen`, and confirm the row keeps both values after reload. Moving to another status hides and clears the checkbox. Each status filter shows only its matching rows; both waiting-list variants appear together.
+- Export the active list and parse it again: new statuses and the waiting-list checkbox round-trip.
+
+## Grouped statuses (FR-38)
+
+- Verify labels are in the requested order, filtering is still single-select, and clearing the status chip removes the filter. Load an old profile or CSV with `Follow-up` and verify `Offen` plus the original notes and times.
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
@@ -302,7 +311,7 @@ Tests are written before implementation. Names below are the intended test cases
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
-- With another active profile containing both `Abgelehnt` and `Sonstige erledigt` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
-- The `Status: Follow-up` filter shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and its chip clears back to `Alle`.
+- With another active profile containing both `Abgelehnt` and `Erledigt` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
+- Select `Termin vereinbart` and verify only matching rows show; clearing its status chip removes the status filter.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.
