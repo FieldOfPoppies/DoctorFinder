@@ -12,6 +12,7 @@ Use this skill to implement changes in small, verified iterations while keeping 
 ## Non-negotiable rules
 
 - Work in small, independently verifiable iterations.
+- Use a fresh Git branch for each iteration. Ask for confirmation before creating it.
 - If a request contains two or more features, finish the first feature completely before starting the second.
 - A feature is not finished until its tests, refactor, documentation, and verification pass.
 - Clarify material ambiguity before implementation; do not guess when behavior would change.
@@ -35,6 +36,13 @@ Use this skill to implement changes in small, verified iterations while keeping 
 - Complete the active slice through verification before touching code for the next one.
 - If the active slice is blocked, stop and ask rather than starting a later slice.
 - Do not combine unrelated features into one implementation, test batch, or commit.
+
+#### Confirm the branch before starting
+
+- In a new session, after the first user prompt for implementation work, check the current branch and ask whether to create a new branch before making edits.
+- After a successful push, ask whether to create a new branch for the next iteration. Before starting any additional iteration, ask even if the previous one was not pushed.
+- Name the current branch and propose a name for the new one. Wait for the user's answer before creating the branch or starting edits. If the user declines, pause unless they explicitly authorize continuing on the current branch for that iteration.
+- Follow-up prompts within the same iteration stay on its branch unless the user requests otherwise.
 
 ### 1. Analyze and research
 
