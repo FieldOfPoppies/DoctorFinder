@@ -303,6 +303,11 @@ Tests are written before implementation. Names below are the intended test cases
 177. From a mixed-status source, select `Nicht Erreicht` and confirm that the preview and saved import include only matching rows, retaining their status, notes and times (FR-34, FR-35).
 178. Close the panel via its close button or `Profil import` before and after previewing. Verify it collapses without saving or switching profiles, focus returns to `Profil import`, and reopening shows `Abgelehnt` with no preview (FR-41).
 
+## Status edits while filtered (FR-42)
+
+179. Under `Offen`, change a visible row to `Abgelehnt`. It keeps focus, stays editable through a sort, and saves a note. The `Offen` count reflects the saved status; unrelated declined rows stay hidden. Click `Offen` again to hide the edited row, then select `Abgelehnt` and verify both its status and note.
+180. Under a free-text search for `offen`, changing the only match to `Abgelehnt` leaves it visible until Enter reapplies the same query and shows the empty result.
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
