@@ -254,9 +254,9 @@ Tests are written before implementation. Names below are the intended test cases
 ## Iteration 30 — cross-profile declined import
 
 154. `BrowserStorage.loadProfile(id)` reads another profile's state without changing the active profile.
-155. `declinedImportCandidates` returns only source rows with status `declined`, including notes and effective times.
-156. `importDeclinedDoctors` fills only empty status, notes and times fields on matching target doctors.
-157. `importDeclinedDoctors` adds unknown doctors and applies status, notes and times to them.
+155. The declined preview returns only source rows with status `declined`, including notes and effective times.
+156. Declined import fills only empty status, notes and times fields on matching target doctors.
+157. Declined import adds unknown doctors and applies status, notes and times to them.
 158. The UI source selector lists other active profiles and excludes the active profile.
 159. The preview shows only `Abgelehnt` source rows with checked checkboxes.
 160. Unselecting a preview row excludes it from the applied import.
@@ -268,6 +268,17 @@ Tests are written before implementation. Names below are the intended test cases
 163. Importing unknown doctors appends them to the active PLZ list without replacing the previously loaded rows.
 164. After importing from another profile, the active PLZ table still shows every previously loaded row plus the imported additions.
 165. Creating a profile, fetching a PLZ list, then importing declined rows from another profile preserves the fetched rows and applies the import.
+
+## Iteration 32 — profile import status selection
+
+166. With mixed source statuses, switching from `Abgelehnt` to `Sonstige erledigt` replaces the checked preview rows; confirming imports only completed rows with their original status, notes and times (FR-34, FR-35).
+167. Switching to a status without matches clears prior rows, reports the selected status and disables confirmation; switching back restores the matching rows, and reopening defaults to `Abgelehnt` (FR-34).
+168. Confirmation skips a checked row if its source outcome no longer matches the selected status (FR-35).
+
+## Iteration 33 — communicate profile import scope
+
+169. Before previewing, the panel explains that importing both statuses takes two imports and associates that hint with the status selector (FR-36).
+170. In a mixed source profile, the confirmation button names the current status and checked count. Unchecking rows updates the count; clearing the last check explains why the action is disabled, and checking a row re-enables it (FR-36).
 
 ## CI merge gate acceptance
 
@@ -291,7 +302,7 @@ Tests are written before implementation. Names below are the intended test cases
 - Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
-- With another active profile containing `Abgelehnt` rows, `Profil import` previews only those rows; unselecting one skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
+- With another active profile containing both `Abgelehnt` and `Sonstige erledigt` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
 - The `Status: Follow-up` filter shows only rows with a scheduled callback, `Abgelehnt` rows stay out, and its chip clears back to `Alle`.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.

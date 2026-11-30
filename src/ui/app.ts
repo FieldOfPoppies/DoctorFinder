@@ -18,7 +18,11 @@ import {
 } from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
-import { declinedImportCandidates, importDeclinedDoctors } from '../domain/profileImport';
+import {
+  importProfileDoctors,
+  profileImportCandidates,
+  PROFILE_IMPORT_STATUSES,
+} from '../domain/profileImport';
 import { batchDoctorUpdates, mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
@@ -150,19 +154,26 @@ const template = `
   </header>
   <main class="page">
     <section class="profile-import-panel" hidden aria-labelledby="profile-import-heading">
-      <h2 id="profile-import-heading">Abgelehnte Einträge aus einem anderen Profil importieren</h2>
-      <p class="profile-import-hint">Es werden nur Einträge mit Status „Abgelehnt“ angezeigt. Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
+      <h2 id="profile-import-heading">Einträge aus einem anderen Profil importieren</h2>
+      <p id="profile-import-scope" class="profile-import-hint">Pro Import werden nur die angehakten Einträge des gewählten Status übernommen. Für beide Status sind zwei getrennte Importe nötig.</p>
+      <p class="profile-import-hint">Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
       <div class="profile-import-controls">
         <div class="field profile-import-field">
           <label for="profile-import-source">Quellprofil</label>
           <select id="profile-import-source" class="profile-import-source"></select>
         </div>
+        <div class="field profile-import-field">
+          <label for="profile-import-status">Status für den Import</label>
+          <select id="profile-import-status" class="profile-import-status" aria-describedby="profile-import-scope">
+            ${PROFILE_IMPORT_STATUSES.map((status) => `<option value="${status}">${OUTCOME_LABELS[status]}</option>`).join('')}
+          </select>
+        </div>
         <button type="button" class="btn-secondary profile-import-preview">Vorschau laden</button>
       </div>
       <div class="profile-import-preview-area" hidden>
-        <div class="profile-import-list" role="group" aria-label="Abgelehnte Einträge"></div>
+        <div class="profile-import-list" role="group" aria-label="Einträge in der Vorschau"></div>
         <div class="profile-import-actions">
-          <button type="button" class="btn-primary profile-import-confirm">Auswahl importieren</button>
+          <button type="button" class="btn-primary profile-import-confirm" disabled>Keine Einträge ausgewählt</button>
           <button type="button" class="btn-secondary profile-import-cancel">Abbrechen</button>
         </div>
       </div>
@@ -585,6 +596,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const profileImportOpenButton = root.querySelector<HTMLButtonElement>('.profile-import-open')!;
   const profileImportPanel = root.querySelector<HTMLElement>('.profile-import-panel')!;
   const profileImportSource = root.querySelector<HTMLSelectElement>('.profile-import-source')!;
+  const profileImportStatus = root.querySelector<HTMLSelectElement>('.profile-import-status')!;
   const profileImportPreviewButton = root.querySelector<HTMLButtonElement>('.profile-import-preview')!;
   const profileImportPreviewArea = root.querySelector<HTMLElement>('.profile-import-preview-area')!;
   const profileImportList = root.querySelector<HTMLElement>('.profile-import-list')!;
@@ -658,6 +670,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     closeProfileDeleteForm();
     profileCreateForm.hidden = true;
     renderProfileImportSources();
+    profileImportStatus.value = 'declined';
     profileImportPreviewArea.hidden = true;
     profileImportList.replaceChildren();
     profileImportPanel.hidden = false;
@@ -665,7 +678,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       setMessage('Kein anderes aktives Profil vorhanden.', true);
       return;
     }
-    setMessage('Quellprofil wählen und Vorschau laden.');
+    setMessage('Quellprofil und Status wählen und Vorschau laden.');
     profileImportSource.focus();
   }
 
@@ -683,15 +696,35 @@ export function mountApp(root: Element, deps: AppDeps): void {
     return source.state;
   }
 
+  const selectedImportStatus = () =>
+    PROFILE_IMPORT_STATUSES.find((value) => value === profileImportStatus.value);
+
+  function checkedImportIds(): string[] {
+    return Array.from(
+      profileImportList.querySelectorAll<HTMLInputElement>('.profile-import-checkbox:checked'),
+    ).flatMap((checkbox) => (checkbox.dataset.doctorId ? [checkbox.dataset.doctorId] : []));
+  }
+
+  function updateProfileImportAction(): void {
+    const status = selectedImportStatus();
+    const count = checkedImportIds().length;
+    profileImportConfirm.disabled = !status || count === 0;
+    profileImportConfirm.textContent = status && count
+      ? `${count} ${count === 1 ? 'Eintrag' : 'Einträge'} mit Status „${OUTCOME_LABELS[status]}“ importieren`
+      : 'Keine Einträge ausgewählt';
+  }
+
   function renderProfileImportPreview(): void {
     const source = loadImportSource();
-    if (!source) {
+    const status = selectedImportStatus();
+    if (!source || !status) {
       profileImportPreviewArea.hidden = true;
       profileImportList.replaceChildren();
       return;
     }
 
-    const candidates = declinedImportCandidates(source);
+    const candidates = profileImportCandidates(source, status);
+    const statusLabel = OUTCOME_LABELS[status];
     const rows = candidates.map((candidate) => {
       const label = document.createElement('label');
       label.className = 'profile-import-row';
@@ -707,24 +740,22 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return label;
     });
     profileImportList.replaceChildren(...rows);
+    updateProfileImportAction();
     profileImportPreviewArea.hidden = false;
     setMessage(
       candidates.length
-        ? `${candidates.length} abgelehnte ${candidates.length === 1 ? 'Zeile' : 'Zeilen'} in der Vorschau.`
-        : 'Keine abgelehnten Einträge im Quellprofil.',
+        ? `${candidates.length} ${candidates.length === 1 ? 'Eintrag' : 'Einträge'} mit Status „${statusLabel}“ in der Vorschau.`
+        : `Keine Einträge mit Status „${statusLabel}“ im Quellprofil.`,
     );
   }
 
   function confirmProfileImport(): void {
     const source = loadImportSource();
-    if (!source) return;
+    const status = selectedImportStatus();
+    if (!source || !status) return;
 
-    const ids = Array.from(
-      profileImportList.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'),
-    )
-      .filter((checkbox) => checkbox.checked)
-      .flatMap((checkbox) => (checkbox.dataset.doctorId ? [checkbox.dataset.doctorId] : []));
-    const result = importDeclinedDoctors(state, source, ids, activePlz);
+    const ids = checkedImportIds();
+    const result = importProfileDoctors(state, source, ids, status, activePlz);
     closeProfileImportPanel();
 
     if (result.imported === 0) {
@@ -1091,7 +1122,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   profileImportOpenButton.addEventListener('click', openProfileImportPanel);
   profileImportSource.addEventListener('change', renderProfileImportPreview);
+  profileImportStatus.addEventListener('change', renderProfileImportPreview);
   profileImportPreviewButton.addEventListener('click', renderProfileImportPreview);
+  profileImportList.addEventListener('change', updateProfileImportAction);
   profileImportConfirm.addEventListener('click', confirmProfileImport);
   profileImportCancel.addEventListener('click', () => {
     closeProfileImportPanel();

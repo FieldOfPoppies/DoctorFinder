@@ -1047,6 +1047,94 @@ describe('mountApp', () => {
     expect(checkboxes.every((checkbox) => checkbox.checked)).toBe(true);
   });
 
+  it('switches the preview and import to completed rows only', () => {
+    let anna = mergeRefresh(sourceImportState(), '04110', [
+      atAddress('done-1', 'Frau Fertig', '04110 Musterstraße'),
+      atAddress('done-2', 'Herr Fertig', '04110 Musterstraße'),
+      atAddress('followup-1', 'Frau Rückruf', '04110 Musterstraße'),
+    ]);
+    anna = updateEdits(anna, 'done-1', { outcome: 'otherDone', notes: 'Quellnotiz' });
+    anna = updateEdits(anna, 'done-2', { outcome: 'otherDone' });
+    anna = updateEdits(anna, 'followup-1', { outcome: 'followup' });
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { anna },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+
+    document.querySelector<HTMLButtonElement>('.profile-import-open')!.click();
+    const status = document.querySelector<HTMLSelectElement>('.profile-import-status')!;
+    const hint = document.getElementById(status.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent ?? '').toContain('Für beide Status sind zwei getrennte Importe nötig.');
+    document.querySelector<HTMLButtonElement>('.profile-import-preview')!.click();
+    const confirm = document.querySelector<HTMLButtonElement>('.profile-import-confirm')!;
+    expect(confirm.textContent).toBe('2 Einträge mit Status „Abgelehnt“ importieren');
+    expect(status.value).toBe('declined');
+    expect(Array.from(status.options, (option) => option.textContent)).toEqual([
+      'Abgelehnt', 'Sonstige erledigt',
+    ]);
+    status.value = 'otherDone';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    const rows = Array.from(document.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'));
+    expect(rows.map((row) => row.dataset.doctorId)).toEqual(['done-1', 'done-2']);
+    expect(rows.every((row) => row.checked)).toBe(true);
+    expect(confirm.textContent).toBe('2 Einträge mit Status „Sonstige erledigt“ importieren');
+    rows[1].click();
+    expect(confirm.textContent).toBe('1 Eintrag mit Status „Sonstige erledigt“ importieren');
+    rows[0].click();
+    expect(confirm.textContent).toBe('Keine Einträge ausgewählt');
+    expect(confirm.disabled).toBe(true);
+    rows[0].click();
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+
+    const imported = handle.storage.load().state;
+    expect(Object.keys(imported.doctors)).toEqual(['done-1']);
+    expect(imported.edits['done-1']).toMatchObject({
+      outcome: 'otherDone',
+      notes: 'Quellnotiz',
+      timesOverride: 'Mo 09:00',
+    });
+  });
+
+  it('clears the preview for a status without matches and restores the default on reopen', () => {
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { anna: sourceImportState() },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+    openProfileImport('anna');
+
+    const status = document.querySelector<HTMLSelectElement>('.profile-import-status')!;
+    const confirm = document.querySelector<HTMLButtonElement>('.profile-import-confirm')!;
+    const changeStatus = (value: string) => {
+      status.value = value;
+      status.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    changeStatus('otherDone');
+    expect(document.querySelectorAll('.profile-import-row')).toHaveLength(0);
+    expect(document.querySelector('.message')?.textContent).toContain('„Sonstige erledigt“');
+    expect(confirm.disabled).toBe(true);
+
+    changeStatus('declined');
+    expect(document.querySelectorAll('.profile-import-row')).toHaveLength(2);
+    expect(confirm.disabled).toBe(false);
+
+    changeStatus('otherDone');
+    document.querySelector<HTMLButtonElement>('.profile-import-cancel')!.click();
+    openProfileImport('anna');
+    expect(status.value).toBe('declined');
+    expect(handle.save).not.toHaveBeenCalled();
+  });
+
   it('imports selected declined rows and keeps the active profile', () => {
     const handle = createTestStorage({
       profiles: [
