@@ -961,6 +961,113 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
   });
 
+  it('keeps a status-edited row available for notes until the status filter is reapplied', () => {
+    const doctors = [doctor('edited', 'Praxis A'), doctor('declined', 'Praxis B')];
+    const state = stateWithOutcomes('01067', doctors, { declined: 'declined' });
+    const { save } = setup({}, createTestStorage({ state }));
+
+    const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
+    const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
+    open.click();
+    expect(names()).toEqual(['Praxis A']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.focus();
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Praxis A']);
+    expect(document.activeElement).toBe(document.querySelector('tbody .status'));
+    expect(save.mock.calls.at(-1)![0].edits.edited.outcome).toBe('declined');
+    expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
+    expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
+
+    document.querySelector<HTMLButtonElement>('.sort-button')!.click();
+    expect(names()).toEqual(['Praxis A']);
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
+    notes.focus();
+    notes.value = 'Praxis hat keine freien Plätze';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    notes.blur();
+
+    open.click();
+    expect(names()).toEqual([]);
+    declined.click();
+    expect(names()).toEqual(['Praxis A', 'Praxis B']);
+    expect(document.querySelector<HTMLTextAreaElement>('tbody tr[data-id="edited"] .notes')!.value)
+      .toBe(notes.value);
+    expect(save.mock.calls.at(-1)![0].edits.edited).toMatchObject({
+      outcome: 'declined', notes: notes.value,
+    });
+  });
+
+  it('reapplies unchanged free text on Enter after a status edit', () => {
+    const state = stateWith('01067', doctor('edited', 'Praxis A'));
+    setup({}, createTestStorage({ state }));
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    const applyText = () => filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    filter.value = 'offen';
+    applyText();
+    expect(names()).toEqual(['Praxis A']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis A']);
+    filter.dispatchEvent(new Event('blur'));
+    expect(names()).toEqual(['Praxis A']);
+
+    applyText();
+    expect(names()).toEqual([]);
+    expect(document.querySelector<HTMLElement>('.filter-status')!.hidden).toBe(false);
+  });
+
+  it('reapplies status edits while preserving or resetting the weekday as required', () => {
+    const doctors = [
+      doctor('edited', 'Praxis Offen', 'Montag 10:00-11:00'),
+      doctor('declined', 'Praxis Abgelehnt', 'Montag 09:00-10:00'),
+    ];
+    const state = stateWithOutcomes('01067', doctors, { declined: 'declined' });
+    setup({}, createTestStorage({ state }));
+
+    const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
+    const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    const chip = document.querySelector<HTMLElement>('.active-weekday-filter')!;
+    const feedback = document.querySelector<HTMLElement>('.weekday-reset[role="status"]');
+
+    open.click();
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis Offen']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.focus();
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis Offen']);
+    expect(document.activeElement).toBe(document.querySelector('tbody .status'));
+    expect(weekday.value).toBe('Montag');
+    expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
+
+    open.click();
+    expect(names()).toEqual([]);
+    expect(weekday.value).toBe('Montag');
+    expect(chip.hidden).toBe(false);
+
+    declined.click();
+    expect(weekday.value).toBe('');
+    expect(weekday.disabled).toBe(true);
+    expect(chip.hidden).toBe(true);
+    expect(feedback?.textContent).toBe('Wochentagsfilter zurückgesetzt für „Abgelehnt“.');
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Abgelehnt']);
+
+    open.click();
+    expect(weekday.disabled).toBe(false);
+    expect(weekday.value).toBe('');
+    expect(feedback?.textContent).toBe('');
+  });
+
   it('rejects an invalid PLZ without searching', async () => {
     const { search } = setup({});
     await submitPlz('abc');

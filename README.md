@@ -15,6 +15,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - The status filters group `Offen`, `Abgelehnt`, `Erledigt` separately from `Warteliste`, `Termin vereinbart`, `Nicht Erreicht`. On waiting-list rows, check `Selbst anrufen` if you need to call the practice. Old `Follow-up` entries appear under `Offen` with their notes and times intact.
+- Changing a row's status under a status or free-text filter keeps the row visible so you can still add notes. Click the active status filter again or press Enter in the free-text field to reapply the filters.
 - Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
 - Cross-profile import of `Abgelehnt`, `Erledigt` or `Nicht Erreicht` entries with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
 - Wrapping `Notizen` textarea and locally resizable table columns.
