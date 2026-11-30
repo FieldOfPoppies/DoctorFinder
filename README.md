@@ -91,7 +91,7 @@ Development follows `docs/test-plan.md`: one failing test at a time, then implem
 
 [CI](.github/workflows/ci.yml) runs on PRs targeting `main`. It installs the locked dependencies, runs the full test suite, and type-checks and builds the app.
 
-[Windows package](.github/workflows/windows-package.yml) runs on pushes to `main`, including merges. It tests the resulting commit before publishing `DoctorFinder-Windows.zip` as a release asset. In GitHub, open [**Code → Releases**](https://github.com/FieldOfPoppies/DoctorFinder/releases) and download the ZIP under **Assets**. Each release has a `windows-<run number>` tag pointing to the packaged commit. If packaging or publishing fails, inspect and rerun the failed workflow in **Actions**.
+[Windows package](.github/workflows/windows-package.yml) runs on pushes to `main`, including merges, that change `src/`, `server/`, `server.ts`, or `index.html`. Documentation-only, CI-only, and other changes outside those paths do not trigger a release. The workflow tests the resulting commit before publishing `DoctorFinder-Windows.zip` as a release asset. In GitHub, open [**Code → Releases**](https://github.com/FieldOfPoppies/DoctorFinder/releases) and download the ZIP under **Assets**. Each release has a `windows-<run number>` tag pointing to the packaged commit. If packaging or publishing fails, inspect and rerun the failed workflow in **Actions**.
 
 To set up the merge gate in GitHub:
 
@@ -101,7 +101,7 @@ To set up the merge gate in GitHub:
 
 If more than one person contributes, consider requiring a review for changes to the workflow, tests, and packaging code. A PR can change the code that produces its own green check.
 
-After merging the workflow PR, verify that the first `Windows package` run uploads the ZIP and that the extracted launcher works on Windows.
+After the next application source change lands on `main`, verify that the `Windows package` run uploads the ZIP and that the extracted launcher works on Windows.
 
 ## Historical snapshot generator
 

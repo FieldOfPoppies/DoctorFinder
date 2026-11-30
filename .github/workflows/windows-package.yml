@@ -3,6 +3,11 @@ name: Windows package
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'server/**'
+      - 'server.ts'
+      - 'index.html'
 
 permissions:
   contents: read
