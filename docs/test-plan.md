@@ -293,7 +293,8 @@ Tests are written before implementation. Names below are the intended test cases
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
 - CI-T2 (CI-1): On a test PR, intentionally fail a test or the production build. Confirm the required check fails and blocks merging once `main` is protected.
-- CI-T3 (CI-2): Merge a passing PR and confirm the `Windows package` run for the resulting `main` commit produces a downloadable ZIP. Verify the bundled launcher starts the app on Windows without a separate Node installation.
+- CI-T3 (CI-2): Merge a passing PR and confirm **Code → Releases** lists a published Windows release with `DoctorFinder-Windows.zip` under **Assets**. Verify the tag points to the `main` commit tested by the run and the bundled launcher starts the app on Windows without a separate Node installation. Rerun the successful workflow and confirm it does not create a duplicate release.
+- CI-T4 (CI-2): On a test repository, make packaging fail or omit the ZIP. Confirm the run fails and no published release is created for that run.
 
 ## Acceptance checks (manual)
 

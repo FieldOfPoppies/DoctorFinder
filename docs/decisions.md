@@ -295,3 +295,13 @@ Date: 2026-11-30. Status: accepted; supersedes the retention rule in ADR-029.
 Decision: remove `Follow-up` from the selectable statuses. Map legacy entries to `Offen` because the old value alone cannot identify one of the three new contact statuses. Keep `otherDone` stored as before and use `Erledigt` for its label. Present general and contact statuses in separate groups under one single-selection filter.
 
 Consequences: old profiles and CSVs still load with notes and times intact; old `Follow-up` entries can be classified manually using the new statuses.
+
+## ADR-031 — Publish Windows packages as GitHub Releases
+
+Date: 2026-11-30. Status: accepted; supersedes the artifact-only distribution in ADR-028.
+
+Context: Actions artifacts expire and do not appear under **Code → Releases**, where users look for Windows downloads.
+
+Decision: keep automatic packaging on `main` and publish the ZIP with [`gh release create`](https://cli.github.com/manual/gh_release_create), targeting the tested commit with a tag based on the workflow run number. The CLI uploads the ZIP before publishing. Keep PR CI read-only and grant release write access to the packaging job.
+
+Consequences: Windows packages are available as release assets and do not expire under Actions retention. Each successful run adds a release and tag; reruns reuse the tag and leave completed releases intact. Manually tagging versions would require an extra step to distribute the builds already produced on `main`.

@@ -91,7 +91,7 @@ Development follows `docs/test-plan.md`: one failing test at a time, then implem
 
 [CI](.github/workflows/ci.yml) runs on PRs targeting `main`. It installs the locked dependencies, runs the full test suite, and type-checks and builds the app.
 
-[Windows package](.github/workflows/windows-package.yml) runs on pushes to `main`, including merges. It tests the resulting commit before packaging and uploading `DoctorFinder-Windows.zip`. Download it from **Actions → Windows package → run → Artifacts**. Artifacts expire after 14 days. If packaging or upload fails, inspect and rerun the failed workflow; these failures do not affect the PR check.
+[Windows package](.github/workflows/windows-package.yml) runs on pushes to `main`, including merges. It tests the resulting commit before publishing `DoctorFinder-Windows.zip` as a release asset. In GitHub, open [**Code → Releases**](https://github.com/FieldOfPoppies/DoctorFinder/releases) and download the ZIP under **Assets**. Each release has a `windows-<run number>` tag pointing to the packaged commit. If packaging or publishing fails, inspect and rerun the failed workflow in **Actions**.
 
 To set up the merge gate in GitHub:
 
