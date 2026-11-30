@@ -447,7 +447,7 @@ describe('mountApp', () => {
     ['waitlist', 'Warteliste'],
     ['appointment', 'Termin vereinbart'],
   ] as const)(
-    'resets phone availability only when switching to the incompatible status %s', async (outcome, label) => {
+    'resets phone availability when only %s remains selected', async (outcome, label) => {
       const records = [
         doctor('kvs-1', 'Frau Montag', 'Montag 10:00-12:00 Uhr'),
         doctor('kvs-2', 'Herr Dienstag', 'Dienstag 11:00-12:00 Uhr'),
@@ -469,13 +469,19 @@ describe('mountApp', () => {
       expect(weekday.value).toBe('Montag');
       expect(chip.hidden).toBe(false);
 
-      status(outcome).focus();
       status(outcome).click();
+      expect(names()).toEqual(['Frau Montag', 'Herr Dienstag']);
+      expect(weekday.value).toBe('Montag');
+      expect(weekday.disabled).toBe(false);
+      status('none').click();
+      expect(weekday.value).toBe('Montag');
+      status('retry').focus();
+      status('retry').click();
       expect(weekday.value).toBe('');
       expect(weekday.disabled).toBe(true);
       expect(chip.hidden).toBe(true);
       expect(feedback?.textContent).toBe(`Wochentagsfilter zurückgesetzt für „${label}“.`);
-      expect(document.activeElement).toBe(status(outcome));
+      expect(document.activeElement).toBe(status('retry'));
       expect(document.querySelector('.times-sort-header')!.getAttribute('aria-sort')).toBe('none');
       expect(names()).toEqual(['Herr Dienstag']);
 
@@ -560,6 +566,7 @@ describe('mountApp', () => {
     weekday.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(names()).toEqual(['Frau Spaet']);
+    document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!.click();
     expect(document.querySelector<HTMLElement>('.clear-all-filters')!.hidden).toBe(false);
 
     document.querySelector<HTMLButtonElement>('.clear-all-filters')!.click();
@@ -903,6 +910,7 @@ describe('mountApp', () => {
       button.click();
       expect(names()).toEqual([name]);
       expect(button.textContent).toContain('1');
+      button.click();
     }
     setStatus('wait', 'retry');
     expect(save.mock.calls.at(-1)![0].edits.wait.waitlistCall).toBeUndefined();
@@ -961,6 +969,43 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
   });
 
+  it('combines status toggles with free text and clears the whole status selection from its chip', () => {
+    const doctors = [
+      doctor('open', 'Praxis Offen'), doctor('retry', 'Praxis Rückruf'),
+      doctor('other-open', 'Ambulanz Offen'), doctor('declined', 'Praxis Abgelehnt'),
+    ];
+    const state = stateWithOutcomes('01067', doctors, { retry: 'retry', declined: 'declined' });
+    setup({}, createTestStorage({ state }));
+
+    const open = document.querySelector<HTMLButtonElement>('[data-outcome="none"]')!;
+    const retry = document.querySelector<HTMLButtonElement>('[data-outcome="retry"]')!;
+    open.click();
+    retry.click();
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Rückruf', 'Ambulanz Offen']);
+    expect(open.getAttribute('aria-pressed')).toBe('true');
+    expect(retry.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.active-status-value')!.textContent).toBe('Offen, Nicht Erreicht');
+    expect(document.querySelector('.filter-announcement')!.textContent).toContain('Status: Offen, Nicht Erreicht');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = 'praxis';
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Rückruf']);
+
+    open.click();
+    expect(names()).toEqual(['Praxis Rückruf']);
+    expect(open.getAttribute('aria-pressed')).toBe('false');
+    retry.click();
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Rückruf', 'Praxis Abgelehnt']);
+
+    open.click();
+    retry.click();
+    document.querySelector<HTMLButtonElement>('.clear-status-filter')!.click();
+    expect(names()).toEqual(['Praxis Offen', 'Praxis Rückruf', 'Praxis Abgelehnt']);
+    expect(document.querySelectorAll('.status-filter [aria-pressed="true"]')).toHaveLength(0);
+    expect(document.querySelector<HTMLElement>('.active-status-filter')!.hidden).toBe(true);
+  });
+
   it('keeps a status-edited row available for notes until the status filter is reapplied', () => {
     const doctors = [doctor('edited', 'Praxis A'), doctor('declined', 'Praxis B')];
     const state = stateWithOutcomes('01067', doctors, { declined: 'declined' });
@@ -969,6 +1014,7 @@ describe('mountApp', () => {
     const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
     const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
     open.click();
+    document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!.click();
     expect(names()).toEqual(['Praxis A']);
 
     const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
@@ -1032,6 +1078,7 @@ describe('mountApp', () => {
 
     const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
     const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
+    const retry = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!;
     const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
     const chip = document.querySelector<HTMLElement>('.active-weekday-filter')!;
     const feedback = document.querySelector<HTMLElement>('.weekday-reset[role="status"]');
@@ -1050,12 +1097,14 @@ describe('mountApp', () => {
     expect(weekday.value).toBe('Montag');
     expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
 
-    open.click();
+    retry.click();
     expect(names()).toEqual([]);
     expect(weekday.value).toBe('Montag');
     expect(chip.hidden).toBe(false);
 
     declined.click();
+    open.click();
+    retry.click();
     expect(weekday.value).toBe('');
     expect(weekday.disabled).toBe(true);
     expect(chip.hidden).toBe(true);
