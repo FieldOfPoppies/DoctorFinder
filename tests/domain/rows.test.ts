@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makeRow, sortRows } from '../../src/domain/rows';
+import { makeRow, scoreCounts, sortRows } from '../../src/domain/rows';
 import type { DoctorRecord, UserEdits } from '../../src/domain/types';
 
 const record: DoctorRecord = {
@@ -57,6 +57,25 @@ describe('makeRow', () => {
       notes: 'Rückruf',
       done: false,
       outcome: 'appointment',
+    });
+  });
+});
+
+describe('scoreCounts', () => {
+  it('counts called, waiting-list, appointment and remaining doctors from row outcomes', () => {
+    const rows = [
+      makeRow(record, edits),
+      makeRow({ ...record, id: 'kvs-retry' }, { ...edits, outcome: 'retry' }),
+      makeRow({ ...record, id: 'kvs-waitlist' }, { ...edits, outcome: 'waitlist' }),
+      makeRow({ ...record, id: 'kvs-appointment' }, { ...edits, outcome: 'appointment' }),
+      makeRow({ ...record, id: 'kvs-declined' }, { ...edits, outcome: 'declined' }),
+    ];
+
+    expect(scoreCounts(rows)).toEqual({
+      called: 4,
+      waitlist: 1,
+      appointment: 1,
+      remaining: 2,
     });
   });
 });

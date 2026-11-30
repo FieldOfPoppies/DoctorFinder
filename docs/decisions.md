@@ -305,3 +305,23 @@ Context: Actions artifacts expire and do not appear under **Code → Releases**,
 Decision: keep automatic packaging on `main` and publish the ZIP with [`gh release create`](https://cli.github.com/manual/gh_release_create), targeting the tested commit with a tag based on the workflow run number. The CLI uploads the ZIP before publishing. Keep PR CI read-only and grant release write access to the packaging job.
 
 Consequences: Windows packages are available as release assets and do not expire under Actions retention. Each successful run adds a release and tag; reruns reuse the tag and leave completed releases intact. Manually tagging versions would require an extra step to distribute the builds already produced on `main`.
+
+## ADR-032 — Header score cards for call progress
+
+Date: 2026-11-30. Status: accepted; placement superseded by ADR-033.
+
+Context: the user wants a motivating score in the upper right corner with doctors called, waiting lists, appointments and the number of options still available as `Offen` plus `Nicht Erreicht`. "Called" was ambiguous. The user confirmed that every doctor no longer `Offen` counts as called, including `Nicht Erreicht`, and that all counts come from the active PLZ list. GOV.UK advises using dashboards for a few frequently revisited high-level indicators with a clear hierarchy; Fluent 2 and Material Design advise consistent card containers and prioritizing key information by position and visual weight.
+
+Decision: add a pure `scoreCounts(rows)` helper and four non-interactive, labelled cards in the top bar. `Angerufen` means `outcome !== 'none'`, `Wartelisten` means `waitlist`, `Termine` means `appointment`, and `Noch möglich` means `none` or `retry`. The cards ignore filters and sorting, show zeros without a list, and wrap on narrow viewports. The remaining-options card displays its definition.
+
+Consequences: `Nicht Erreicht` deliberately contributes to both called and remaining by user decision; the cards describe the active PLZ rather than all saved profiles. No new storage, dependency or filter behavior is introduced. Research: https://brand.design-system.service.gov.uk/data/dashboards , https://fluent2.microsoft.design/components/web/react/core/card/usage , https://m2.material.io/design/communication/data-visualization.html .
+
+## ADR-033 — Move score cards beside the query summary
+
+Date: 2026-11-30. Status: accepted; supersedes the top-bar placement in ADR-032.
+
+Context: after seeing the header cards, the user said they belong in the section below and should sit on the right side of that section's other content while the rest stays aligned left. The top bar is already dense with profile, import/export and navigation controls, so the score summary competes with actions there.
+
+Decision: place the same four-card list in the query-summary section. Wrap the breadcrumb, heading, description and PLZ form in a left-aligned content column, and align the score list to the right in a flex row with that column. On narrow viewports the cards move below the content; labels, values, definitions and count sources from ADR-032 are unchanged.
+
+Consequences: the score is still immediately visible without a search while no longer crowding the top bar. The query-summary section needs two-column responsive styling and DOM tests for placement; no state, persistence or count logic changes.

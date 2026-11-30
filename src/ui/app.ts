@@ -17,7 +17,7 @@ import {
   progressPercent,
   type SearchProgress,
 } from '../domain/searchProgress';
-import { makeRow, sortRows } from '../domain/rows';
+import { makeRow, scoreCounts, sortRows } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
 import {
   importProfileDoctors,
@@ -181,27 +181,48 @@ const template = `
       </div>
     </section>
     <section class="query-summary">
-      <div class="breadcrumb">
-        <span>frigg.kvs-sachsen.de/arztsuche</span><span aria-hidden="true">·</span>
-        <span>PLZ: <span class="active-plz">—</span></span><span aria-hidden="true">·</span>
-        <span>Umkreis: <span class="active-umkreis">[leer]</span></span><span aria-hidden="true">·</span>
-        <span>Fachgruppe: Psychotherapeut</span>
-      </div>
-      <h1>Psychotherapeuten <span class="title-plz"></span></h1>
-      <p class="summary-text">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
-      <form class="plz-form">
-        <div class="search-row">
-          <div class="field">
-            <label for="plz">Postleitzahl (PLZ)</label>
-            <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
-          </div>
-          <div class="field">
-            <label for="umkreis">Umkreis</label>
-            <select id="umkreis" name="umkreis">${umkreisOptions}</select>
-          </div>
-          <button type="submit">Suchen</button>
+      <div class="query-content">
+        <div class="breadcrumb">
+          <span>frigg.kvs-sachsen.de/arztsuche</span><span aria-hidden="true">·</span>
+          <span>PLZ: <span class="active-plz">—</span></span><span aria-hidden="true">·</span>
+          <span>Umkreis: <span class="active-umkreis">[leer]</span></span><span aria-hidden="true">·</span>
+          <span>Fachgruppe: Psychotherapeut</span>
         </div>
-      </form>
+        <h1>Psychotherapeuten <span class="title-plz"></span></h1>
+        <p class="summary-text">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
+        <form class="plz-form">
+          <div class="search-row">
+            <div class="field">
+              <label for="plz">Postleitzahl (PLZ)</label>
+              <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
+            </div>
+            <div class="field">
+              <label for="umkreis">Umkreis</label>
+              <select id="umkreis" name="umkreis">${umkreisOptions}</select>
+            </div>
+            <button type="submit">Suchen</button>
+          </div>
+        </form>
+      </div>
+      <ul class="score-cards" aria-label="Fortschritt">
+        <li class="score-card">
+          <span class="score-label">Angerufen</span>
+          <strong class="score-value score-called">0</strong>
+        </li>
+        <li class="score-card">
+          <span class="score-label">Wartelisten</span>
+          <strong class="score-value score-waitlist">0</strong>
+        </li>
+        <li class="score-card">
+          <span class="score-label">Termine</span>
+          <strong class="score-value score-appointment">0</strong>
+        </li>
+        <li class="score-card">
+          <span class="score-label">Noch möglich</span>
+          <strong class="score-value score-remaining">0</strong>
+          <span class="score-hint">Offen + Nicht Erreicht</span>
+        </li>
+      </ul>
     </section>
     <p class="message" role="status" aria-live="polite"></p>
     <section class="metrics" hidden>
@@ -603,6 +624,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
+  const scoreCalled = root.querySelector<HTMLElement>('.score-called')!;
+  const scoreWaitlist = root.querySelector<HTMLElement>('.score-waitlist')!;
+  const scoreAppointment = root.querySelector<HTMLElement>('.score-appointment')!;
+  const scoreRemaining = root.querySelector<HTMLElement>('.score-remaining')!;
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
   const progressSummary = root.querySelector<HTMLElement>('.progress-summary')!;
@@ -1069,6 +1094,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
       retry: 0,
     };
     for (const row of all) counts[row.outcome] += 1;
+    const scores = scoreCounts(all);
+    scoreCalled.textContent = String(scores.called);
+    scoreWaitlist.textContent = String(scores.waitlist);
+    scoreAppointment.textContent = String(scores.appointment);
+    scoreRemaining.textContent = String(scores.remaining);
 
     activePlzLabel.textContent = activePlz ?? '—';
     activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);

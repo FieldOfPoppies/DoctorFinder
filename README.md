@@ -1,6 +1,6 @@
 # DoctorFinder
 
-DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.21.
+DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sachsen and keeping notes, opening times and call outcome across searches. Status: v0.23.
 
 ## Features
 
@@ -15,6 +15,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - The status filters group `Offen`, `Abgelehnt`, `Erledigt` separately from `Warteliste`, `Termin vereinbart`, `Nicht Erreicht`. On waiting-list rows, check `Selbst anrufen` if you need to call the practice. Old `Follow-up` entries appear under `Offen` with their notes and times intact.
+- Score cards beside the query summary show `Angerufen`, `Wartelisten`, `Termine` and `Noch möglich` for the active PLZ list.
 - Changing a row's status under a status or free-text filter keeps the row visible so you can still add notes. Click the active status filter again or press Enter in the free-text field to reapply the filters.
 - Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
 - Cross-profile import of `Abgelehnt`, `Erledigt` or `Nicht Erreicht` entries with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
@@ -77,6 +78,8 @@ The table keeps the seven-column layout `Status`, `Notizen`, `Zeiten`, `Name`, `
 Free text, status and weekday are grouped in one labelled `Filter` panel that spans the table width, with three equal-width columns at wide viewports, a bold slightly larger `Filter` legend, and a single-column fallback on narrow screens. The free-text field applies on Enter or when focus leaves it rather than on every keystroke. A persistent summary below the panel shows `Keine aktiven Filter` or removable chips for every active filter, plus `Alle Filter löschen`; removing a chip clears its widget and filter state. Filters remain view-only and never affect exports.
 
 `Telefonische Erreichbarkeit` filters `Offen` and `Nicht Erreicht` by weekday. With no status selected, other statuses stay visible below the weekday-sorted matches. Selecting an incompatible status disables the weekday control and clears any selected day with an inline notice.
+
+The score cards to the right of the query summary count the active PLZ list regardless of filters and sorting. Breadcrumb, heading, description and PLZ form remain left-aligned. `Angerufen` counts every status except `Offen`, including `Nicht Erreicht`; `Noch möglich` counts `Offen` plus `Nicht Erreicht`, so a `Nicht Erreicht` row appears in both until its status changes.
 
 CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text, a `Status` column and all eight headers including `Phone`. Filters, weekday projection and sort modes affect rendering only; CSV is the only local backup export. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Status`, and adds unknown doctors to the active PLZ or the PLZ parsed from their address. Older exports can still be imported: `Follow-up` maps to `Offen`, `Sonstige erledigt` maps to `Erledigt`, and a checked `Erledigt` flag is used when `Status` is missing. Exports with a missing `Phone` header still import when their rows contain the phone value.
 

@@ -19,6 +19,24 @@ export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
   };
 }
 
+export interface ScoreCounts {
+  called: number;
+  waitlist: number;
+  appointment: number;
+  remaining: number;
+}
+
+export function scoreCounts(rows: readonly DoctorRow[]): ScoreCounts {
+  const counts: ScoreCounts = { called: 0, waitlist: 0, appointment: 0, remaining: 0 };
+  for (const row of rows) {
+    if (row.outcome !== 'none') counts.called += 1;
+    if (row.outcome === 'waitlist') counts.waitlist += 1;
+    if (row.outcome === 'appointment') counts.appointment += 1;
+    if (row.outcome === 'none' || row.outcome === 'retry') counts.remaining += 1;
+  }
+  return counts;
+}
+
 export function sortRows(
   rows: readonly DoctorRow[],
   mode: SortMode,
