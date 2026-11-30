@@ -289,6 +289,15 @@ Tests are written before implementation. Names below are the intended test cases
 
 - Verify labels are in the requested order, filtering is still single-select, and clearing the status chip removes the filter. Load an old profile or CSV with `Follow-up` and verify `Offen` plus the original notes and times.
 
+## Current Zeiten highlighting (FR-39)
+
+171. With a fixed summer date in Germany, only the current weekday's active time range is marked, even when a line includes other intervals. The highlight moves at the start/end boundaries without changing row order, focus or saved data.
+172. The existing text and weekday projections keep their displayed lines and matches; only a range that is both displayed and active is marked. Changing the editor's hours updates the highlight immediately.
+173. Manual: Confirm the marker lines up with the current time text in the editor and projected view, including when scrolling within an edited field.
+174. Manual: A line with multiple active ranges shows one green `(jetzt)` at the end, in both the editor and projected view. The label disappears once no ranges on that line are active and is absent from edited values and CSV export.
+175. At a range's end minute it dims and its label becomes `(vorbei)` if no other ranges for today on the line are active or upcoming. Mixed lines show `(jetzt)` while a range is active; another weekday's ranges stay undimmed. At midnight, statuses update for the new weekday (FR-40).
+176. Manual: A line marked `(vorbei)` is dimmed from the weekday through the end of the schedule text. In a mixed line only elapsed ranges are dimmed; active ranges have a green underline and no availability background fill (FR-39, FR-40).
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.

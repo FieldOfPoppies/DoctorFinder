@@ -250,6 +250,104 @@ const openProfileImport = (profileId: string): void => {
 const names = () =>
   Array.from(document.querySelectorAll('tbody tr .name')).map((cell) => cell.textContent?.trim());
 
+const currentTimes = () =>
+  Array.from(document.querySelectorAll('tbody .times-current'), (range) => range.textContent);
+
+it('highlights only the current German time range without interrupting editing', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-07-06T06:59:59Z')); // Monday, 08:59:59 CEST
+    const state = mergeRefresh(createEmptyState(), '01067', [
+      doctor('a', 'Frau Muster', 'Mo 9–10 Uhr und 14 bis 15 Uhr; Di 8-12'),
+      doctor('b', 'Herr Beispiel', 'Mo 10-11; 8-12; Mo 24:00-25:00'),
+    ]);
+    const { save } = setup({}, createTestStorage({ state }));
+    const editor = document.querySelector<HTMLTextAreaElement>('textarea.times')!;
+    editor.focus();
+    editor.setSelectionRange(3, 5);
+    expect(currentTimes()).toEqual([]);
+
+    vi.advanceTimersByTime(1000);
+    expect(currentTimes()).toEqual(['9–10']);
+
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    expect(currentTimes()).toEqual(['10-11']);
+    expect(names()).toEqual(['Frau Muster', 'Herr Beispiel']);
+    expect(document.activeElement).toBe(editor);
+    expect([editor.selectionStart, editor.selectionEnd]).toEqual([3, 5]);
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('dims only elapsed ranges today and labels a line when its last range ends', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-07-06T08:59:59Z')); // Monday, 10:59:59 CEST
+    const times = 'Mo 10-11; Mo 10-11 und 11:30-12; Di 8-9';
+    setup({}, createTestStorage({ state: stateWith('01067', doctor('a', 'Frau Muster', times)) }));
+    const matches = (selector: string) =>
+      Array.from(document.querySelectorAll(selector), (element) => element.textContent);
+    expect(matches('.times-past')).toEqual([]);
+
+    vi.advanceTimersByTime(1000);
+    expect(matches('.times-past')).toEqual(['10-11', '10-11']);
+    expect(matches('.times-past-label')).toEqual(['(vorbei)']);
+    expect(document.querySelector<HTMLTextAreaElement>('textarea.times')?.value)
+      .toBe('Mo 10-11\nMo 10-11 und 11:30-12\nDi 8-9');
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    vi.advanceTimersByTime(30 * 60 * 1000);
+    expect(currentTimes()).toEqual(['11:30-12']);
+    expect(matches('.times-now-label')).toEqual(['(jetzt)']);
+    expect(matches('.times-past-label')).toEqual(['(vorbei)']);
+
+    vi.advanceTimersByTime(30 * 60 * 1000);
+    expect(matches('.times-past')).toEqual(['10-11', '10-11', '11:30-12']);
+    expect(matches('.times-past-label')).toEqual(['(vorbei)', '(vorbei)']);
+
+    vi.setSystemTime(new Date('2026-07-06T21:59:00Z'));
+    vi.advanceTimersByTime(60 * 1000); // Tuesday midnight CEST
+    expect(matches('.times-past')).toEqual([]);
+    expect(matches('.times-past-label')).toEqual([]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('highlights displayed ranges in projections and follows edited hours', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-01-05T08:30:00Z')); // Monday, 09:30 CET
+    const state = stateWith('01067', doctor('a', 'Frau Muster', 'Mo-Fr 9-10; Mo 14-15'));
+    setup({}, createTestStorage({ state }));
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Dienstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(document.querySelector('.times-view')?.textContent).toBe('Mo-Fr 9-10');
+    expect(currentTimes()).toEqual([]);
+
+    weekday.value = 'Montag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.value = '9-10';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(document.querySelector('.times-view mark')?.textContent).toBe('9-10');
+    expect(currentTimes()).toEqual(['9-10']);
+
+    document.querySelector<HTMLButtonElement>('.edit-times')!.click();
+    const editor = document.querySelector<HTMLTextAreaElement>('textarea.times')!;
+    editor.value = '  Mo 8 Uhr bis 10 Uhr; Di 9-10\nMo 14-15';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(currentTimes()).toEqual(['8 Uhr bis 10']);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 async function exportedText(action: () => void): Promise<string> {
   let blob: Blob | undefined;
   const create = vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
