@@ -76,7 +76,7 @@ The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile
 
 Each iteration: write failing test → implement minimum → refactor → run `npm test` and `npm run build` → update docs if behaviour changed.
 
-PR CI uses a Windows job for install → test → build. The separate `main` workflow runs install → test → package → publish a GitHub Release, and the packager runs the type check and frontend build. Keep the Node versions in both workflows aligned with the runtime pinned in `scripts/package-windows.mjs`. See [ADR-028](decisions.md#adr-028--separate-pr-checks-from-windows-packaging) and [ADR-031](decisions.md#adr-031--publish-windows-packages-as-github-releases).
+PR CI uses a Windows job for install → test → build. On pushes to `main` that change an application source path (see [CI-2](spec.md#10-continuous-integration)), the separate release workflow runs install → test → package → publish a GitHub Release, and the packager runs the type check and frontend build. Keep the Node versions in both workflows aligned with the runtime pinned in `scripts/package-windows.mjs`. See [ADR-028](decisions.md#adr-028--separate-pr-checks-from-windows-packaging) and [ADR-031](decisions.md#adr-031--publish-windows-packages-as-github-releases).
 
 ## 6. Android path
 
