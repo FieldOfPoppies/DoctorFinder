@@ -916,6 +916,67 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Frau Offen', 'Herr Follow', 'Frau Abgelehnt']);
   });
 
+  it('keeps a status-edited row available for notes until the status filter is reapplied', () => {
+    const doctors = [doctor('edited', 'Praxis A'), doctor('declined', 'Praxis B')];
+    const state = stateWithOutcomes('01067', doctors, { declined: 'declined' });
+    const { save } = setup({}, createTestStorage({ state }));
+
+    const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
+    const declined = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="declined"]')!;
+    open.click();
+    expect(names()).toEqual(['Praxis A']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.focus();
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(names()).toEqual(['Praxis A']);
+    expect(document.activeElement).toBe(document.querySelector('tbody .status'));
+    expect(save.mock.calls.at(-1)![0].edits.edited.outcome).toBe('declined');
+    expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
+    expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
+
+    document.querySelector<HTMLButtonElement>('.sort-button')!.click();
+    expect(names()).toEqual(['Praxis A']);
+    const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
+    notes.focus();
+    notes.value = 'Praxis hat keine freien Plätze';
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+    notes.blur();
+
+    open.click();
+    expect(names()).toEqual([]);
+    declined.click();
+    expect(names()).toEqual(['Praxis A', 'Praxis B']);
+    expect(document.querySelector<HTMLTextAreaElement>('tbody tr[data-id="edited"] .notes')!.value)
+      .toBe(notes.value);
+    expect(save.mock.calls.at(-1)![0].edits.edited).toMatchObject({
+      outcome: 'declined', notes: notes.value,
+    });
+  });
+
+  it('reapplies unchanged free text on Enter after a status edit', () => {
+    const state = stateWith('01067', doctor('edited', 'Praxis A'));
+    setup({}, createTestStorage({ state }));
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    const applyText = () => filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    filter.value = 'offen';
+    applyText();
+    expect(names()).toEqual(['Praxis A']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.value = 'declined';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(names()).toEqual(['Praxis A']);
+    filter.dispatchEvent(new Event('blur'));
+    expect(names()).toEqual(['Praxis A']);
+
+    applyText();
+    expect(names()).toEqual([]);
+    expect(document.querySelector<HTMLElement>('.filter-status')!.hidden).toBe(false);
+  });
+
   it('rejects an invalid PLZ without searching', async () => {
     const { search } = setup({});
     await submitPlz('abc');

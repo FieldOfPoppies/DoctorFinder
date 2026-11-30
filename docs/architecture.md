@@ -33,6 +33,7 @@ src/main.ts        composition root
 10. On address rendering: `parseAddress` derives display lines, `mailto:` links, explicit external web links and an optional root-domain website from a non-public email domain. The raw `Adress` value stays unchanged for identity, search and CSV.
 11. The filter fieldset is a full-width block aligned with the table card; its three controls use equal-width, top-aligned grid columns that stack on narrow screens, its legend is visually emphasized, and no action buttons sit beside it. The shared page container widens to a `1600px` maximum and the table keeps an `80rem` minimum so all seven default columns fit on wide screens.
 12. On cross-profile import: `AppStorage.loadProfile(id)` reads a non-active profile state; `profileImportCandidates` filters the preview by the selected outcome from `PROFILE_IMPORT_STATUSES` (`declined`, `otherDone`, `retry`); `importProfileDoctors` rechecks that outcome on confirmation, matches by composite id, fills only empty target fields and appends unknown doctors to the target PLZ list without replacing existing rows. The UI persists changes once without switching profiles.
+13. The UI tracks temporarily visible status-edited rows by doctor ID. Rendering includes them alongside regular filter matches and computes status counts from current rows. Applying filters, completing a PLZ search, or switching profiles clears the temporary IDs; they are never persisted.
 
 ## 3. Source adapter
 

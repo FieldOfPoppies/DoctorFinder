@@ -636,6 +636,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let appliedText = '';
   let outcomeFilter: StatusFilterValue = 'all';
   let weekday: Weekday | null = null;
+  const statusEditedRows = new Set<string>();
   const expandedTimes = new Set<string>();
   let selectedUmkreis: string = DEFAULT_UMKREIS;
   let controller: AbortController | null = null;
@@ -807,14 +808,22 @@ export function mountApp(root: Element, deps: AppDeps): void {
     );
   }
 
-  function commitFilter(): void {
+  function reapplyFilters(): void {
+    statusEditedRows.clear();
+    render();
+  }
+
+  function commitFilter(reapply = false): void {
     const value = filterInput.value.trim();
     const nextFilter = value.toLocaleLowerCase();
-    if (value === appliedText && nextFilter === filter) return;
+    if (value === appliedText && nextFilter === filter) {
+      if (reapply && statusEditedRows.size > 0) reapplyFilters();
+      return;
+    }
     appliedText = value;
     filter = nextFilter;
     expandedTimes.clear();
-    render();
+    reapplyFilters();
   }
 
   function clearTextFilter(): void {
@@ -822,7 +831,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     appliedText = '';
     filter = '';
     expandedTimes.clear();
-    render();
+    reapplyFilters();
   }
 
   function clearWeekdayFilter(): void {
@@ -830,12 +839,12 @@ export function mountApp(root: Element, deps: AppDeps): void {
     weekday = null;
     expandedTimes.clear();
     if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
-    render();
+    reapplyFilters();
   }
 
   function clearStatusFilter(): void {
     outcomeFilter = 'all';
-    render();
+    reapplyFilters();
   }
 
   function clearAllFilters(): void {
@@ -847,7 +856,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     outcomeFilter = 'all';
     expandedTimes.clear();
     if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
-    render();
+    reapplyFilters();
   }
 
   function renderProfiles(value: ProfileCatalog): void {
@@ -877,6 +886,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     outcomeFilter = 'all';
     weekday = null;
     weekdaySelect.value = '';
+    statusEditedRows.clear();
     expandedTimes.clear();
     selectedUmkreis = DEFAULT_UMKREIS;
     umkreisSelect.value = DEFAULT_UMKREIS;
@@ -983,8 +993,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return entries;
     };
     const matching = all.filter(
-      (row) => matchesFilter(row, filter, outcomeFilter) &&
-        (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
+      (row) => statusEditedRows.has(row.id) || (
+        matchesFilter(row, filter, outcomeFilter) &&
+        (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday))
+      ),
     );
     const rows = sortRows(matching, sortMode, weekday, entriesFor);
     const counts: Record<Outcome, number> = {
@@ -1136,6 +1148,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     sortMode = 'source';
     weekday = null;
     weekdaySelect.value = '';
+    statusEditedRows.clear();
     expandedTimes.clear();
     persist();
     message.textContent = doctors.length
@@ -1269,12 +1282,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
   filterInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      commitFilter();
+      commitFilter(true);
     }
   });
-  filterInput.addEventListener('change', commitFilter);
-  filterInput.addEventListener('blur', commitFilter);
-  filterInput.addEventListener('search', commitFilter);
+  const commitChangedFilter = () => commitFilter();
+  filterInput.addEventListener('change', commitChangedFilter);
+  filterInput.addEventListener('blur', commitChangedFilter);
+  filterInput.addEventListener('search', commitChangedFilter);
   clearTextButton.addEventListener('click', clearTextFilter);
   clearAllButton.addEventListener('click', clearAllFilters);
 
@@ -1286,7 +1300,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       : sortMode === 'timeAsc' || sortMode === 'timeDesc'
         ? 'source'
         : sortMode;
-    render();
+    reapplyFilters();
   });
 
   clearWeekdayButton.addEventListener('click', clearWeekdayFilter);
@@ -1295,7 +1309,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     button.addEventListener('click', () => {
       const value = button.dataset.outcome as StatusFilterValue;
       outcomeFilter = value;
-      render();
+      reapplyFilters();
     });
   }
 
@@ -1373,6 +1387,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
     const outcome = isOutcome(control.value) ? control.value : 'none';
     const hadFocus = document.activeElement === control;
+    if (outcomeFilter !== 'all' || filter) statusEditedRows.add(id);
     state = updateEdits(state, id, { outcome });
     persist();
     render();
