@@ -24,6 +24,11 @@ export interface ZeitEntry {
   end: number;
 }
 
+export interface ZeitRange extends ZeitEntry {
+  offset: number;
+  length: number;
+}
+
 interface ParsedTimeRange {
   index: number;
   length: number;
@@ -52,7 +57,7 @@ const DAY_ALIASES: Record<string, Weekday> = {
 const DAY_PATTERN =
   /\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|die|di|mi|do|fr|sa|so)\b\.?/gi;
 
-const TIME_RANGE_PATTERN = /(\d{1,4}(?::\d{1,2})?)\s*-\s*(\d{1,4}(?::\d{1,2})?)/g;
+const TIME_RANGE_PATTERN = /(\d{1,4}(?::\d{1,2})?)\s*(?:uhr\s*)?(?:[-–—]|\bbis\b)\s*(\d{1,4}(?::\d{1,2})?)/gi;
 
 function normalize(value: string): string {
   return value
@@ -139,25 +144,24 @@ function parseWeekdayExpression(value: string): Weekday[] | null {
   return [...new Set(days)];
 }
 
-function parseLine(raw: string): ZeitEntry[] {
-  const normalized = normalize(raw);
-  const ranges = timeRanges(normalized);
+function parseLine(raw: string): ZeitRange[] {
+  const ranges = timeRanges(raw);
   if (ranges.length === 0) return [];
 
-  const entries: ZeitEntry[] = [];
+  const entries: ZeitRange[] = [];
   let previousDays: Weekday[] | null = null;
 
   for (let index = 0; index < ranges.length; index += 1) {
     const range = ranges[index]!;
     const previousRange = index > 0 ? ranges[index - 1]! : null;
     const from = previousRange ? previousRange.index + previousRange.length : 0;
-    const prefix = normalized.slice(from, range.index);
+    const prefix = raw.slice(from, range.index);
     const days: Weekday[] | null = parseWeekdayExpression(prefix) ?? previousDays;
     if (!days) continue;
 
     previousDays = days;
     for (const weekday of days) {
-      entries.push({ raw, weekday, start: range.start, end: range.end });
+      entries.push({ raw, weekday, start: range.start, end: range.end, offset: range.index, length: range.length });
     }
   }
 
@@ -172,6 +176,10 @@ export function splitZeiten(value: string): string[] {
 }
 
 export function parseZeiten(value: string): ZeitEntry[] {
+  return parseZeitenRanges(value).map(({ raw, weekday, start, end }) => ({ raw, weekday, start, end }));
+}
+
+export function parseZeitenRanges(value: string): ZeitRange[] {
   return splitZeiten(value).flatMap((raw) => parseLine(raw));
 }
 

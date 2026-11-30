@@ -10,7 +10,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.
 - Full-width `Filter` panel with equal, top-aligned columns for free text, status and weekday, plus an emphasized legend, active-filter chips and a clear-all action.
 - Wider table layout that shows all seven columns on wide screens.
-- `Zeiten` weekday filter, text highlighting and start-time sorting with a robust German parser for weekday names, aliases, ranges and compact times.
+- `Zeiten` highlights current availability with a green `(jetzt)` and dims time ranges that have already ended today. Lines with only elapsed ranges for today show `(vorbei)`. These indicators update automatically in German local time. The column also supports weekday filtering, text highlighting and start-time sorting.
 - `Adress` contact entries render as labelled `E-Mail:` and `Internet:` links; non-public email domains also become `Website:` links to their root domain, without changing stored data.
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.

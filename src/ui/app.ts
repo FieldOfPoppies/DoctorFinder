@@ -27,14 +27,15 @@ import { batchDoctorUpdates, mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
 import {
-  parseZeiten,
+  parseZeitenRanges,
   projectZeiten,
   splitZeiten,
   WEEKDAYS,
   type Weekday,
-  type ZeitEntry,
+  type ZeitRange,
 } from '../domain/zeiten';
 import type { AppStorage } from './storage';
+import { availabilityLayer, currentAvailabilityTime } from './timesAvailability';
 
 export interface AppDeps {
   source: DoctorSource;
@@ -94,7 +95,7 @@ const columnLabels: Record<ColumnKey, string> = {
 const defaultColumnWidths: Record<ColumnKey, number> = {
   status: 164,
   notes: 192,
-  times: 192,
+  times: 256,
   name: 192,
   address: 192,
   phone: 160,
@@ -340,10 +341,12 @@ interface TimesViewContext {
   filter: string;
   weekday: Weekday | null;
   expanded: Set<string>;
-  entriesFor?: (value: string) => readonly ZeitEntry[];
+  now: ReturnType<typeof currentAvailabilityTime>;
+  entriesFor?: (value: string) => readonly ZeitRange[];
 }
 
 const renderedTimes = new WeakMap<HTMLTableCellElement, string>();
+const updateAvailability = new WeakMap<HTMLTableCellElement, ReturnType<typeof availabilityLayer>['update']>();
 
 function normalizeTimes(value: string): string {
   return splitZeiten(value).join('; ');
@@ -384,15 +387,19 @@ function appendHighlighted(parent: HTMLElement, text: string, query: string): vo
 
 function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElement {
   const cell = document.createElement('td');
+  cell.className = 'times-cell';
   renderedTimes.set(cell, row.zeiten);
+  const entries = context.entriesFor?.(row.zeiten) ?? parseZeitenRanges(row.zeiten);
   const projection = projectZeiten(row.zeiten, {
     query: context.filter,
     weekday: context.weekday,
-    entries: context.weekday ? context.entriesFor?.(row.zeiten) : undefined,
+    entries,
   });
   const projected =
     Boolean(context.weekday) || (Boolean(context.filter) && Boolean(projection?.length));
   const expanded = context.expanded.has(row.id);
+  let content: HTMLElement;
+  let lines: string[];
 
   if (projected && !expanded) {
     const view = document.createElement('div');
@@ -407,10 +414,17 @@ function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElem
     } else {
       view.textContent = '—';
     }
-    cell.append(view);
+    content = view;
+    lines = projection ?? [];
   } else {
-    cell.append(timesTextarea(row));
+    const editor = timesTextarea(row);
+    content = editor;
+    lines = editor.value.split('\n');
   }
+  const availability = availabilityLayer(content, lines, entries, projected && !expanded ? context.weekday : null);
+  cell.append(availability.wrapper);
+  updateAvailability.set(cell, availability.update);
+  availability.update(context.now);
 
   if (projected) {
     const button = document.createElement('button');
@@ -930,13 +944,28 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
   }
 
+  let availabilityTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function scheduleAvailabilityUpdate(): void {
+    if (availabilityTimer !== undefined) clearTimeout(availabilityTimer);
+    availabilityTimer = undefined;
+    if (!root.contains(body) || !body.querySelector('.times-cell')) return;
+    availabilityTimer = setTimeout(() => {
+      const now = currentAvailabilityTime();
+      body.querySelectorAll<HTMLTableCellElement>('.times-cell').forEach((cell) => {
+        updateAvailability.get(cell)?.(now);
+      });
+      scheduleAvailabilityUpdate();
+    }, 60_000 - Date.now() % 60_000);
+  }
+
   function render(): void {
     const all = allRows();
-    const schedules = new Map<string, ZeitEntry[]>();
-    const entriesFor = (value: string): readonly ZeitEntry[] => {
+    const schedules = new Map<string, ZeitRange[]>();
+    const entriesFor = (value: string): readonly ZeitRange[] => {
       let entries = schedules.get(value);
       if (!entries) {
-        entries = parseZeiten(value);
+        entries = parseZeitenRanges(value);
         schedules.set(value, entries);
       }
       return entries;
@@ -1019,8 +1048,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
       'aria-sort',
       sortMode === 'timeAsc' ? 'ascending' : sortMode === 'timeDesc' ? 'descending' : 'none',
     );
-    const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor };
+    const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor, now: currentAvailabilityTime() };
     body.replaceChildren(...rows.map((row) => renderRow(row, timesContext)));
+    scheduleAvailabilityUpdate();
   }
 
   function saveState(): boolean {
@@ -1283,7 +1313,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       }
       return;
     }
-    const replacement = timesCell(row, { filter, weekday, expanded: expandedTimes });
+    const replacement = timesCell(row, { filter, weekday, expanded: expandedTimes, now: currentAvailabilityTime() });
     cell.replaceWith(replacement);
     if (hadFocus) replacement.querySelector<HTMLButtonElement>('.edit-times')?.focus();
   });
@@ -1302,6 +1332,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
       editText(id, { notes: editable.value });
     } else if (editable.classList.contains('times')) {
       editText(id, { timesOverride: normalizeTimes(editable.value) });
+      const cell = editable.closest('td');
+      if (cell) updateAvailability.get(cell)?.(currentAvailabilityTime());
     }
   });
 
