@@ -111,10 +111,21 @@ a {
   padding: 1rem;
 }
 
-.profile-import-panel h2 {
+.profile-import-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.profile-import-header h2 {
   margin: 0 0 0.25rem;
   color: #0f172a;
   font-size: 1rem;
+}
+
+.profile-import-close {
+  flex-shrink: 0;
 }
 
 .profile-import-hint {

@@ -2,7 +2,7 @@ import { plzFromAddress } from './plz';
 import { batchDoctorUpdates } from './state';
 import type { AppState, DoctorId, UserEdits } from './types';
 
-export const PROFILE_IMPORT_STATUSES = ['declined', 'otherDone'] as const;
+export const PROFILE_IMPORT_STATUSES = ['declined', 'otherDone', 'retry'] as const;
 export type ProfileImportStatus = (typeof PROFILE_IMPORT_STATUSES)[number];
 
 export interface ProfileImportCandidate {
