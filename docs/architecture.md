@@ -72,6 +72,8 @@ The profile catalog is stored at `doctorfinder.profiles.v1`; each active profile
 
 Each iteration: write failing test → implement minimum → refactor → run `npm test` and `npm run build` → update docs if behaviour changed.
 
+PR CI uses a Windows job for install → test → build. The separate `main` workflow runs install → test → package → upload, and the packager runs the type check and frontend build. Keep the Node versions in both workflows aligned with the runtime pinned in `scripts/package-windows.mjs`. See [ADR-028](decisions.md#adr-028--separate-pr-checks-from-windows-packaging) for the merge and distribution boundary.
+
 ## 6. Android path
 
 `dist/` contains only static assets, but search now needs the Express API, so a web host or WebView wrapper must also run `npm run start` or proxy `/api`. No Android-specific code is written yet. Saved lists and user edits remain in `localStorage` and stay usable when the server is offline.

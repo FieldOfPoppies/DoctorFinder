@@ -87,6 +87,22 @@ npm run build
 
 Development follows `docs/test-plan.md`: one failing test at a time, then implementation, then refactor.
 
+## CI and Windows downloads
+
+[CI](.github/workflows/ci.yml) runs on PRs targeting `main`. It installs the locked dependencies, runs the full test suite, and type-checks and builds the app.
+
+[Windows package](.github/workflows/windows-package.yml) runs on pushes to `main`, including merges. It tests the resulting commit before packaging and uploading `DoctorFinder-Windows.zip`. Download it from **Actions → Windows package → run → Artifacts**. Artifacts expire after 14 days. If packaging or upload fails, inspect and rerun the failed workflow; these failures do not affect the PR check.
+
+To set up the merge gate in GitHub:
+
+1. Open a PR containing the workflows and wait for `Test and build` to pass.
+2. In **Settings → Rules → Rulesets**, create an active branch ruleset targeting `main`. Enable **Require a pull request before merging** and **Require status checks to pass before merging**. Select `Test and build` from GitHub Actions. Enable **Require branches to be up to date before merging** so a check on an outdated branch cannot pass the gate. Leave the bypass list empty if the rule should also apply to maintainers.
+3. Optionally enable **Allow auto-merge** in **Settings → General → Pull Requests**. On each eligible PR, choose **Enable auto-merge** while checks or reviews are pending (or use `gh pr merge --auto --squash` if squash merging is enabled). GitHub merges once all requirements are met. The repository setting makes auto-merge available; it does not opt in every new PR.
+
+If more than one person contributes, consider requiring a review for changes to the workflow, tests, and packaging code. A PR can change the code that produces its own green check.
+
+After merging the workflow PR, verify that the first `Windows package` run uploads the ZIP and that the extracted launcher works on Windows.
+
 ## Historical snapshot generator
 
 The old snapshot generator shares the KVS client and is kept for historical data only; the bundled snapshot is not used at runtime.
