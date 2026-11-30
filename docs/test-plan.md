@@ -150,7 +150,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 17 — readable notes and adjustable columns
 
-90. The `Notizen` field is a wrapping two-row textarea with a wider minimum size.
+90. The `Notizen` field is a labelled, soft-wrapping textarea (see case 195 for sizing).
 91. Each table column has a labelled resize handle.
 92. Arrow keys on a handle change that column's width and the width survives later re-renders.
 
@@ -334,6 +334,10 @@ Tests are written before implementation. Names below are the intended test cases
 193. Select `Offen` and `Nicht Erreicht`: both buttons are pressed, both labels appear in the summary, and matching rows from either status appear subject to free text. Toggle either off without clearing the other, then toggle off the last status to remove the status restriction.
 194. With several statuses selected, clear the status chip to clear every selected status without removing other filters. `Alle Filter löschen` resets all status buttons as well as the other filters.
 
+## Auto-sizing notes (FR-20)
+
+195. Browser: load a saved multiline `Notizen` value with blank lines and a long unbroken word. Verify it fits the column and the full text is visible without a scrollbar or resize grip. Paste a longer note, then clear it and verify the textarea grows and shrinks back to one line without losing focus. Widen and narrow the column and verify the note refits each time.
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
@@ -355,7 +359,7 @@ Tests are written before implementation. Names below are the intended test cases
 - A combined line such as `Mo-Fr 8:00-9:00 und Die: 14:00-15:00` is projected once for `Dienstag`, wrapping ranges include the weekend, and time-only lines do not affect weekday filters.
 - With a filter active, CSV export still contains every doctor for that PLZ and the full `Zeiten` text.
 - Legacy data appears as the `Standard` profile; a newly created named profile starts empty; switching profiles restores the matching list; clicking `Löschen` only deletes after the exact profile name is typed, then selects another one and never reloads the trashed data.
-- Long `Notizen` wrap onto several readable lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
+- Long `Notizen` wrap and grow to show all lines; header handles can widen or narrow columns by mouse or arrow keys without changing exported data.
 - On Windows, double-clicking `start-doctorfinder.bat` builds, starts and opens the app; first run installs dependencies; failures keep the window visible.
 - `npm run package:windows` produces a zip with bundled runtime, production dependencies, built UI, portable launcher, German instructions and Node license; the recipient needs no Node/npm install.
 - With another active profile containing `Abgelehnt`, `Erledigt` and `Nicht Erreicht` rows, use the keyboard to switch between the statuses in `Profil import` and verify the preview never mixes them. Unselecting a row skips it, blank target fields are filled, unknown doctors are appended to the active PLZ list without replacing the loaded rows, and the active profile stays selected.
