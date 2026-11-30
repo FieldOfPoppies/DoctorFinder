@@ -151,3 +151,10 @@ A row shown in the table is `DoctorRecord + UserEdits`, with `zeiten = timesOver
 ## 9. Performance acceptance
 
 Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [performance review](performance-review.md).
+
+## 10. Continuous integration
+
+| ID | Acceptance criteria |
+| --- | --- |
+| CI-1 | Every pull request targeting `main` runs a clean, lockfile-based install, the full automated test suite, and the production build (including type checking) on Windows. The same required check runs for code and documentation changes, without packaging or uploading an artifact. |
+| CI-2 | Every push to `main` tests the resulting commit before building and uploading a downloadable `DoctorFinder-Windows.zip`. A failed build or missing/failed upload fails that run independently of the PR check. |

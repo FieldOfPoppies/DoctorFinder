@@ -269,6 +269,12 @@ Tests are written before implementation. Names below are the intended test cases
 164. After importing from another profile, the active PLZ table still shows every previously loaded row plus the imported additions.
 165. Creating a profile, fetching a PLZ list, then importing declined rows from another profile preserves the fetched rows and applies the import.
 
+## CI merge gate acceptance
+
+- CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
+- CI-T2 (CI-1): On a test PR, intentionally fail a test or the production build. Confirm the required check fails and blocks merging once `main` is protected.
+- CI-T3 (CI-2): Merge a passing PR and confirm the `Windows package` run for the resulting `main` commit produces a downloadable ZIP. Verify the bundled launcher starts the app on Windows without a separate Node installation.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.

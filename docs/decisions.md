@@ -269,3 +269,13 @@ Context: after importing declined rows, the active PLZ table showed only the imp
 Decision: keep `mergeRefresh` as the refresh replacement primitive for KVS searches. In `importDeclinedDoctors`, append unknown doctors by rebuilding the target PLZ list from its existing doctor ids plus the imported record before calling `mergeRefresh`. Each appended doctor is deduplicated by composite id, and the list `updatedAt` advances normally.
 
 Consequences: imports preserve the currently loaded list and can add several unknown rows in one operation. Fetching a PLZ still replaces stale rows with the current KVS result set. The helper is local to the import domain module, so the storage format and search behavior remain unchanged. Rejected alternatives were changing `mergeRefresh` globally (would break refresh semantics) and mutating `state.lists` directly (would bypass doctor/edit registry invariants).
+
+## ADR-028 — Separate PR checks from Windows packaging
+
+Date: 2026-11-30. Status: accepted.
+
+Context: protected `main` needs a required PR check, and Windows downloads should be built from the resulting `main` commit.
+
+Decision: run tests and the production build as one required PR check. On pushes to `main`, rerun tests on the exact commit before packaging and uploading its ZIP. Use [GitHub's built-in auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request) for per-PR opt-in rather than giving CI merge permissions.
+
+Consequences: the PR check is independent of runtime downloads and artifact uploads, unlike gating merges on packaging. Packaging-only failures can first surface after merge. Testing again on `main` costs runner time but verifies the commit being packaged. Downloads expire and do not create a GitHub Release.
