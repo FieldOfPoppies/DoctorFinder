@@ -17,7 +17,7 @@ src/ui/            DOM rendering and event wiring
 src/main.ts        composition root
 ```
 
-`src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, breadcrumb, metric strip, full-width filter panel, card-wrapped table) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
+`src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, query summary with breadcrumb and score cards, metric strip, full-width filter panel, card-wrapped table) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
 
 ## 2. Data flow
 

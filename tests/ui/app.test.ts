@@ -2049,3 +2049,110 @@ describe('mountApp', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 });
+
+describe('motivation score cards (FR-45)', () => {
+  const cardValues = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('.score-cards .score-value')).map(
+      (value) => value.textContent,
+    );
+
+  it('shows labelled query-summary cards for active-PLZ counts and ignores filters', () => {
+    const doctors = [
+      doctor('open', 'Frau Offen'),
+      doctor('retry', 'Herr Nicht Erreicht'),
+      doctor('waitlist', 'Frau Warteliste'),
+      doctor('appointment', 'Herr Termin'),
+      doctor('done', 'Frau Erledigt'),
+    ];
+    const state = stateWithOutcomes('01067', doctors, {
+      retry: 'retry',
+      waitlist: 'waitlist',
+      appointment: 'appointment',
+      done: 'otherDone',
+    });
+    setup({ '01067': doctors }, createTestStorage({ state }));
+
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>('.query-summary > .score-cards > .score-card'),
+    );
+    const queryContent = document.querySelector<HTMLElement>('.query-summary > .query-content');
+    const labels = () => cards.map((card) => card.querySelector('.score-label')?.textContent);
+
+    expect(document.querySelector('.topbar-inner .score-cards')).toBeNull();
+    expect(queryContent?.querySelector('.breadcrumb')).not.toBeNull();
+    expect(queryContent?.querySelector('h1')).not.toBeNull();
+    expect(queryContent?.querySelector('.summary-text')).not.toBeNull();
+    expect(queryContent?.querySelector('.plz-form')).not.toBeNull();
+    expect(document.querySelector('.score-cards')?.getAttribute('aria-label')).toBe('Fortschritt');
+    expect(cards).toHaveLength(4);
+    expect(labels()).toEqual(['Angerufen', 'Wartelisten', 'Termine', 'Noch möglich']);
+    expect(cardValues()).toEqual(['4', '1', '1', '2']);
+    expect(cards[3].textContent).toContain('Offen + Nicht Erreicht');
+
+    document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="waitlist"]')!.click();
+    expect(cardValues()).toEqual(['4', '1', '1', '2']);
+  });
+
+  it('updates the score cards after a row status edit', () => {
+    setup({}, createTestStorage({ state: stateWith('01067', doctor('edited', 'Praxis A')) }));
+    expect(cardValues()).toEqual(['0', '0', '0', '1']);
+
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.value = 'waitlist';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(cardValues()).toEqual(['1', '1', '0', '0']);
+  });
+
+  it('uses the newly searched PLZ counts', async () => {
+    const first = doctor('first', 'Frau Offen');
+    const waitlist = doctor('waitlist', 'Frau Warteliste');
+    const appointment = doctor('appointment', 'Herr Termin');
+    let state = mergeRefresh(createEmptyState(), '01067', [first]);
+    state = mergeRefresh(state, '04109', [waitlist, appointment]);
+    state = updateEdits(state, waitlist.id, { outcome: 'waitlist' });
+    state = updateEdits(state, appointment.id, { outcome: 'appointment' });
+    setup(
+      { '01067': [first], '04109': [waitlist, appointment] },
+      createTestStorage({ state }),
+    );
+    expect(cardValues()).toEqual(['0', '0', '0', '1']);
+
+    await submitPlz('01067');
+    expect(cardValues()).toEqual(['0', '0', '0', '1']);
+
+    await submitPlz('04109');
+    expect(cardValues()).toEqual(['2', '1', '1', '0']);
+  });
+
+  it('recomputes after a CSV import and a profile switch', async () => {
+    const sourceRecord = doctor('unused', 'Frau Import');
+    const record = { ...sourceRecord, id: doctorId(sourceRecord) };
+    const standardState = stateWith('01067', record);
+    const annaState = stateWithOutcomes(
+      '04109',
+      [doctor('anna', 'Herr Anna')],
+      { anna: 'retry' },
+    );
+    const handle = createTestStorage({
+      profiles: [
+        { id: 'standard', name: 'Standard' },
+        { id: 'anna', name: 'Anna' },
+      ],
+      states: { standard: standardState, anna: annaState },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+    expect(cardValues()).toEqual(['0', '0', '0', '1']);
+
+    await importCsvText(
+      `${csvHeader}\n${csvRow('', record.name, record.address, record.phone, 'waitlist')}`,
+    );
+    expect(cardValues()).toEqual(['1', '1', '0', '0']);
+
+    const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    select.value = 'anna';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(cardValues()).toEqual(['1', '0', '0', '1']);
+  });
+});

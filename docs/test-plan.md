@@ -321,6 +321,14 @@ Tests are written before implementation. Names below are the intended test cases
 186. Selecting another weekday or clearing the filter removes the priority grouping and restores the normal time or source order (FR-43, FR-44).
 187. At a minute boundary or after editing hours, rows enter or leave the current group without replacing cells, changing focus/selection in an open editor, saving data, or changing filter chips (FR-39, FR-44).
 
+## Motivation score cards (FR-45)
+
+188. `scoreCounts` counts every non-`Offen` row as called, `Warteliste` rows as waiting lists, `Termin vereinbart` rows as appointments, and `Offen` plus `Nicht Erreicht` rows as remaining; a `Nicht Erreicht` row appears in both called and remaining.
+189. The query-summary section renders a labelled four-card list to the right of its left-aligned content with German labels and numeric values; an empty active PLZ list shows four zeros.
+190. Changing a visible row's status updates the score cards immediately without applying filters, changing row visibility or saving data twice (FR-42, FR-45).
+191. Searching another PLZ, importing doctors and switching profiles recompute the score cards from the active PLZ list only.
+192. Manual: at wide widths the four score cards remain in one row on the right of the query summary while breadcrumb, heading, description and PLZ form stay left; at narrow widths the cards move below that content without covering it. Keyboard and screen-reader users can read each label and value in order.
+
 ## CI merge gate acceptance
 
 - CI-T1 (CI-1): Open a PR against `main`, including a docs-only change. Confirm `Test and build` runs and succeeds without uploading an artifact.
