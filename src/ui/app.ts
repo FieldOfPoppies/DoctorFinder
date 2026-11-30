@@ -353,13 +353,26 @@ function addressCell(value: string): HTMLTableCellElement {
 
 function notesCell(value: string, label: string): HTMLTableCellElement {
   const cell = document.createElement('td');
+  const editor = document.createElement('div');
+  editor.className = 'notes-editor';
   const notes = document.createElement('textarea');
   notes.className = 'notes';
-  notes.rows = 2;
+  notes.rows = 1;
   notes.wrap = 'soft';
   notes.value = value;
   notes.setAttribute('aria-label', label);
-  cell.append(notes);
+
+  const sizer = document.createElement('span');
+  sizer.className = 'notes-sizer';
+  sizer.setAttribute('aria-hidden', 'true');
+  const syncSize = () => {
+    // Keep the final line measurable even when the note ends with a newline.
+    sizer.textContent = `${notes.value}\u200b`;
+  };
+  syncSize();
+  notes.addEventListener('input', syncSize);
+  editor.append(sizer, notes);
+  cell.append(editor);
   return cell;
 }
 

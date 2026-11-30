@@ -586,14 +586,14 @@ describe('mountApp', () => {
     );
   });
 
-  it('renders Notizen as a wrapping textarea', async () => {
+  it('renders Notizen as a labelled wrapping textarea', async () => {
     setup({ '01067': [doctor('kvs-1', 'Frau Muster')] });
     await submitPlz('01067');
 
     const notes = document.querySelector<HTMLTextAreaElement>('tbody .notes')!;
     expect(notes.tagName).toBe('TEXTAREA');
     expect(notes.wrap).toBe('soft');
-    expect(Number(notes.rows)).toBe(2);
+    expect(notes.getAttribute('aria-label')).toBe('Notizen: Frau Muster');
   });
 
   it('renders mail and internet entries as labelled links', async () => {
