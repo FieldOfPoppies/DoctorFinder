@@ -49,7 +49,7 @@ describe('mergeRefresh', () => {
     state = updateEdits(state, 'kvs-1', {
       notes: 'Rückruf',
       timesOverride: 'Fr 14:00',
-      outcome: 'followup',
+      outcome: 'appointment',
     });
 
     const updatedRecord = { ...doctorA, sourceTimes: 'Neue Zeiten' };
@@ -59,8 +59,8 @@ describe('mergeRefresh', () => {
     expect(state.edits['kvs-1']).toEqual({
       notes: 'Rückruf',
       timesOverride: 'Fr 14:00',
-      outcome: 'followup',
-      done: true,
+      outcome: 'appointment',
+      done: false,
     });
     expect(state.lists['01067'].updatedAt).toBe(later);
   });
@@ -103,8 +103,8 @@ describe('updateEdits', () => {
 
   it('syncs done when an outcome changes', () => {
     let state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
-    state = updateEdits(state, 'kvs-1', { outcome: 'followup' });
-    expect(state.edits['kvs-1']).toMatchObject({ outcome: 'followup', done: true });
+    state = updateEdits(state, 'kvs-1', { outcome: 'otherDone' });
+    expect(state.edits['kvs-1']).toMatchObject({ outcome: 'otherDone', done: true });
 
     state = updateEdits(state, 'kvs-1', { outcome: 'none' });
     expect(state.edits['kvs-1']).toMatchObject({ outcome: 'none', done: false });
@@ -133,6 +133,18 @@ describe('updateEdits', () => {
 });
 
 describe('parseState', () => {
+  it('loads legacy Follow-up as open without losing notes or times', () => {
+    const state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
+    const raw = JSON.stringify({ ...state, edits: {
+      'kvs-1': { outcome: 'followup', done: true, notes: 'Rückruf', timesOverride: 'Fr 14:00' },
+    } });
+    const result = parseState(raw);
+    expect(result.valid).toBe(true);
+    expect(result.state.edits['kvs-1']).toEqual({
+      outcome: 'none', done: false, notes: 'Rückruf', timesOverride: 'Fr 14:00',
+    });
+  });
+
   it('reads a version 2 state', () => {
     const state = mergeRefresh(createEmptyState(), '01067', [doctorA], now);
     expect(parseState(JSON.stringify(state))).toEqual({ state, valid: true });

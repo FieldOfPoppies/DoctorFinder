@@ -1,4 +1,4 @@
-import { doneForOutcome, isOutcome, outcomeFromDone } from './outcome';
+import { doneForOutcome, outcomeFromDone, storedOutcome } from './outcome';
 import type {
   AppState,
   DoctorId,
@@ -60,12 +60,10 @@ export function updateEdits(
 function patchedEdits(previous: UserEdits | undefined, patch: Partial<UserEdits>): UserEdits {
   const base = previous ?? createEdits();
   const merged = { ...base, ...patch };
-  const outcome =
-    patch.outcome !== undefined ? patch.outcome : outcomeFromDone(merged.done, base.outcome);
-  merged.outcome = outcome;
-  merged.done = doneForOutcome(outcome);
-
-  return merged;
+  if (patch.done !== undefined && patch.outcome === undefined) {
+    merged.outcome = outcomeFromDone(patch.done, base.outcome);
+  }
+  return normalizeEdits(merged);
 }
 
 interface DoctorBatch {
@@ -141,8 +139,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function normalizeEdits(edits: UserEdits): UserEdits {
-  const outcome = isOutcome(edits.outcome) ? edits.outcome : outcomeFromDone(edits.done);
-  return { ...edits, outcome, done: doneForOutcome(outcome) };
+  const outcome = storedOutcome(edits.outcome) ?? outcomeFromDone(edits.done);
+  const { waitlistCall, ...fields } = edits;
+  return { ...fields, outcome, done: doneForOutcome(outcome),
+    ...(outcome === 'waitlist' && waitlistCall === true ? { waitlistCall } : {}) };
 }
 
 function withNormalizedOutcomes(state: AppState): AppState {
@@ -173,7 +173,7 @@ function isUserEdits(value: unknown): value is UserEdits {
     typeof value.notes === 'string' &&
     (value.timesOverride === null || typeof value.timesOverride === 'string') &&
     typeof value.done === 'boolean' &&
-    (value.outcome === undefined || isOutcome(value.outcome))
+    (value.outcome === undefined || storedOutcome(value.outcome) !== undefined)
   );
 }
 
@@ -235,19 +235,20 @@ function isAppStateV2(value: Record<string, unknown>): boolean {
 }
 
 function mergeEdits(previous: UserEdits | undefined, incoming: UserEdits): UserEdits {
-  const previousOutcome = isOutcome(previous?.outcome) ? previous.outcome : undefined;
-  const incomingOutcome = isOutcome(incoming.outcome) ? incoming.outcome : undefined;
+  const previousOutcome = storedOutcome(previous?.outcome);
+  const incomingOutcome = storedOutcome(incoming.outcome);
   const outcome =
     previousOutcome && previousOutcome !== 'none'
       ? previousOutcome
       : (incomingOutcome ?? outcomeFromDone(incoming.done));
 
-  return {
+  return normalizeEdits({
     notes: previous?.notes || incoming.notes,
     timesOverride: previous?.timesOverride ?? incoming.timesOverride,
     done: doneForOutcome(outcome),
     outcome,
-  };
+    waitlistCall: previousOutcome && previousOutcome !== 'none' ? previous?.waitlistCall : incoming.waitlistCall,
+  });
 }
 
 function migrateV1(value: Record<string, unknown>): AppState | null {

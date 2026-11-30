@@ -1,9 +1,9 @@
-import { doneForOutcome, isOutcome, outcomeFromDone } from './outcome';
+import { doneForOutcome, outcomeFromDone, storedOutcome } from './outcome';
 import type { DoctorRecord, DoctorRow, SortMode, UserEdits } from './types';
 import { zeitenSortKey, type Weekday, type ZeitEntry } from './zeiten';
 
 export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
-  const outcome = isOutcome(edits.outcome) ? edits.outcome : outcomeFromDone(edits.done);
+  const outcome = storedOutcome(edits.outcome) ?? outcomeFromDone(edits.done);
 
   return {
     id: record.id,
@@ -15,6 +15,7 @@ export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
     notes: edits.notes,
     done: doneForOutcome(outcome),
     outcome,
+    ...(outcome === 'waitlist' && edits.waitlistCall === true ? { waitlistCall: true } : {}),
   };
 }
 

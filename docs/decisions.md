@@ -279,3 +279,19 @@ Context: protected `main` needs a required PR check, and Windows downloads shoul
 Decision: run tests and the production build as one required PR check. On pushes to `main`, rerun tests on the exact commit before packaging and uploading its ZIP. Use [GitHub's built-in auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request) for per-PR opt-in rather than giving CI merge permissions.
 
 Consequences: the PR check is independent of runtime downloads and artifact uploads, unlike gating merges on packaging. Packaging-only failures can first surface after merge. Testing again on `main` costs runner time but verifies the commit being packaged. Downloads expire and do not create a GitHub Release.
+
+## ADR-029 — Add concrete contact statuses to the existing list
+
+Date: 2026-11-30. Status: accepted; extends ADR-018.
+
+Decision: use three explicit, filterable statuses for waiting-list entries, booked consultations and retries. Keep the waiting-list call as a flag instead of a second waiting-list status, so both cases can be filtered together. Keep existing `Follow-up` entries as stored rather than guessing which of the new statuses applies.
+
+Consequences: the existing selector and filters gain three options. The `Selbst anrufen` flag only applies to waiting-list rows and round-trips through the existing CSV status column. All three statuses remain active for done sorting.
+
+## ADR-030 — Remove legacy Follow-up and group status filters
+
+Date: 2026-11-30. Status: accepted; supersedes the retention rule in ADR-029.
+
+Decision: remove `Follow-up` from the selectable statuses. Map legacy entries to `Offen` because the old value alone cannot identify one of the three new contact statuses. Keep `otherDone` stored as before and use `Erledigt` for its label. Present general and contact statuses in separate groups under one single-selection filter.
+
+Consequences: old profiles and CSVs still load with notes and times intact; old `Follow-up` entries can be classified manually using the new statuses.

@@ -1,37 +1,51 @@
-export const OUTCOMES = ['none', 'otherDone', 'declined', 'followup'] as const;
+export const OUTCOMES = ['none', 'declined', 'otherDone', 'waitlist', 'appointment', 'retry'] as const;
 
 export type Outcome = (typeof OUTCOMES)[number];
 
 export const OUTCOME_LABELS: Record<Outcome, string> = {
   none: 'Offen',
-  otherDone: 'Sonstige erledigt',
+  otherDone: 'Erledigt',
   declined: 'Abgelehnt',
-  followup: 'Follow-up',
+  waitlist: 'Warteliste',
+  appointment: 'Termin vereinbart',
+  retry: 'Nicht Erreicht',
 };
 
 const OUTCOME_CSV_VALUES: Record<Outcome, string> = {
   none: 'offen',
-  otherDone: 'sonstige erledigt',
+  otherDone: OUTCOME_LABELS.otherDone,
   declined: 'abgelehnt',
-  followup: 'Follow-up',
+  waitlist: OUTCOME_LABELS.waitlist,
+  appointment: OUTCOME_LABELS.appointment,
+  retry: OUTCOME_LABELS.retry,
 };
+
+const WAITLIST_CALL_CSV_VALUE = 'Warteliste (selbst anrufen)';
 
 export function isOutcome(value: unknown): value is Outcome {
   return typeof value === 'string' && (OUTCOMES as readonly string[]).includes(value);
 }
 
+export function storedOutcome(value: unknown): Outcome | undefined {
+  return isOutcome(value) ? value : value === 'followup' ? 'none' : undefined;
+}
+
 export function doneForOutcome(outcome: Outcome): boolean {
-  return outcome !== 'none';
+  return outcome === 'otherDone' || outcome === 'declined';
 }
 
 export function outcomeFromDone(done: boolean, previous?: Outcome): Outcome {
   if (!done) return 'none';
-  if (previous && previous !== 'none') return previous;
+  if (previous && doneForOutcome(previous)) return previous;
   return 'otherDone';
 }
 
-export function outcomeCsvValue(outcome: Outcome): string {
-  return OUTCOME_CSV_VALUES[outcome];
+export function outcomeCsvValue(outcome: Outcome, waitlistCall = false): string {
+  return outcome === 'waitlist' && waitlistCall ? WAITLIST_CALL_CSV_VALUE : OUTCOME_CSV_VALUES[outcome];
+}
+
+export function parseWaitlistCall(raw: string | undefined): boolean {
+  return raw?.trim().toLocaleLowerCase('de-DE') === WAITLIST_CALL_CSV_VALUE.toLocaleLowerCase('de-DE');
 }
 
 export function parseOutcome(raw: string | undefined, done: boolean): Outcome {
@@ -43,6 +57,7 @@ export function parseOutcome(raw: string | undefined, done: boolean): Outcome {
     case 'open':
       return 'none';
     case 'otherdone':
+    case 'erledigt':
     case 'sonstige erledigt':
     case 'sonstig':
       return 'otherDone';
@@ -53,7 +68,18 @@ export function parseOutcome(raw: string | undefined, done: boolean): Outcome {
     case 'follow-up':
     case 'termin':
     case 'zusage':
-      return 'followup';
+      return 'none';
+    case 'waitlist':
+    case 'warteliste':
+    case 'warteliste (selbst anrufen)':
+      return 'waitlist';
+    case 'appointment':
+    case 'termin vereinbart':
+      return 'appointment';
+    case 'retry':
+    case 'nicht erreicht':
+    case 'erneut anrufen':
+      return 'retry';
     default:
       return done ? 'otherDone' : 'none';
   }

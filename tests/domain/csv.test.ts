@@ -30,7 +30,7 @@ describe('parseDoctorCsv', () => {
     ].join('\n');
 
     const rows = parseDoctorCsv(csv);
-    expect(rows[0]).toMatchObject({ status: 'followup', done: true });
+    expect(rows[0]).toMatchObject({ status: 'none', done: false, notes: 'Termin' });
     expect(rows[1]).toMatchObject({ status: 'otherDone', done: true });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { declinedImportCandidates, importDeclinedDoctors } from '../../src/domain/profileImport';
+import { importProfileDoctors, profileImportCandidates } from '../../src/domain/profileImport';
 import { createEmptyState, mergeRefresh, updateEdits } from '../../src/domain/state';
 import type { DoctorRecord } from '../../src/domain/types';
 
@@ -24,7 +24,7 @@ describe('cross-profile declined import', () => {
     for (const id of ['a', 'b', 'c']) source = updateEdits(source, id, { outcome: 'declined' });
     const timestamp = vi.spyOn(Date.prototype, 'toISOString');
     try {
-      const { state, added } = importDeclinedDoctors(createEmptyState(), source, ['b', 'c', 'a', 'b']);
+      const { state, added } = importProfileDoctors(createEmptyState(), source, ['b', 'c', 'a', 'b'], 'declined');
       expect(added).toBe(3);
       expect(state.lists['01067']?.doctorIds).toEqual(['b', 'a']);
       expect(state.lists['04109']?.doctorIds).toEqual(['c']);
@@ -44,7 +44,7 @@ describe('cross-profile declined import', () => {
       timesOverride: 'Di 14:00-15:00 Uhr',
     });
 
-    const candidates = declinedImportCandidates(source);
+    const candidates = profileImportCandidates(source, 'declined');
 
     expect(candidates.map((candidate) => candidate.id)).toEqual(['d1']);
     expect(candidates[0]).toMatchObject({
@@ -76,12 +76,12 @@ describe('cross-profile declined import', () => {
       doctor('keep', 'Herr Keep'),
     ]);
     target = updateEdits(target, 'keep', {
-      outcome: 'followup',
+      outcome: 'appointment',
       notes: 'Bestehende Notiz',
       timesOverride: 'Mo 08:00',
     });
 
-    const result = importDeclinedDoctors(target, source, ['match', 'keep'], '01067');
+    const result = importProfileDoctors(target, source, ['match', 'keep'], 'declined', '01067');
 
     expect(result.imported).toBe(1);
     expect(result.state.edits.match).toMatchObject({
@@ -91,7 +91,7 @@ describe('cross-profile declined import', () => {
       done: true,
     });
     expect(result.state.edits.keep).toMatchObject({
-      outcome: 'followup',
+      outcome: 'appointment',
       notes: 'Bestehende Notiz',
       timesOverride: 'Mo 08:00',
     });
@@ -108,7 +108,7 @@ describe('cross-profile declined import', () => {
     });
     const target = mergeRefresh(createEmptyState(), '01067', [doctor('existing', 'Frau Alt')]);
 
-    const result = importDeclinedDoctors(target, source, ['unknown'], '01067');
+    const result = importProfileDoctors(target, source, ['unknown'], 'declined', '01067');
 
     expect(result.added).toBe(1);
     expect(result.imported).toBe(1);
@@ -136,7 +136,7 @@ describe('cross-profile declined import', () => {
       existingIds.map((id, index) => doctor(id, `Frau Alt ${index}`, '01187 Musterstraße')),
     );
 
-    const result = importDeclinedDoctors(target, source, ['new-1', 'new-2'], '01187');
+    const result = importProfileDoctors(target, source, ['new-1', 'new-2'], 'declined', '01187');
 
     expect(result.added).toBe(2);
     expect(result.state.lists['01187']?.doctorIds).toHaveLength(23);
@@ -150,10 +150,23 @@ describe('cross-profile declined import', () => {
     ]);
     source = updateEdits(source, 'unknown', { outcome: 'declined', notes: 'Notiz' });
 
-    const result = importDeclinedDoctors(createEmptyState(), source, ['unknown'], null);
+    const result = importProfileDoctors(createEmptyState(), source, ['unknown'], 'declined');
 
     expect(result.state.lists['04109']?.doctorIds).toContain('unknown');
     expect(result.state.edits.unknown.outcome).toBe('declined');
     expect(result.state.edits.unknown.notes).toBe('Notiz');
   });
+});
+
+it('skips a previewed doctor whose source status changed before confirmation', () => {
+  let source = mergeRefresh(createEmptyState(), '01067', [doctor('d1', 'Frau Fertig')]);
+  source = updateEdits(source, 'd1', { outcome: 'otherDone' });
+  const ids = profileImportCandidates(source, 'otherDone').map(({ id }) => id);
+  source = updateEdits(source, 'd1', { outcome: 'declined' });
+
+  const target = createEmptyState();
+  const result = importProfileDoctors(target, source, ids, 'otherDone');
+
+  expect(ids).toEqual(['d1']);
+  expect(result).toMatchObject({ state: target, imported: 0, skipped: 1 });
 });

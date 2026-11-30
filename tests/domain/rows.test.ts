@@ -44,8 +44,8 @@ describe('makeRow', () => {
     const row = makeRow(record, {
       ...edits,
       notes: 'Rückruf',
-      outcome: 'followup',
-      done: true,
+      outcome: 'appointment',
+      done: false,
     });
     expect(row).toEqual({
       id: 'kvs-1',
@@ -55,8 +55,8 @@ describe('makeRow', () => {
       specialty: 'Psychologische Psychotherapie',
       zeiten: 'Mo–Fr 09:00–12:00',
       notes: 'Rückruf',
-      done: true,
-      outcome: 'followup',
+      done: false,
+      outcome: 'appointment',
     });
   });
 });

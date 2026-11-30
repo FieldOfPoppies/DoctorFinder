@@ -18,7 +18,11 @@ import {
 } from '../domain/searchProgress';
 import { makeRow, sortRows } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
-import { declinedImportCandidates, importDeclinedDoctors } from '../domain/profileImport';
+import {
+  importProfileDoctors,
+  profileImportCandidates,
+  PROFILE_IMPORT_STATUSES,
+} from '../domain/profileImport';
 import { batchDoctorUpdates, mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
 import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
@@ -45,20 +49,17 @@ const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false, out
 
 type StatusFilterValue = Outcome | 'all';
 
-const statusFilters: { value: StatusFilterValue; label: string }[] = [
-  { value: 'all', label: 'Alle' },
-  { value: 'none', label: 'Offen' },
-  { value: 'followup', label: 'Follow-up' },
-  { value: 'declined', label: 'Abgelehnt' },
-  { value: 'otherDone', label: 'Sonstige' },
-];
+function statusFilterButton(value: Outcome): string {
+  return `<button type="button" data-outcome="${value}" aria-pressed="false">${OUTCOME_LABELS[value]} <span class="status-filter-count">0</span></button>`;
+}
 
-const statusFilterOptions = statusFilters
-  .map(
-    ({ value, label }) =>
-      `<button type="button" data-outcome="${value}" aria-pressed="false">${label} <span class="status-filter-count">0</span></button>`,
-  )
-  .join('');
+const statusFilterOptions = `
+  <div class="status-filter-group" role="group" aria-label="Allgemeine Status">
+    ${(['none', 'declined', 'otherDone'] as const).map(statusFilterButton).join('')}
+  </div>
+  <div class="status-filter-group" role="group" aria-label="Kontaktstatus">
+    ${(['waitlist', 'appointment', 'retry'] as const).map(statusFilterButton).join('')}
+  </div>`;
 
 const umkreisOptions = UMKREIS_OPTIONS.map(
   (option) => `<option value="${option.value}">${option.label}</option>`,
@@ -91,7 +92,7 @@ const columnLabels: Record<ColumnKey, string> = {
 };
 
 const defaultColumnWidths: Record<ColumnKey, number> = {
-  status: 144,
+  status: 164,
   notes: 192,
   times: 192,
   name: 192,
@@ -150,19 +151,26 @@ const template = `
   </header>
   <main class="page">
     <section class="profile-import-panel" hidden aria-labelledby="profile-import-heading">
-      <h2 id="profile-import-heading">Abgelehnte Einträge aus einem anderen Profil importieren</h2>
-      <p class="profile-import-hint">Es werden nur Einträge mit Status „Abgelehnt“ angezeigt. Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
+      <h2 id="profile-import-heading">Einträge aus einem anderen Profil importieren</h2>
+      <p id="profile-import-scope" class="profile-import-hint">Pro Import werden nur die angehakten Einträge des gewählten Status übernommen. Für beide Status sind zwei getrennte Importe nötig.</p>
+      <p class="profile-import-hint">Vorhandene Werte im aktiven Profil bleiben erhalten.</p>
       <div class="profile-import-controls">
         <div class="field profile-import-field">
           <label for="profile-import-source">Quellprofil</label>
           <select id="profile-import-source" class="profile-import-source"></select>
         </div>
+        <div class="field profile-import-field">
+          <label for="profile-import-status">Status für den Import</label>
+          <select id="profile-import-status" class="profile-import-status" aria-describedby="profile-import-scope">
+            ${PROFILE_IMPORT_STATUSES.map((status) => `<option value="${status}">${OUTCOME_LABELS[status]}</option>`).join('')}
+          </select>
+        </div>
         <button type="button" class="btn-secondary profile-import-preview">Vorschau laden</button>
       </div>
       <div class="profile-import-preview-area" hidden>
-        <div class="profile-import-list" role="group" aria-label="Abgelehnte Einträge"></div>
+        <div class="profile-import-list" role="group" aria-label="Einträge in der Vorschau"></div>
         <div class="profile-import-actions">
-          <button type="button" class="btn-primary profile-import-confirm">Auswahl importieren</button>
+          <button type="button" class="btn-primary profile-import-confirm" disabled>Keine Einträge ausgewählt</button>
           <button type="button" class="btn-secondary profile-import-cancel">Abbrechen</button>
         </div>
       </div>
@@ -194,7 +202,6 @@ const template = `
     <section class="metrics" hidden>
       <div class="metric"><span>Einträge</span><strong class="metric-total">0</strong></div>
       <div class="metric"><span>Angezeigt</span><strong class="metric-shown">0</strong></div>
-      <div class="metric"><span>Follow-ups</span><strong class="metric-followups">0</strong></div>
       <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
     </section>
     <section class="results" aria-busy="false" hidden>
@@ -434,6 +441,17 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
   }
   status.value = row.outcome;
   statusCell.append(status);
+  if (row.outcome === 'waitlist') {
+    const label = document.createElement('label');
+    label.className = 'waitlist-call-label';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'waitlist-call';
+    checkbox.checked = row.waitlistCall === true;
+    checkbox.setAttribute('aria-label', `Selbst anrufen: ${row.name}`);
+    label.append(checkbox, 'Selbst anrufen');
+    statusCell.append(label);
+  }
 
   const phoneCell = document.createElement('td');
   const phoneLink = document.createElement('a');
@@ -496,7 +514,7 @@ function csv(rows: DoctorRow[]): string {
   const lines = rows.map((row) =>
     [
       row.done ? 'ja' : 'nein',
-      outcomeCsvValue(row.outcome),
+      outcomeCsvValue(row.outcome, row.waitlistCall),
       row.notes,
       row.zeiten,
       row.name,
@@ -561,7 +579,6 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const fetchedAtLabel = root.querySelector<HTMLElement>('.fetched-at')!;
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
-  const metricFollowups = root.querySelector<HTMLElement>('.metric-followups')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
@@ -585,6 +602,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const profileImportOpenButton = root.querySelector<HTMLButtonElement>('.profile-import-open')!;
   const profileImportPanel = root.querySelector<HTMLElement>('.profile-import-panel')!;
   const profileImportSource = root.querySelector<HTMLSelectElement>('.profile-import-source')!;
+  const profileImportStatus = root.querySelector<HTMLSelectElement>('.profile-import-status')!;
   const profileImportPreviewButton = root.querySelector<HTMLButtonElement>('.profile-import-preview')!;
   const profileImportPreviewArea = root.querySelector<HTMLElement>('.profile-import-preview-area')!;
   const profileImportList = root.querySelector<HTMLElement>('.profile-import-list')!;
@@ -658,6 +676,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     closeProfileDeleteForm();
     profileCreateForm.hidden = true;
     renderProfileImportSources();
+    profileImportStatus.value = 'declined';
     profileImportPreviewArea.hidden = true;
     profileImportList.replaceChildren();
     profileImportPanel.hidden = false;
@@ -665,7 +684,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       setMessage('Kein anderes aktives Profil vorhanden.', true);
       return;
     }
-    setMessage('Quellprofil wählen und Vorschau laden.');
+    setMessage('Quellprofil und Status wählen und Vorschau laden.');
     profileImportSource.focus();
   }
 
@@ -683,15 +702,35 @@ export function mountApp(root: Element, deps: AppDeps): void {
     return source.state;
   }
 
+  const selectedImportStatus = () =>
+    PROFILE_IMPORT_STATUSES.find((value) => value === profileImportStatus.value);
+
+  function checkedImportIds(): string[] {
+    return Array.from(
+      profileImportList.querySelectorAll<HTMLInputElement>('.profile-import-checkbox:checked'),
+    ).flatMap((checkbox) => (checkbox.dataset.doctorId ? [checkbox.dataset.doctorId] : []));
+  }
+
+  function updateProfileImportAction(): void {
+    const status = selectedImportStatus();
+    const count = checkedImportIds().length;
+    profileImportConfirm.disabled = !status || count === 0;
+    profileImportConfirm.textContent = status && count
+      ? `${count} ${count === 1 ? 'Eintrag' : 'Einträge'} mit Status „${OUTCOME_LABELS[status]}“ importieren`
+      : 'Keine Einträge ausgewählt';
+  }
+
   function renderProfileImportPreview(): void {
     const source = loadImportSource();
-    if (!source) {
+    const status = selectedImportStatus();
+    if (!source || !status) {
       profileImportPreviewArea.hidden = true;
       profileImportList.replaceChildren();
       return;
     }
 
-    const candidates = declinedImportCandidates(source);
+    const candidates = profileImportCandidates(source, status);
+    const statusLabel = OUTCOME_LABELS[status];
     const rows = candidates.map((candidate) => {
       const label = document.createElement('label');
       label.className = 'profile-import-row';
@@ -707,24 +746,22 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return label;
     });
     profileImportList.replaceChildren(...rows);
+    updateProfileImportAction();
     profileImportPreviewArea.hidden = false;
     setMessage(
       candidates.length
-        ? `${candidates.length} abgelehnte ${candidates.length === 1 ? 'Zeile' : 'Zeilen'} in der Vorschau.`
-        : 'Keine abgelehnten Einträge im Quellprofil.',
+        ? `${candidates.length} ${candidates.length === 1 ? 'Eintrag' : 'Einträge'} mit Status „${statusLabel}“ in der Vorschau.`
+        : `Keine Einträge mit Status „${statusLabel}“ im Quellprofil.`,
     );
   }
 
   function confirmProfileImport(): void {
     const source = loadImportSource();
-    if (!source) return;
+    const status = selectedImportStatus();
+    if (!source || !status) return;
 
-    const ids = Array.from(
-      profileImportList.querySelectorAll<HTMLInputElement>('.profile-import-checkbox'),
-    )
-      .filter((checkbox) => checkbox.checked)
-      .flatMap((checkbox) => (checkbox.dataset.doctorId ? [checkbox.dataset.doctorId] : []));
-    const result = importDeclinedDoctors(state, source, ids, activePlz);
+    const ids = checkedImportIds();
+    const result = importProfileDoctors(state, source, ids, status, activePlz);
     closeProfileImportPanel();
 
     if (result.imported === 0) {
@@ -909,12 +946,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
         (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
     );
     const rows = sortRows(matching, sortMode, weekday, entriesFor);
-    const counts: Record<StatusFilterValue, number> = {
-      all: all.length,
+    const counts: Record<Outcome, number> = {
       none: 0,
       otherDone: 0,
       declined: 0,
-      followup: 0,
+      waitlist: 0,
+      appointment: 0,
+      retry: 0,
     };
     for (const row of all) counts[row.outcome] += 1;
 
@@ -925,10 +963,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);
     metricShown.textContent = String(rows.length);
-    metricFollowups.textContent = String(rows.filter((row) => row.outcome === 'followup').length);
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
     for (const button of statusFilterButtons) {
-      const value = button.dataset.outcome as StatusFilterValue;
+      const value = button.dataset.outcome as Outcome;
       button.setAttribute('aria-pressed', String(outcomeFilter === value));
       const count = button.querySelector<HTMLElement>('.status-filter-count');
       if (count) count.textContent = String(counts[value]);
@@ -1091,7 +1128,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   profileImportOpenButton.addEventListener('click', openProfileImportPanel);
   profileImportSource.addEventListener('change', renderProfileImportPreview);
+  profileImportStatus.addEventListener('change', renderProfileImportPreview);
   profileImportPreviewButton.addEventListener('click', renderProfileImportPreview);
+  profileImportList.addEventListener('change', updateProfileImportAction);
   profileImportConfirm.addEventListener('click', confirmProfileImport);
   profileImportCancel.addEventListener('click', () => {
     closeProfileImportPanel();
@@ -1270,6 +1309,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   body.addEventListener('change', (event) => {
     const control = event.target;
+    if (control instanceof HTMLInputElement && control.classList.contains('waitlist-call')) {
+      const id = control.closest('tr')?.dataset.id;
+      if (id && activePlz) {
+        state = updateEdits(state, id, { waitlistCall: control.checked });
+        persist();
+      }
+      return;
+    }
     if (!(control instanceof HTMLSelectElement) || !control.classList.contains('status')) {
       return;
     }
@@ -1280,9 +1327,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     const outcome = isOutcome(control.value) ? control.value : 'none';
+    const hadFocus = document.activeElement === control;
     state = updateEdits(state, id, { outcome });
     persist();
     render();
+    if (hadFocus) {
+      const row = Array.from(body.querySelectorAll('tr')).find((item) => item.dataset.id === id);
+      (row?.querySelector<HTMLSelectElement>('.status') ?? statusFilterButtons.find((button) =>
+        button.dataset.outcome === outcomeFilter))?.focus();
+    }
   });
 
   let resizingColumn: { key: ColumnKey; startX: number; startWidth: number } | null = null;
@@ -1367,6 +1420,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
             notes: row.notes,
             outcome: row.status,
             done: row.done,
+            waitlistCall: row.waitlistCall,
             timesOverride: normalizeTimes(row.times),
           };
           if (batch.hasDoctor(record.id)) {

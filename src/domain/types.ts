@@ -16,6 +16,7 @@ export interface UserEdits {
   timesOverride: string | null;
   done: boolean;
   outcome?: Outcome;
+  waitlistCall?: boolean;
 }
 
 export interface DoctorRow {
@@ -28,6 +29,7 @@ export interface DoctorRow {
   notes: string;
   done: boolean;
   outcome: Outcome;
+  waitlistCall?: boolean;
 }
 
 export type SortMode = 'source' | 'doneFirst' | 'doneLast' | 'timeAsc' | 'timeDesc';
