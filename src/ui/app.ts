@@ -7,6 +7,7 @@ import {
   outcomeCsvValue,
   OUTCOMES,
   OUTCOME_LABELS,
+  supportsWeekdayFilter,
   type Outcome,
 } from '../domain/outcome';
 import { plzFromAddress, validatePlz } from '../domain/plz';
@@ -233,11 +234,14 @@ const template = `
             <div class="status-filter" role="group" aria-labelledby="status-filter-label">${statusFilterOptions}</div>
           </div>
           <div class="field weekday-field">
-            <label for="weekday">Wochentag</label>
-            <select id="weekday" class="weekday-filter">
-              <option value="">Alle Wochentage</option>
-              ${weekdayOptions}
-            </select>
+            <label for="weekday">Telefonische Erreichbarkeit</label>
+            <div>
+              <select id="weekday" class="weekday-filter">
+                <option value="">Alle Wochentage</option>
+                ${weekdayOptions}
+              </select>
+              <p class="weekday-reset" role="status"></p>
+            </div>
           </div>
         </fieldset>
       </div>
@@ -389,17 +393,18 @@ function appendHighlighted(parent: HTMLElement, text: string, query: string): vo
 }
 
 function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElement {
+  const weekday = supportsWeekdayFilter(row.outcome) ? context.weekday : null;
   const cell = document.createElement('td');
   cell.className = 'times-cell';
   renderedTimes.set(cell, row.zeiten);
   const entries = context.entriesFor?.(row.zeiten) ?? parseZeitenRanges(row.zeiten);
   const projection = projectZeiten(row.zeiten, {
     query: context.filter,
-    weekday: context.weekday,
+    weekday,
     entries,
   });
   const projected =
-    Boolean(context.weekday) || (Boolean(context.filter) && Boolean(projection?.length));
+    Boolean(weekday) || (Boolean(context.filter) && Boolean(projection?.length));
   const expanded = context.expanded.has(row.id);
   let content: HTMLElement;
   let lines: string[];
@@ -424,7 +429,7 @@ function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElem
     content = editor;
     lines = editor.value.split('\n');
   }
-  const availability = availabilityLayer(content, lines, entries, projected && !expanded ? context.weekday : null);
+  const availability = availabilityLayer(content, lines, entries, projected && !expanded ? weekday : null);
   cell.append(availability.wrapper);
   updateAvailability.set(cell, availability.update);
   availability.update(context.now);
@@ -577,6 +582,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     statusFilter.querySelectorAll<HTMLButtonElement>('[data-outcome]'),
   );
   const weekdaySelect = root.querySelector<HTMLSelectElement>('#weekday')!;
+  const weekdayReset = root.querySelector<HTMLElement>('.weekday-reset')!;
   const emptyFilter = root.querySelector<HTMLElement>('.empty-filter')!;
   const activeTextFilter = root.querySelector<HTMLElement>('.active-text-filter')!;
   const activeTextValue = root.querySelector<HTMLElement>('.active-text-value')!;
@@ -825,16 +831,19 @@ export function mountApp(root: Element, deps: AppDeps): void {
     render();
   }
 
-  function clearWeekdayFilter(): void {
+  function resetWeekday(): void {
     weekdaySelect.value = '';
     weekday = null;
     expandedTimes.clear();
     if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
-    render();
   }
 
-  function clearStatusFilter(): void {
-    outcomeFilter = 'all';
+  function setStatusFilter(value: StatusFilterValue): void {
+    if (outcomeFilter === value) return;
+    outcomeFilter = value;
+    const reset = weekday !== null && value !== 'all' && !supportsWeekdayFilter(value);
+    if (reset) resetWeekday();
+    weekdayReset.textContent = reset ? `Wochentagsfilter zurückgesetzt für „${OUTCOME_LABELS[value]}“.` : '';
     render();
   }
 
@@ -842,11 +851,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     filterInput.value = '';
     appliedText = '';
     filter = '';
-    weekdaySelect.value = '';
-    weekday = null;
+    resetWeekday();
     outcomeFilter = 'all';
-    expandedTimes.clear();
-    if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
+    weekdayReset.textContent = '';
     render();
   }
 
@@ -875,9 +882,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     appliedText = '';
     filterInput.value = '';
     outcomeFilter = 'all';
-    weekday = null;
-    weekdaySelect.value = '';
-    expandedTimes.clear();
+    resetWeekday();
+    weekdayReset.textContent = '';
     selectedUmkreis = DEFAULT_UMKREIS;
     umkreisSelect.value = DEFAULT_UMKREIS;
     profileCreateForm.hidden = true;
@@ -984,7 +990,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     };
     const matching = all.filter(
       (row) => matchesFilter(row, filter, outcomeFilter) &&
-        (!weekday || entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
+        (!weekday || !supportsWeekdayFilter(row.outcome) ||
+          entriesFor(row.zeiten).some((entry) => entry.weekday === weekday)),
     );
     const rows = sortRows(matching, sortMode, weekday, entriesFor);
     const counts: Record<Outcome, number> = {
@@ -1016,6 +1023,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     const hasText = appliedText.length > 0;
     const hasStatus = outcomeFilter !== 'all';
     const hasWeekday = weekday !== null;
+    weekdaySelect.disabled = outcomeFilter !== 'all' && !supportsWeekdayFilter(outcomeFilter);
     activeTextFilter.hidden = !hasText;
     activeTextValue.textContent = appliedText;
     activeStatusFilter.hidden = !hasStatus;
@@ -1134,9 +1142,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     state = mergeRefresh(state, plz, doctors);
     activePlz = plz;
     sortMode = 'source';
-    weekday = null;
-    weekdaySelect.value = '';
-    expandedTimes.clear();
+    resetWeekday();
+    weekdayReset.textContent = '';
     persist();
     message.textContent = doctors.length
       ? `${doctors.length} Einträge`
@@ -1279,27 +1286,32 @@ export function mountApp(root: Element, deps: AppDeps): void {
   clearAllButton.addEventListener('click', clearAllFilters);
 
   weekdaySelect.addEventListener('change', () => {
-    weekday = (weekdaySelect.value || null) as Weekday | null;
-    expandedTimes.clear();
-    sortMode = weekday
-      ? 'timeAsc'
-      : sortMode === 'timeAsc' || sortMode === 'timeDesc'
-        ? 'source'
-        : sortMode;
+    if (weekdaySelect.disabled) {
+      weekdaySelect.value = '';
+      return;
+    }
+    if (weekdaySelect.value) {
+      weekday = weekdaySelect.value as Weekday;
+      expandedTimes.clear();
+      sortMode = 'timeAsc';
+    } else {
+      resetWeekday();
+    }
     render();
   });
 
-  clearWeekdayButton.addEventListener('click', clearWeekdayFilter);
+  clearWeekdayButton.addEventListener('click', () => {
+    resetWeekday();
+    render();
+  });
 
   for (const button of statusFilterButtons) {
     button.addEventListener('click', () => {
-      const value = button.dataset.outcome as StatusFilterValue;
-      outcomeFilter = value;
-      render();
+      setStatusFilter(button.dataset.outcome as StatusFilterValue);
     });
   }
 
-  clearStatusButton.addEventListener('click', clearStatusFilter);
+  clearStatusButton.addEventListener('click', () => setStatusFilter('all'));
 
   body.addEventListener('click', (event) => {
     const button = event.target;

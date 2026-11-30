@@ -205,7 +205,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 23 — grouped filter panel
 
-127. The free-text, status and weekday controls are inside one fieldset whose legend is `Filter`.
+127. The free-text, status and weekday controls are inside one fieldset whose legend is `Filter`. The weekday select is visibly labelled `Telefonische Erreichbarkeit` (FR-17).
 128. The free-text input has a visible `Freitext` label and the status group has a visible `Status` label.
 129. The Follow-ups shortcut button is absent while the status filter still offers `Follow-up`.
 130. The toolbar actions contain no filtering controls.
@@ -302,6 +302,12 @@ Tests are written before implementation. Names below are the intended test cases
 
 177. From a mixed-status source, select `Nicht Erreicht` and confirm that the preview and saved import include only matching rows, retaining their status, notes and times (FR-34, FR-35).
 178. Close the panel via its close button or `Profil import` before and after previewing. Verify it collapses without saving or switching profiles, focus returns to `Profil import`, and reopening shows `Abgelehnt` with no preview (FR-41).
+
+## Status-aware phone availability
+
+179. Select a weekday, move between `Offen` and `Nicht Erreicht`, and verify the day is kept. Choose each incompatible status and verify the day, chip and time sort are cleared; the control is disabled, feedback is visible in a polite status region, and focus stays on the selected status button. Re-enable the control without restoring the old day (FR-42).
+180. In a mixed view, verify only `Offen` and `Nicht Erreicht` are narrowed, projected and sorted by weekday; other statuses retain their full schedules and relative order and remain subject to free text (FR-42).
+181. Manual: At narrow and wide widths, use the keyboard to select a weekday and then an incompatible status. The reset message names the selected status and appears next to the field without static helper text; a screen reader announces the reset without moving focus, and the disabled selector is skipped (FR-42).
 
 ## CI merge gate acceptance
 

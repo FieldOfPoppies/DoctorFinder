@@ -671,6 +671,22 @@ h1 {
   font-size: 0.875rem;
 }
 
+.weekday-filter:disabled {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.weekday-reset {
+  margin: 0;
+  color: #475569;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.weekday-reset:not(:empty) {
+  margin-top: 0.25rem;
+}
+
 .filter-summary {
   display: flex;
   flex-wrap: wrap;
