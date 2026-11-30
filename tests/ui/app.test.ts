@@ -1793,6 +1793,67 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Frau Warteliste']);
   });
 
+  it('puts currently reachable rows first while a weekday filter is active', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-07-06T08:00:00Z')); // Monday, 10:00 CEST
+      const state = stateWithOutcomes('01067', [
+        doctor('past', 'Frau Früh', 'Montag 08:00-09:00'),
+        doctor('current', 'Herr Jetzt', 'Montag 09:30-10:30'),
+        doctor('future', 'Frau Spät', 'Montag 12:00-13:00'),
+      ], {});
+      setup({}, createTestStorage({ state }));
+
+      const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+      weekday.value = 'Montag';
+      weekday.dispatchEvent(new Event('change', { bubbles: true }));
+
+      expect(currentTimes()).toEqual(['09:30-10:30']);
+      expect(names()).toEqual(['Herr Jetzt', 'Frau Früh', 'Frau Spät']);
+
+      document.querySelector<HTMLButtonElement>('.times-sort-button')!.click();
+      expect(names()).toEqual(['Herr Jetzt', 'Frau Spät', 'Frau Früh']);
+
+      weekday.value = '';
+      weekday.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(names()).toEqual(['Frau Früh', 'Herr Jetzt', 'Frau Spät']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('moves rows into the current group without interrupting editing', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-07-06T08:59:59Z')); // Monday, 10:59:59 CEST
+      const { save } = setup({}, createTestStorage({
+        state: stateWithOutcomes('01067', [
+          doctor('ending', 'Frau Endet', 'Montag 10:30-11:00'),
+          doctor('starting', 'Herr Beginnt', 'Montag 11:00-12:00'),
+        ], {}),
+      }));
+
+      const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+      weekday.value = 'Montag';
+      weekday.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(names()).toEqual(['Frau Endet', 'Herr Beginnt']);
+
+      document.querySelector<HTMLButtonElement>('tr[data-id="ending"] .edit-times')!.click();
+      const editor = document.querySelector<HTMLTextAreaElement>('tr[data-id="ending"] textarea.times')!;
+      editor.focus();
+      editor.setSelectionRange(3, 5);
+
+      vi.advanceTimersByTime(1000);
+      expect(names()).toEqual(['Herr Beginnt', 'Frau Endet']);
+      expect(document.activeElement).toBe(editor);
+      expect([editor.selectionStart, editor.selectionEnd]).toEqual([3, 5]);
+      expect(weekday.value).toBe('Montag');
+      expect(save).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('filters by weekday, projects the cell and sorts by time', async () => {
     setup({
       '01067': [

@@ -36,7 +36,7 @@ import {
   type ZeitRange,
 } from '../domain/zeiten';
 import type { AppStorage } from './storage';
-import { availabilityLayer, currentAvailabilityTime } from './timesAvailability';
+import { availabilityLayer, currentAvailabilityTime, hasCurrentZeit } from './timesAvailability';
 
 export interface AppDeps {
   source: DoctorSource;
@@ -643,6 +643,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let outcomeFilter: StatusFilterValue = 'all';
   let weekday: Weekday | null = null;
   const statusEditedRows = new Set<string>();
+  let renderedRows: DoctorRow[] = [];
+  let renderedCurrentIds = new Set<string>();
   const expandedTimes = new Set<string>();
   let selectedUmkreis: string = DEFAULT_UMKREIS;
   let controller: AbortController | null = null;
@@ -974,6 +976,53 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   let availabilityTimer: ReturnType<typeof setTimeout> | undefined;
 
+  function findCurrentRowIds(
+    rows: readonly DoctorRow[],
+    now: ReturnType<typeof currentAvailabilityTime>,
+    entriesFor: (value: string) => readonly ZeitRange[],
+  ): Set<string> {
+    const ids = new Set<string>();
+    if (!weekday) return ids;
+    for (const row of rows) {
+      if (supportsWeekdayFilter(row.outcome) && hasCurrentZeit(entriesFor(row.zeiten), now, weekday)) {
+        ids.add(row.id);
+      }
+    }
+    return ids;
+  }
+
+  function reorderCurrentRows(): void {
+    if (!weekday || renderedRows.length < 2) return;
+    const next = findCurrentRowIds(renderedRows, currentAvailabilityTime(), parseZeitenRanges);
+    const unchanged = next.size === renderedCurrentIds.size &&
+      Array.from(next).every((id) => renderedCurrentIds.has(id));
+    renderedCurrentIds = next;
+    if (unchanged) return;
+
+    const order = sortRows(renderedRows, 'source', weekday, undefined, next).map((row) => row.id);
+    const rowElements = Array.from(body.children).filter(
+      (row): row is HTMLTableRowElement => row instanceof HTMLTableRowElement,
+    );
+    if (order.every((id, index) => rowElements[index]?.dataset.id === id)) return;
+
+    const active = document.activeElement;
+    const selection =
+      active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement
+        ? { start: active.selectionStart ?? 0, end: active.selectionEnd ?? 0 }
+        : null;
+    const rows = new Map(rowElements.map((row) => [row.dataset.id ?? '', row]));
+    for (const id of order) {
+      const row = rows.get(id);
+      if (row) body.append(row);
+    }
+    if (active instanceof HTMLElement && document.contains(active)) {
+      active.focus();
+      if (selection && (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement)) {
+        active.setSelectionRange(selection.start, selection.end);
+      }
+    }
+  }
+
   function scheduleAvailabilityUpdate(): void {
     if (availabilityTimer !== undefined) clearTimeout(availabilityTimer);
     availabilityTimer = undefined;
@@ -983,6 +1032,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       body.querySelectorAll<HTMLTableCellElement>('.times-cell').forEach((cell) => {
         updateAvailability.get(cell)?.(now);
       });
+      reorderCurrentRows();
       scheduleAvailabilityUpdate();
     }, 60_000 - Date.now() % 60_000);
   }
@@ -1005,7 +1055,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
           entriesFor(row.zeiten).some((entry) => entry.weekday === weekday))
       ),
     );
-    const rows = sortRows(matching, sortMode, weekday, entriesFor);
+    const now = currentAvailabilityTime();
+    const currentIds = findCurrentRowIds(matching, now, entriesFor);
+    const rows = sortRows(matching, sortMode, weekday, entriesFor, currentIds);
+    renderedRows = rows;
+    renderedCurrentIds = currentIds;
     const counts: Record<Outcome, number> = {
       none: 0,
       otherDone: 0,
@@ -1080,7 +1134,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       'aria-sort',
       sortMode === 'timeAsc' ? 'ascending' : sortMode === 'timeDesc' ? 'descending' : 'none',
     );
-    const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor, now: currentAvailabilityTime() };
+    const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor, now };
     body.replaceChildren(...rows.map((row) => renderRow(row, timesContext)));
     scheduleAvailabilityUpdate();
   }
@@ -1373,8 +1427,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
       editText(id, { notes: editable.value });
     } else if (editable.classList.contains('times')) {
       editText(id, { timesOverride: normalizeTimes(editable.value) });
+      const record = state.doctors[id];
+      if (record) {
+        const updated = makeRow(record, state.edits[id] ?? emptyEdits);
+        renderedRows = renderedRows.map((row) => row.id === id ? updated : row);
+      }
       const cell = editable.closest('td');
       if (cell) updateAvailability.get(cell)?.(currentAvailabilityTime());
+      reorderCurrentRows();
     }
   });
 
