@@ -49,8 +49,6 @@ interface SourceWithFetchedAt {
 
 const emptyEdits: UserEdits = { notes: '', timesOverride: null, done: false, outcome: 'none' };
 
-type StatusFilterValue = Outcome | 'all';
-
 function statusFilterButton(value: Outcome): string {
   return `<button type="button" data-outcome="${value}" aria-pressed="false">${OUTCOME_LABELS[value]} <span class="status-filter-count">0</span></button>`;
 }
@@ -531,9 +529,9 @@ function skeletonRow(): HTMLTableRowElement {
 function matchesFilter(
   row: DoctorRow,
   filter: string,
-  outcomeFilter: StatusFilterValue,
+  selectedOutcomes: ReadonlySet<Outcome>,
 ): boolean {
-  if (outcomeFilter !== 'all' && row.outcome !== outcomeFilter) {
+  if (selectedOutcomes.size > 0 && !selectedOutcomes.has(row.outcome)) {
     return false;
   }
   if (!filter) return true;
@@ -665,7 +663,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let sortMode: SortMode = 'source';
   let filter = '';
   let appliedText = '';
-  let outcomeFilter: StatusFilterValue = 'all';
+  const selectedOutcomes = new Set<Outcome>();
   let weekday: Weekday | null = null;
   const statusEditedRows = new Set<string>();
   let renderedRows: DoctorRow[] = [];
@@ -874,12 +872,19 @@ export function mountApp(root: Element, deps: AppDeps): void {
     if (sortMode === 'timeAsc' || sortMode === 'timeDesc') sortMode = 'source';
   }
 
-  function setStatusFilter(value: StatusFilterValue): void {
-    outcomeFilter = value;
-    const incompatible = value !== 'all' && !supportsWeekdayFilter(value);
-    const reset = weekday !== null && incompatible;
-    if (reset) resetWeekday();
-    weekdayReset.textContent = reset ? `Wochentagsfilter zurückgesetzt für „${OUTCOME_LABELS[value]}“.` : '';
+  function weekdayFilterEnabled(): boolean {
+    return selectedOutcomes.size === 0 || [...selectedOutcomes].some(supportsWeekdayFilter);
+  }
+
+  function toggleStatusFilter(value: Outcome): void {
+    if (!selectedOutcomes.delete(value)) selectedOutcomes.add(value);
+    if (weekday !== null && !weekdayFilterEnabled()) {
+      resetWeekday();
+      const labels = [...selectedOutcomes].map((outcome) => `„${OUTCOME_LABELS[outcome]}“`);
+      weekdayReset.textContent = `Wochentagsfilter zurückgesetzt für ${labels.join(', ')}.`;
+    } else {
+      weekdayReset.textContent = '';
+    }
     reapplyFilters();
   }
 
@@ -888,7 +893,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     appliedText = '';
     filter = '';
     resetWeekday();
-    outcomeFilter = 'all';
+    selectedOutcomes.clear();
     weekdayReset.textContent = '';
     reapplyFilters();
   }
@@ -917,7 +922,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     filter = '';
     appliedText = '';
     filterInput.value = '';
-    outcomeFilter = 'all';
+    selectedOutcomes.clear();
     resetWeekday();
     weekdayReset.textContent = '';
     statusEditedRows.clear();
@@ -1075,7 +1080,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     };
     const matching = all.filter(
       (row) => statusEditedRows.has(row.id) || (
-        matchesFilter(row, filter, outcomeFilter) &&
+        matchesFilter(row, filter, selectedOutcomes) &&
         (!weekday || !supportsWeekdayFilter(row.outcome) ||
           entriesFor(row.zeiten).some((entry) => entry.weekday === weekday))
       ),
@@ -1110,21 +1115,21 @@ export function mountApp(root: Element, deps: AppDeps): void {
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
     for (const button of statusFilterButtons) {
       const value = button.dataset.outcome as Outcome;
-      button.setAttribute('aria-pressed', String(outcomeFilter === value));
+      button.setAttribute('aria-pressed', String(selectedOutcomes.has(value)));
       const count = button.querySelector<HTMLElement>('.status-filter-count');
       if (count) count.textContent = String(counts[value]);
     }
     fetchedAtLabel.textContent = (deps.source as SourceWithFetchedAt).lastFetchedAt ?? '—';
 
     const hasText = appliedText.length > 0;
-    const hasStatus = outcomeFilter !== 'all';
+    const hasStatus = selectedOutcomes.size > 0;
+    const statusLabels = [...selectedOutcomes].map((outcome) => OUTCOME_LABELS[outcome]).join(', ');
     const hasWeekday = weekday !== null;
-    weekdaySelect.disabled = outcomeFilter !== 'all' && !supportsWeekdayFilter(outcomeFilter);
+    weekdaySelect.disabled = !weekdayFilterEnabled();
     activeTextFilter.hidden = !hasText;
     activeTextValue.textContent = appliedText;
     activeStatusFilter.hidden = !hasStatus;
-    activeStatusValue.textContent =
-      outcomeFilter === 'all' ? '' : OUTCOME_LABELS[outcomeFilter];
+    activeStatusValue.textContent = statusLabels;
     activeFilter.hidden = !hasWeekday;
     activeFilterValue.textContent = weekday ?? '';
     emptyFilter.hidden = hasText || hasStatus || hasWeekday;
@@ -1132,7 +1137,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
     const summaryParts: string[] = [];
     if (hasText) summaryParts.push(`Freitext: „${appliedText}“`);
-    if (outcomeFilter !== 'all') summaryParts.push(`Status: ${OUTCOME_LABELS[outcomeFilter]}`);
+    if (hasStatus) summaryParts.push(`Status: ${statusLabels}`);
     if (hasWeekday) summaryParts.push(`Wochentag: ${weekday}`);
     const announcement = summaryParts.length
       ? `Aktive Filter: ${summaryParts.join('; ')}.`
@@ -1143,10 +1148,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
     let emptyText = '';
     if (all.length > 0 && rows.length === 0) {
-      if (outcomeFilter !== 'all' && weekday) {
-        emptyText = `Keine Einträge mit Status ${OUTCOME_LABELS[outcomeFilter]} am ${weekday}.`;
-      } else if (outcomeFilter !== 'all') {
-        emptyText = `Keine Einträge mit Status ${OUTCOME_LABELS[outcomeFilter]}.`;
+      if (hasStatus) {
+        emptyText = `Keine Einträge mit Status ${statusLabels}${weekday ? ` am ${weekday}` : ''}.`;
       } else if (weekday) {
         emptyText = `Keine Einträge mit Zeiten am ${weekday}.`;
       } else {
@@ -1407,11 +1410,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
   for (const button of statusFilterButtons) {
     button.addEventListener('click', () => {
-      setStatusFilter(button.dataset.outcome as StatusFilterValue);
+      toggleStatusFilter(button.dataset.outcome as Outcome);
     });
   }
 
-  clearStatusButton.addEventListener('click', () => setStatusFilter('all'));
+  clearStatusButton.addEventListener('click', () => {
+    selectedOutcomes.clear();
+    weekdayReset.textContent = '';
+    reapplyFilters();
+  });
 
   body.addEventListener('click', (event) => {
     const button = event.target;
@@ -1491,14 +1498,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
     const outcome = isOutcome(control.value) ? control.value : 'none';
     const hadFocus = document.activeElement === control;
-    if (outcomeFilter !== 'all' || filter) statusEditedRows.add(id);
+    if (selectedOutcomes.size > 0 || filter) statusEditedRows.add(id);
     state = updateEdits(state, id, { outcome });
     persist();
     render();
     if (hadFocus) {
       const row = Array.from(body.querySelectorAll('tr')).find((item) => item.dataset.id === id);
       (row?.querySelector<HTMLSelectElement>('.status') ?? statusFilterButtons.find((button) =>
-        button.dataset.outcome === outcomeFilter))?.focus();
+        selectedOutcomes.has(button.dataset.outcome as Outcome)))?.focus();
     }
   });
 

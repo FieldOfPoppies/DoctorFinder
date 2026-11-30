@@ -287,7 +287,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Grouped statuses (FR-38)
 
-- Verify labels are in the requested order, filtering is still single-select, and clearing the status chip removes the filter. Load an old profile or CSV with `Follow-up` and verify `Offen` plus the original notes and times.
+- Verify labels are in the requested order. Load an old profile or CSV with `Follow-up` and verify `Offen` plus the original notes and times.
 
 ## Current Zeiten highlighting (FR-39)
 
@@ -305,15 +305,15 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Status edits while filtered (FR-42)
 
-179. Under `Offen`, change a visible row to `Abgelehnt`. It keeps focus, stays editable through a sort, and saves a note. The `Offen` count reflects the saved status; unrelated declined rows stay hidden. Click `Offen` again to hide the edited row, then select `Abgelehnt` and verify both its status and note.
+179. Under `Offen` and `Nicht Erreicht`, change an open row to `Abgelehnt`. It keeps focus, stays editable through a sort, and saves a note. The `Offen` count reflects the saved status; unrelated declined rows stay hidden. Toggle off `Offen` to reapply the remaining status filter and hide the edited row, then select `Abgelehnt` and verify both its status and note.
 180. Under a free-text search for `offen`, changing the only match to `Abgelehnt` leaves it visible until Enter reapplies the same query and shows the empty result.
 
 ## Status-aware phone availability
 
-181. Select a weekday, move between `Offen` and `Nicht Erreicht`, and verify the day is kept. Choose each incompatible status and verify the day, chip and time sort are cleared; the control is disabled, feedback is visible in a polite status region, and focus stays on the selected status button. Re-enable the control without restoring the old day (FR-43).
+181. Select a weekday and combine `Offen` and `Nicht Erreicht`. Add each incompatible status and confirm the day and its chip remain until both compatible statuses are deselected. Then verify the day, chip and time sort are cleared; the control is disabled, feedback is visible in a polite status region, and focus stays on the toggled button. Re-enable the control without restoring the old day (FR-43).
 182. In a mixed view, verify only `Offen` and `Nicht Erreicht` are narrowed, projected and sorted by weekday; other statuses retain their full schedules and relative order and remain subject to free text (FR-43).
 183. Manual: At narrow and wide widths, use the keyboard to select a weekday and then an incompatible status. The reset message names the selected status and appears next to the field without static helper text; a screen reader announces the reset without moving focus, and the disabled selector is skipped (FR-43).
-184. Under `Offen` and a weekday, change a visible row to `Abgelehnt` and confirm it stays visible with the day still selected. Click `Offen` again to reapply filters without losing the day, then select `Abgelehnt` and confirm the day and chip are reset with the polite message (FR-42, FR-43).
+184. Under `Offen` and a weekday, change a visible row to `Abgelehnt` and confirm it stays visible with the day still selected. Add `Nicht Erreicht` to reapply filters without losing the day, then leave only `Abgelehnt` selected and confirm the day and chip are reset with the polite message (FR-42, FR-43).
 
 ## Currently reachable rows first (FR-44)
 
@@ -328,6 +328,11 @@ Tests are written before implementation. Names below are the intended test cases
 190. Changing a visible row's status updates the score cards immediately without applying filters, changing row visibility or saving data twice (FR-42, FR-45).
 191. Searching another PLZ, importing doctors and switching profiles recompute the score cards from the active PLZ list only.
 192. Manual: at wide widths the four score cards remain in one row on the right of the query summary while breadcrumb, heading, description and PLZ form stay left; at narrow widths the cards move below that content without covering it. Keyboard and screen-reader users can read each label and value in order.
+
+## Multi-select status filter (FR-38)
+
+193. Select `Offen` and `Nicht Erreicht`: both buttons are pressed, both labels appear in the summary, and matching rows from either status appear subject to free text. Toggle either off without clearing the other, then toggle off the last status to remove the status restriction.
+194. With several statuses selected, clear the status chip to clear every selected status without removing other filters. `Alle Filter löschen` resets all status buttons as well as the other filters.
 
 ## CI merge gate acceptance
 

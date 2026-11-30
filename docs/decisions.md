@@ -325,3 +325,13 @@ Context: after seeing the header cards, the user said they belong in the section
 Decision: place the same four-card list in the query-summary section. Wrap the breadcrumb, heading, description and PLZ form in a left-aligned content column, and align the score list to the right in a flex row with that column. On narrow viewports the cards move below the content; labels, values, definitions and count sources from ADR-032 are unchanged.
 
 Consequences: the score is still immediately visible without a search while no longer crowding the top bar. The query-summary section needs two-column responsive styling and DOM tests for placement; no state, persistence or count logic changes.
+
+## ADR-034 — Combine status selections
+
+Date: 2026-11-30. Status: accepted; supersedes only the single-selection rule in ADR-030.
+
+Context: users want to see multiple statuses together, such as `Offen` and `Nicht Erreicht`.
+
+Decision: keep the grouped buttons and let each toggle independently. A row matches any selected status, or all statuses if the selection is empty. Keep one status chip to summarize and clear the selection. Weekday filtering remains available if at least one compatible status is selected or if there is no status restriction.
+
+Consequences: status buttons can be deselected individually while the summary chip clears the whole selection. The filter stays view-only.
