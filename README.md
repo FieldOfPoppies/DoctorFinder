@@ -63,6 +63,8 @@ The server queries KVS live, activates non-default radii with a PrimeFaces `item
 
 `npm run build && npm run start` serves the built `dist/` from the same server in production.
 
+See the [Azure pilot runbook](docs/azure-pilot.md) for running the container and testing invite-only Entra sign-in and live search. The [production rollout plan](docs/azure-production-plan.md) tracks the work toward deploy-on-merge alongside the Windows release.
+
 ## Data and backups
 
 Saved data lives in `localStorage`. The profile catalog is stored under `doctorfinder.profiles.v1`; each profile's version 2 state is stored under `doctorfinder.v1:profile:<id>` and keeps one global doctor/edits registry plus per-PLZ lists of doctor ids. Existing `doctorfinder.v1` data becomes the active `Standard` profile on first load. Corrupt or unavailable storage produces a visible, non-technical message.
@@ -96,6 +98,8 @@ npm run build
 Development follows `docs/test-plan.md`: one failing test at a time, then implementation, then refactor.
 
 ## CI and Windows downloads
+
+[Container smoke](.github/workflows/container-smoke.yml) builds and runs the Linux image on PRs to `main` and on relevant pushes to `main`. It uses no cloud credentials and does not publish an image. Application-source merges run both the container check and the independent Windows release workflow.
 
 [CI](.github/workflows/ci.yml) runs on PRs targeting `main`. It installs the locked dependencies, runs the full test suite, and type-checks and builds the app.
 

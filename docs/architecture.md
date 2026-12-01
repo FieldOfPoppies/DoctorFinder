@@ -82,3 +82,7 @@ PR CI uses a Windows job for install → test → build. On pushes to `main` tha
 ## 6. Android path
 
 `dist/` contains only static assets, but search now needs the Express API, so a web host or WebView wrapper must also run `npm run start` or proxy `/api`. No Android-specific code is written yet. Saved lists and user edits remain in `localStorage` and stay usable when the server is offline.
+
+## 7. Azure deployment pilot
+
+The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a single production container. Container Apps authenticates users before requests reach Express; Entra enterprise application assignments restrict access. The container has no user-data volume or database. The pilot hostname has its own browser storage, and Entra sign-in does not partition that storage by account (see [ADR-035](decisions.md#adr-035--gate-the-azure-pilot-at-ingress)). Container validation runs independently of the Windows release; the [production plan](azure-production-plan.md) tracks image publication and deployment.

@@ -1,0 +1,48 @@
+name: Container smoke
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.dockerignore'
+      - '.github/workflows/container-smoke.yml'
+      - 'Dockerfile'
+      - 'fixtures/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/**'
+      - 'server/**'
+      - 'server.ts'
+      - 'src/**'
+      - 'tests/**'
+      - 'tsconfig.json'
+      - 'vitest.config.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Build and smoke-test container
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '26.13.1'
+      - name: Build image
+        run: docker build -t doctorfinder:smoke .
+      - name: Verify built page and API
+        run: |
+          docker run -d --name doctorfinder-smoke -p 127.0.0.1:3100:3000 doctorfinder:smoke
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3100/ -o /dev/null
+          node scripts/smoke-production.mjs http://127.0.0.1:3100
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs doctorfinder-smoke || true
