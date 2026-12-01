@@ -183,3 +183,11 @@ Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [per
 | AZ-1 | A production container serves the built page and its JavaScript on the same port as the Express API. The container smoke check verifies this without KVS calls or Azure credentials. |
 | AZ-2 | The isolated Azure app serves the UI and API only to assigned Entra users. One assigned tester can stream and cancel a live KVS search through the HTTPS endpoint; an anonymous visitor and an unassigned user cannot use the API. |
 | AZ-3 | Pilot notes and profiles remain browser-local on the pilot origin. No shared cloud store is created. |
+
+## 12. Responsive layout and mobile preview
+
+| ID | Acceptance criteria |
+| --- | --- |
+| MP-1 | `/?preview=mobile` opens with labelled sample results for Dresden `01067`. Searches in this mode use sample data only. Status and note edits survive reload in the same tab and are isolated from the normal app's saved data. |
+| MP-2 | In both the regular app and the preview at widths up to 700 CSS pixels, results stack as one card per doctor without horizontal scrolling at 320–430 CSS pixels. Name and phone are prominent, the phone link uses `tel:`, and status, notes, hours and filters are usable. Wider screens retain the resizable desktop table. |
+| MP-3 | The narrow layout offers a labelled sort control for the default order, status in either direction, and availability time in either direction. Resizing across the breakpoint preserves sort, filters and edits; the desktop header controls reflect the same sort state. |

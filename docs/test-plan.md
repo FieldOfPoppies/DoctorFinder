@@ -353,6 +353,12 @@ Tests are written before implementation. Names below are the intended test cases
 - AZ-T2 (AZ-2): Follow the [Azure runbook](azure-pilot.md) to test anonymous, unassigned and assigned access to the page and API, then check live search progress and cancellation on the pilot hostname.
 - AZ-T3 (AZ-3): Enter a dummy note on the pilot site. Verify it survives reload in the same browser profile but does not appear at `localhost` or in a fresh browser profile after sign-in.
 
+## Mobile preview
+
+- MP-T1 (MP-1): Open the preview with empty session storage. Confirm two sample rows and no live API requests; edit a status and note, reload, and confirm the edits persist only in the preview.
+- MP-T2 (MP-2): In desktop Chromium device mode, check the normal page with search results and the preview at widths of 320 and 390 CSS pixels. Check for horizontal overflow, change a status, edit a note, try a filter, and inspect the call link without dialing. Switch to a wide viewport and confirm the same edits and filters apply to the table.
+- MP-T3 (MP-3): Sort by time on the narrow layout and confirm the row order. Widen the viewport and confirm the matching header sort is active; reverse it from the table and return to the narrow layout to verify the control reflects the change.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.

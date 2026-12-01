@@ -276,9 +276,19 @@ const template = `
       </div>
       <p class="filter-announcement visually-hidden" role="status" aria-live="polite"></p>
       <p class="filter-status" role="status" aria-live="polite" hidden></p>
+      <div class="field compact-sort">
+        <label for="compact-sort">Sortierung</label>
+        <select id="compact-sort">
+          <option value="source">Standard</option>
+          <option value="doneFirst">Erledigte zuerst</option>
+          <option value="doneLast">Erledigte zuletzt</option>
+          <option value="timeAsc">Früheste Zeiten zuerst</option>
+          <option value="timeDesc">Späteste Zeiten zuerst</option>
+        </select>
+      </div>
       <div class="table-card">
         <div class="table-scroll">
-          <table>
+          <table role="table" aria-label="Suchergebnisse">
             <colgroup>${columnGroup}</colgroup>
             <thead>
               <tr>
@@ -291,7 +301,7 @@ const template = `
                 <th scope="col">Fachgebiet${resizeHandle('specialty')}</th>
               </tr>
             </thead>
-            <tbody></tbody>
+            <tbody role="rowgroup"></tbody>
           </table>
         </div>
       </div>
@@ -353,6 +363,7 @@ function addressCell(value: string): HTMLTableCellElement {
 
 function notesCell(value: string, label: string): HTMLTableCellElement {
   const cell = document.createElement('td');
+  cell.className = 'notes-cell';
   const editor = document.createElement('div');
   editor.className = 'notes-editor';
   const notes = document.createElement('textarea');
@@ -428,6 +439,7 @@ function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElem
   const weekday = supportsWeekdayFilter(row.outcome) ? context.weekday : null;
   const cell = document.createElement('td');
   cell.className = 'times-cell';
+  cell.setAttribute('role', 'cell');
   renderedTimes.set(cell, row.zeiten);
   const entries = context.entriesFor?.(row.zeiten) ?? parseZeitenRanges(row.zeiten);
   const projection = projectZeiten(row.zeiten, {
@@ -482,8 +494,10 @@ function timesCell(row: DoctorRow, context: TimesViewContext): HTMLTableCellElem
 function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowElement {
   const tr = document.createElement('tr');
   tr.dataset.id = row.id;
+  tr.setAttribute('role', 'row');
 
   const statusCell = document.createElement('td');
+  statusCell.className = 'status-cell';
   const status = document.createElement('select');
   status.className = `status status--${row.outcome}`;
   status.setAttribute('aria-label', `Status: ${row.name}`);
@@ -508,6 +522,7 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
   }
 
   const phoneCell = document.createElement('td');
+  phoneCell.className = 'phone-cell';
   const phoneLink = document.createElement('a');
   phoneLink.href = `tel:${row.phone.replace(/[^\d+]/g, '')}`;
   phoneLink.textContent = row.phone;
@@ -522,6 +537,7 @@ function renderRow(row: DoctorRow, context: TimesViewContext): HTMLTableRowEleme
     phoneCell,
     textCell('specialty', row.specialty),
   );
+  for (const cell of Array.from(tr.cells)) cell.setAttribute('role', 'cell');
 
   return tr;
 }
@@ -595,6 +611,7 @@ function doctorFromCsv(row: CsvDoctor): DoctorRecord {
 }
 
 export function mountApp(root: Element, deps: AppDeps): void {
+  root.classList.add('responsive-layout');
   root.innerHTML = template;
 
   const form = root.querySelector<HTMLFormElement>('.plz-form')!;
@@ -608,6 +625,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const timesHeader = root.querySelector<HTMLTableCellElement>('.times-sort-header')!;
   const statusSortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
   const timesSortButton = root.querySelector<HTMLButtonElement>('.times-sort-button')!;
+  const compactSort = root.querySelector<HTMLSelectElement>('#compact-sort')!;
   const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
   const statusFilter = root.querySelector<HTMLElement>('.status-filter')!;
   const statusFilterButtons = Array.from(
@@ -1172,6 +1190,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     filterStatus.textContent = emptyText;
     filterStatus.hidden = !emptyText;
 
+    compactSort.value = sortMode;
     statusHeader.setAttribute(
       'aria-sort',
       sortMode === 'doneFirst' ? 'descending' : sortMode === 'doneLast' ? 'ascending' : 'none',
@@ -1570,6 +1589,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
     keyboard.preventDefault();
+  });
+
+  compactSort.addEventListener('change', () => {
+    sortMode = compactSort.value as SortMode;
+    render();
   });
 
   statusSortButton.addEventListener('click', () => {

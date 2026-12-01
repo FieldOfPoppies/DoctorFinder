@@ -9,7 +9,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - German result-limit errors instead of an empty table when KVS reports more than 100 hits.
 - Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.
 - Full-width `Filter` panel with equal, top-aligned columns for free text, status and `Telefonische Erreichbarkeit` (weekday), plus an emphasized legend, active-filter chips and a clear-all action.
-- Wider table layout that shows all seven columns on wide screens.
+- Seven-column table on wide screens and a stacked list with tap-to-call and sorting on narrow screens. Both layouts use the same search, filters and saved edits.
 - `Zeiten` highlights current availability with a green `(jetzt)` and dims time ranges that have already ended today. Lines with only elapsed ranges for today show `(vorbei)`. These indicators update automatically in German local time. The column also supports weekday filtering, text highlighting and start-time sorting.
 - `Adress` contact entries render as labelled `E-Mail:` and `Internet:` links; non-public email domains also become `Website:` links to their root domain, without changing stored data.
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
@@ -64,6 +64,14 @@ The server queries KVS live, activates non-default radii with a PrimeFaces `item
 `npm run build && npm run start` serves the built `dist/` from the same server in production.
 
 See the [Azure pilot runbook](docs/azure-pilot.md) for running the container and testing invite-only Entra sign-in and live search. The [production rollout plan](docs/azure-production-plan.md) tracks the work toward deploy-on-merge alongside the Windows release.
+
+### Try the mobile preview without a phone
+
+1. Run `npm run dev`, then open [the mobile preview](http://localhost:3000/?preview=mobile) in Chrome or Edge.
+2. Open DevTools (`F12`, or **Inspect** from the page's context menu), then click **Toggle device toolbar** (the phone/tablet icon). Pick an iPhone preset or set a responsive width of about 390 pixels.
+3. Scroll to the two sample results for Dresden `01067`. Try changing a status, editing a note, filtering results, and reloading the tab. Widen the viewport past 700 pixels to see the same results in the desktop table.
+
+Preview searches use bundled sample data, and edits stay in the tab's session storage. The phone links are for demonstrating the layout; a desktop browser may offer to open a calling app.
 
 ## Data and backups
 
