@@ -67,6 +67,8 @@ See the [Azure pilot runbook](docs/azure-pilot.md) for running the container and
 
 ### Try the mobile preview without a phone
 
+The regular app supports desktop and mobile at the same URL: results appear as cards at widths up to 700 CSS pixels and as a table on wider screens. New user-facing features support both layouts by default; see the [desktop and mobile acceptance checks](docs/test-plan.md#desktop-and-mobile-acceptance).
+
 1. Run `npm run dev`, then open [the mobile preview](http://localhost:3000/?preview=mobile) in Chrome or Edge.
 2. Open DevTools (`F12`, or **Inspect** from the page's context menu), then click **Toggle device toolbar** (the phone/tablet icon). Pick an iPhone preset or set a responsive width of about 390 pixels.
 3. Scroll to the two sample results for Dresden `01067`. Try changing a status, editing a note, filtering results, and reloading the tab. Widen the viewport past 700 pixels to see the same results in the desktop table.

@@ -21,6 +21,7 @@ Use this skill to implement changes in small, verified iterations while keeping 
 - Do not skip red → green → refactor.
 - Keep documentation in the same change as the behavior it describes.
 - Keep architecture boundaries intact and domain logic pure.
+- For DoctorFinder, apply the desktop and mobile support rule in `AGENTS.md` to every user-facing change by default. A request focused on one layout does not waive support for the other; only an explicit user decision can create a scoped exception.
 - Do not invent libraries or commands; verify what the repository already uses.
 - Never log, commit, or publish secrets.
 - Do not commit, push, deploy, or publish unless explicitly requested.
@@ -60,6 +61,7 @@ Use this skill to implement changes in small, verified iterations while keeping 
 - Make every requirement observable and testable.
 - Include happy paths, invalid inputs, empty states, failure paths, cancellation, accessibility, privacy, and user-facing messages where relevant.
 - Define acceptance criteria before choosing implementation details.
+- For DoctorFinder user-facing changes, specify how the affected task works in both layouts. Reuse shared behavior even when controls or placement differ. Record any explicitly approved exception in the spec or acceptance notes.
 - Do not change code until the requirement is clear enough to derive failing tests.
 
 ### 3. Plan tests
@@ -69,6 +71,7 @@ Use this skill to implement changes in small, verified iterations while keeping 
 - Prefer pure domain tests first, then integration/UI tests for wiring and visible behavior.
 - For bug fixes, first reproduce the bug with a failing test.
 - For each requirement, ensure at least one test can demonstrate conformance.
+- Include desktop and phone browser checks for affected DoctorFinder flows; test shared behavior once where appropriate and verify the controls and layout at both widths. Use the responsive section in `docs/test-plan.md` to choose viewport and device checks.
 - Keep test names behavior-oriented and aligned with the requirement.
 
 ### 4. Red
@@ -136,6 +139,7 @@ Update the relevant documentation in the same change:
 - Run manual acceptance checks when behavior is visual, interactive, external, or release-related.
 - Verify edge cases and error paths, not only the happy path.
 - Record exact commands and results when reporting completion.
+- For DoctorFinder user-facing changes, report the desktop and mobile checks performed and any gaps, including real iPhone Safari when it matters and was unavailable. Do not treat DOM tests or desktop device emulation as real-iPhone verification.
 - If verification cannot be completed, say what is blocked and keep the slice active.
 
 ### 10. Review and release
