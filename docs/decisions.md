@@ -335,3 +335,13 @@ Context: users want to see multiple statuses together, such as `Offen` and `Nich
 Decision: keep the grouped buttons and let each toggle independently. A row matches any selected status, or all statuses if the selection is empty. Keep one status chip to summarize and clear the selection. Weekday filtering remains available if at least one compatible status is selected or if there is no status restriction.
 
 Consequences: status buttons can be deselected individually while the summary chip clears the whole selection. The filter stays view-only.
+
+## ADR-035 — Gate the Azure pilot at ingress
+
+Date: 2026-11-30. Status: accepted for the pilot; production rollout is tracked separately.
+
+Context: test hosted access for a few known users without changing the desktop release or storing user notes on the server.
+
+Decision: deploy the existing Express app as one container in an isolated Azure resource group. Use [Container Apps authentication](https://learn.microsoft.com/en-us/azure/container-apps/authentication) and require Entra user assignment. Prefer this to adding an Express login flow or splitting the site and API: one origin preserves the existing API requests and lets the platform protect both.
+
+Consequences: no application account or database is introduced. Tenant permissions are required, login does not isolate data within a shared browser profile, and KVS streaming still needs to be verified through the Azure ingress and auth layer.

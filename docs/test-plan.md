@@ -346,6 +346,13 @@ Tests are written before implementation. Names below are the intended test cases
 - CI-T4 (CI-2): On a test repository, make packaging fail or omit the ZIP. Confirm the run fails and no published release is created for that run.
 - CI-T5 (CI-2): Merge a PR with only documentation, test, or CI changes. Confirm PR CI runs but no Windows package run or release is created. A later PR mixing one of those changes with an application source change should still trigger a release.
 
+## Container and Azure pilot
+
+- CI-T6 (CI-3): Open a PR targeting `main`. Verify both the existing Windows PR check and `Build and smoke-test container` run, without publishing or using cloud credentials. A source change that reaches `main` runs both the existing Windows package and the container check; a Dockerfile-only change only runs the container check on `main`.
+- AZ-T1 (AZ-1): Build and run the image, then run `node scripts/smoke-production.mjs http://127.0.0.1:3100`. The page and its JavaScript must load, and an invalid search must receive a JSON 400 without contacting KVS.
+- AZ-T2 (AZ-2): Follow the [Azure runbook](azure-pilot.md) to test anonymous, unassigned and assigned access to the page and API, then check live search progress and cancellation on the pilot hostname.
+- AZ-T3 (AZ-3): Enter a dummy note on the pilot site. Verify it survives reload in the same browser profile but does not appear at `localhost` or in a fresh browser profile after sign-in.
+
 ## Acceptance checks (manual)
 
 - Notes, times and `Status` survive page reload, refresh and a doctor appearing under another PLZ.
