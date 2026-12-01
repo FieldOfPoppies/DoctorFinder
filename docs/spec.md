@@ -4,13 +4,13 @@ Status: v0.23 — 2026-11-30. Implemented with live KVS data; decisions marked "
 
 ## 1. Goal
 
-A very simple, German-language web page that helps a person keep track of phone calls to psychotherapists found via the KV Sachsen doctor search. The person enters a postal code (PLZ), sees a table of therapists, adds notes, corrects phone availability times, and records the call outcome. Everything is saved on the device.
+A very simple, German-language web page that helps a person keep track of phone calls to psychotherapists found via the KV Sachsen doctor search. The person enters a postal code (PLZ), sees a list of therapists, adds notes, corrects phone availability times, and records the call outcome. Everything is saved on the device.
 
 ## 2. Users and design constraints
 
 The intended users may struggle with complex tasks. The UI must therefore:
 
-- show one task at a time: enter PLZ → see table → edit rows;
+- show one task at a time: enter PLZ → see results → edit an entry;
 - use one primary action per screen ("Suchen" / "Aktualisieren");
 - use plain German labels, large tap targets, high contrast and no jargon;
 - avoid modals, nested menus, hidden state and unexplained icons;
@@ -23,7 +23,7 @@ In scope:
 
 - PLZ search for psychotherapists on `https://frigg.kvs-sachsen.de/arztsuche/`;
 - multi-page results and per-doctor detail pages as the source of phone availability;
-- a local table with exactly these columns, in this order: `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`;
+- a desktop table with exactly these columns, in this order: `Status`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`; on narrow screens the same results and edits are presented as cards;
 - notes, editable times as a multiline field, an explicit call outcome select, sorting by done/not done, a grouped filter panel and visible active-filter chips;
 - local persistence with one global doctor/edits registry and one view per PLZ;
 - CSV export/import as a local backup of user edits;
@@ -31,7 +31,7 @@ In scope:
 
 Out of scope:
 
-- booking appointments, calling, calendars or reminders;
+- booking appointments, placing calls within the app (phone links open the device handler), calendars or reminders;
 - other doctor types, other regional KV sites, multiple PLZ per search;
 - accounts, sync, server-side storage of user data;
 - overwriting `Zeiten` overrides or `Status` during CSV import without an explicit import action.
@@ -183,3 +183,12 @@ Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [per
 | AZ-1 | A production container serves the built page and its JavaScript on the same port as the Express API. The container smoke check verifies this without KVS calls or Azure credentials. |
 | AZ-2 | The isolated Azure app serves the UI and API only to assigned Entra users. One assigned tester can stream and cancel a live KVS search through the HTTPS endpoint; an anonymous visitor and an unassigned user cannot use the API. |
 | AZ-3 | Pilot notes and profiles remain browser-local on the pilot origin. No shared cloud store is created. |
+
+## 12. Responsive layout and mobile preview
+
+| ID | Acceptance criteria |
+| --- | --- |
+| MP-1 | `/?preview=mobile` opens with labelled sample results for Dresden `01067`. Searches in this mode use sample data only. Status and note edits survive reload in the same tab and are isolated from the normal app's saved data. |
+| MP-2 | In both the regular app and the preview at widths up to 700 CSS pixels, results stack as one card per doctor without horizontal scrolling at 320–430 CSS pixels. Name and phone are prominent, the phone link uses `tel:`, and status, notes, hours and filters are usable. Wider screens retain the resizable desktop table. |
+| MP-3 | The narrow layout offers a labelled sort control for the default order, status in either direction, and availability time in either direction. Resizing across the breakpoint preserves sort, filters and edits; the desktop header controls reflect the same sort state. |
+| MP-4 | Every user-facing change supports the affected task on both layouts of the normal app. Controls can differ by layout, but both must allow the user to complete the task. Any exception requires the user's explicit approval and is recorded for the specific change. |

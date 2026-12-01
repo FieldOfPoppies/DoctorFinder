@@ -86,3 +86,7 @@ PR CI uses a Windows job for install → test → build. On pushes to `main` tha
 ## 7. Azure deployment pilot
 
 The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a single production container. Container Apps authenticates users before requests reach Express; Entra enterprise application assignments restrict access. The container has no user-data volume or database. The pilot hostname has its own browser storage, and Entra sign-in does not partition that storage by account (see [ADR-035](decisions.md#adr-035--gate-the-azure-pilot-at-ingress)). Container validation runs independently of the Windows release; the [production plan](azure-production-plan.md) tracks image publication and deployment.
+
+## 8. Responsive layout and mobile preview
+
+CSS rearranges the existing result rows into cards at up to 700 CSS pixels. Editors and filters share the desktop behavior and state. A compact sort select and the desktop table headers both update the same in-memory sort mode. The normal route uses `HttpSource` at all widths; `/?preview=mobile` uses `FixtureSource` and `BrowserStorage` backed by `sessionStorage`, seeding `01067` on the first visit in a tab.

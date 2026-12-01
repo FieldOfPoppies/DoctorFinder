@@ -799,6 +799,10 @@ h1 {
   font-size: 0.8125rem;
 }
 
+.field.compact-sort {
+  display: none;
+}
+
 .table-card {
   overflow: hidden;
   border: 1px solid #e2e8f0;
@@ -1229,6 +1233,110 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 700px) {
+  .responsive-layout .topbar-inner,
+  .responsive-layout .page {
+    padding-inline: 1rem;
+  }
+
+  .responsive-layout .profile-controls,
+  .responsive-layout .topbar-actions {
+    flex-wrap: wrap;
+  }
+
+  .field.compact-sort {
+    display: grid;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .compact-sort select {
+    min-height: 44px;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    font: inherit;
+  }
+
+  .responsive-layout .table-card {
+    border: 0;
+    background: transparent;
+  }
+
+  .responsive-layout table,
+  .responsive-layout tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  .responsive-layout :is(colgroup, thead) {
+    display: none;
+  }
+
+  .responsive-layout tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    reading-flow: grid-rows;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #fff;
+    padding: 1rem;
+  }
+
+  .responsive-layout tbody td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .responsive-layout .name { grid-row: 1; font-size: 1.125rem; }
+  .responsive-layout .specialty { grid-row: 2; }
+  .responsive-layout .address { grid-row: 3; }
+  .responsive-layout .phone-cell { grid-row: 4; }
+  .responsive-layout .times-cell { grid-row: 5; }
+  .responsive-layout .status-cell { grid-row: 6; }
+  .responsive-layout .notes-cell { grid-row: 7; }
+
+  .responsive-layout .phone-cell a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 0.5rem;
+    background: #f0fdfa;
+    padding-inline: 0.75rem;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .responsive-layout :is(.times-cell, .status-cell, .notes-cell)::before {
+    display: block;
+    margin: 0.25rem 0;
+    color: #475569;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .responsive-layout .times-cell::before { content: 'Telefonische Erreichbarkeit'; }
+  .responsive-layout .status-cell::before { content: 'Status'; }
+  .responsive-layout .notes-cell::before { content: 'Notizen'; }
+
+  .responsive-layout select.status {
+    min-height: 44px;
+  }
+
+  .responsive-layout :is(select.status, textarea.notes, textarea.times, .plz-form input, .plz-form select, .filter) {
+    font-size: 1rem;
+  }
+
+  .responsive-layout textarea.times {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
   .topbar-inner {
     flex-wrap: wrap;
     gap: 0.75rem;

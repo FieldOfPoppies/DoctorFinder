@@ -135,6 +135,23 @@ async function submitPlz(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+it('keeps the compact and table sort controls in sync', async () => {
+  setup({ '01067': [doctor('late', 'Spät', 'Mo 15:00-17:00'), doctor('early', 'Früh', 'Mo 08:00-10:00')] });
+  await submitPlz('01067');
+
+  const sort = document.querySelector<HTMLSelectElement>('#compact-sort')!;
+  expect(sort).not.toBeNull();
+  const firstRow = () => document.querySelector<HTMLTableRowElement>('tbody tr')?.dataset.id;
+  sort.value = 'timeAsc';
+  sort.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(firstRow()).toBe('early');
+  expect(document.querySelector('.times-sort-header')?.getAttribute('aria-sort')).toBe('ascending');
+
+  document.querySelector<HTMLButtonElement>('.times-sort-button')!.click();
+  expect(firstRow()).toBe('late');
+  expect(sort.value).toBe('timeDesc');
+});
+
 function setupDeferred() {
   document.body.innerHTML = '';
   let resolveSearch: ((doctors: DoctorRecord[]) => void) | undefined;
