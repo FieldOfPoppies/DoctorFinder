@@ -90,3 +90,5 @@ The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a s
 ## 8. Responsive layout and mobile preview
 
 CSS rearranges the existing result rows into cards at up to 700 CSS pixels. Editors and filters share the desktop behavior and state. A compact sort select and the desktop table headers both update the same in-memory sort mode. The normal route uses `HttpSource` at all widths; `/?preview=mobile` uses `FixtureSource` and `BrowserStorage` backed by `sessionStorage`, seeding `01067` on the first visit in a tab.
+
+At the same breakpoint, CSS uses the `Profil` button's expanded state to hide the shared management controls and cross-profile import panel. Existing form and preview state stays in place. The disclosure state lives on the button for the lifetime of the page, and the header name is updated by the existing profile renderer.

@@ -117,36 +117,46 @@ const template = `
         <span class="nav-active">Doctor List</span>
         <a href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer">Source Portal ↗</a>
       </nav>
-      <div class="profile-controls">
-        <div class="field profile-field">
-          <label for="profile">Profil</label>
-          <select id="profile" class="profile-select"></select>
+      <div class="profile-group">
+        <button type="button" class="btn-secondary profile-disclosure" aria-expanded="false" aria-controls="profile-management profile-import-panel">
+          <span>Profil: <span class="profile-active-name"></span></span>
+          <svg class="profile-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+        <div id="profile-management" class="profile-management">
+          <div class="profile-controls">
+            <div class="field profile-field">
+              <label for="profile">Profil</label>
+              <select id="profile" class="profile-select"></select>
+            </div>
+            <button type="button" class="btn-secondary profile-new">Neu</button>
+            <button type="button" class="btn-secondary profile-delete">Löschen</button>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn-secondary profile-import-open" aria-expanded="false" aria-controls="profile-import-panel">Profil import</button>
+            <button type="button" class="btn-secondary import-csv-button">CSV import</button>
+            <button type="button" class="btn-primary export-csv">CSV export</button>
+          </div>
+          <form class="profile-create-form" hidden>
+            <div class="field profile-name-field">
+              <label for="profile-name">Neuer Profilname</label>
+              <input id="profile-name" class="profile-name" type="text" maxlength="40" placeholder="z. B. Anna" />
+            </div>
+            <button type="submit" class="btn-primary">Anlegen</button>
+            <button type="button" class="btn-secondary profile-create-cancel">Abbrechen</button>
+          </form>
+          <form class="profile-delete-form" hidden>
+            <div class="field profile-delete-field">
+              <label for="profile-delete-name">Profilname zum Löschen</label>
+              <input id="profile-delete-name" class="profile-delete-name" type="text" maxlength="40" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn-primary">Löschen bestätigen</button>
+            <button type="button" class="btn-secondary profile-delete-cancel">Abbrechen</button>
+          </form>
+          <input type="file" class="import-csv" accept=".csv,text/csv" hidden />
         </div>
-        <button type="button" class="btn-secondary profile-new">Neu</button>
-        <button type="button" class="btn-secondary profile-delete">Löschen</button>
       </div>
-      <div class="topbar-actions">
-        <button type="button" class="btn-secondary profile-import-open" aria-expanded="false" aria-controls="profile-import-panel">Profil import</button>
-        <button type="button" class="btn-secondary import-csv-button">CSV import</button>
-        <button type="button" class="btn-primary export-csv">CSV export</button>
-      </div>
-      <form class="profile-create-form" hidden>
-        <div class="field profile-name-field">
-          <label for="profile-name">Neuer Profilname</label>
-          <input id="profile-name" class="profile-name" type="text" maxlength="40" placeholder="z. B. Anna" />
-        </div>
-        <button type="submit" class="btn-primary">Anlegen</button>
-        <button type="button" class="btn-secondary profile-create-cancel">Abbrechen</button>
-      </form>
-      <form class="profile-delete-form" hidden>
-        <div class="field profile-delete-field">
-          <label for="profile-delete-name">Profilname zum Löschen</label>
-          <input id="profile-delete-name" class="profile-delete-name" type="text" maxlength="40" autocomplete="off" />
-        </div>
-        <button type="submit" class="btn-primary">Löschen bestätigen</button>
-        <button type="button" class="btn-secondary profile-delete-cancel">Abbrechen</button>
-      </form>
-      <input type="file" class="import-csv" accept=".csv,text/csv" hidden />
     </div>
   </header>
   <main class="page">
@@ -667,6 +677,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const cancelButton = root.querySelector<HTMLButtonElement>('.cancel-search')!;
   const importButton = root.querySelector<HTMLButtonElement>('.import-csv-button')!;
   const importInput = root.querySelector<HTMLInputElement>('.import-csv')!;
+  const profileDisclosure = root.querySelector<HTMLButtonElement>('.profile-disclosure')!;
+  const profileActiveName = root.querySelector<HTMLElement>('.profile-active-name')!;
   const profileSelect = root.querySelector<HTMLSelectElement>('.profile-select')!;
   const profileNewButton = root.querySelector<HTMLButtonElement>('.profile-new')!;
   const profileDeleteButton = root.querySelector<HTMLButtonElement>('.profile-delete')!;
@@ -938,6 +950,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
     profileSelect.replaceChildren(...options);
     profileSelect.value = value.activeId;
+    profileActiveName.textContent = activeProfile(value)?.name ?? '';
     renderProfileImportSources();
   }
 
@@ -1345,6 +1358,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
     activateProfile(next, `Profil „${name}“ angelegt.`);
+  });
+
+  profileDisclosure.addEventListener('click', () => {
+    const expanded = profileDisclosure.getAttribute('aria-expanded') === 'true';
+    profileDisclosure.setAttribute('aria-expanded', String(!expanded));
   });
 
   profileSelect.addEventListener('change', () => {

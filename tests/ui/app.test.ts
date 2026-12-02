@@ -135,6 +135,48 @@ async function submitPlz(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+it('keeps mobile profile disclosure in sync without confirming deletion on collapse', () => {
+  const { handle, save } = setup({});
+  const disclosure = () => document.querySelector<HTMLButtonElement>('.profile-disclosure')!;
+  const name = () => disclosure().querySelector('.profile-active-name')?.textContent;
+  const button = (selector: string) => document.querySelector<HTMLButtonElement>(selector)!;
+  expect(disclosure()?.getAttribute('aria-expanded')).toBe('false');
+  expect(name()).toBe('Standard');
+  for (const id of disclosure().getAttribute('aria-controls')!.split(' ')) {
+    expect(document.getElementById(id)).not.toBeNull();
+  }
+
+  disclosure().click();
+  button('.profile-new').click();
+  document.querySelector<HTMLInputElement>('.profile-name')!.value = 'Anna';
+  button('.profile-create-form button[type="submit"]').click();
+  expect(name()).toBe('Anna');
+  expect(disclosure().getAttribute('aria-expanded')).toBe('true');
+
+  const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
+  select.value = 'standard';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(name()).toBe('Standard');
+
+  button('.profile-delete').click();
+  const confirmation = document.querySelector<HTMLInputElement>('.profile-delete-name')!;
+  confirmation.value = 'Standard';
+  const catalog = handle.catalog();
+  save.mockClear();
+  disclosure().click();
+  expect(disclosure().getAttribute('aria-expanded')).toBe('false');
+  expect(handle.catalog()).toEqual(catalog);
+  expect(save).not.toHaveBeenCalled();
+
+  disclosure().click();
+  expect(confirmation.value).toBe('Standard');
+  button('.profile-delete-form button[type="submit"]').click();
+  expect(name()).toBe('Anna');
+  setup({}, handle);
+  expect(disclosure().getAttribute('aria-expanded')).toBe('false');
+  expect(name()).toBe('Anna');
+});
+
 it('keeps the compact and table sort controls in sync', async () => {
   setup({ '01067': [doctor('late', 'Spät', 'Mo 15:00-17:00'), doctor('early', 'Früh', 'Mo 08:00-10:00')] });
   await submitPlz('01067');
