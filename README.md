@@ -81,6 +81,8 @@ Saved data lives in `localStorage`. The profile catalog is stored under `doctorf
 
 Profiles are local to the browser at the app URL, not server accounts. A new profile is created from a user-entered name, starts empty, and stays selected until another is chosen. Deleting starts by clicking `Löschen`, which opens an inline confirmation; the user must type the exact active profile name before `Löschen bestätigen` moves it into an internal trash list and selects another active profile or a fresh `Standard` profile. `Abbrechen`, creating a profile, or switching profiles closes the confirmation. There is no restore/empty-trash UI.
 
+On screens up to 700 CSS pixels wide, tap the `Profil` header (which shows the active profile name) to reveal the profile controls and CSV import/export. The header starts collapsed on each load. Collapsing hides any open form or preview without submitting it.
+
 `Profil import` reuses entries from another active profile without switching profiles. Choose a source profile and one status: `Abgelehnt` (the default), `Erledigt` or `Nicht Erreicht`. The preview shows only rows with the selected status. Uncheck any rows you want to skip; the import button shows the chosen status and how many rows are checked. Run a separate import for each status you want to bring over. Matching uses the doctor's name, address and phone: existing rows receive only missing status, `Notizen` or `Zeiten`, while unknown doctors are appended to the current PLZ list without replacing its existing rows and receive all three values. Existing notes, times and non-empty statuses in the target are never overwritten.
 
 To close the import panel without saving, click the **×** in its upper-right corner or click `Profil import` again.

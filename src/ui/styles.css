@@ -111,6 +111,16 @@ a {
   gap: 0.5rem;
 }
 
+.btn-secondary.profile-disclosure {
+  display: none;
+}
+
+/* Preserve the desktop top bar's flex layout. */
+.profile-group,
+.profile-management {
+  display: contents;
+}
+
 .profile-field {
   display: flex;
   flex-direction: column;
@@ -1238,9 +1248,65 @@ input[type="checkbox"] {
     padding-inline: 1rem;
   }
 
-  .responsive-layout .profile-controls,
-  .responsive-layout .topbar-actions {
+  .responsive-layout .profile-group {
+    display: block;
+    width: 100%;
+  }
+
+  .profile-group:has(.profile-disclosure[aria-expanded="true"]) {
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+  }
+
+  .responsive-layout .profile-management {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .profile-management :is(.profile-controls, .topbar-actions, .profile-create-form, .profile-delete-form) {
     flex-wrap: wrap;
+  }
+
+  .profile-management :is(.profile-field, .profile-name-field, .profile-delete-field) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .profile-management .profile-name {
+    min-width: 0;
+  }
+
+  .responsive-layout .btn-secondary.profile-disclosure {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-chevron {
+    flex-shrink: 0;
+  }
+
+  .responsive-layout .profile-disclosure[aria-expanded="true"] {
+    border-width: 0 0 1px;
+    border-color: #cbd5e1;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .profile-disclosure[aria-expanded="true"] .profile-chevron {
+    transform: rotate(180deg);
+  }
+
+  .responsive-layout:has(.profile-disclosure[aria-expanded="false"]) :is(.profile-management, .profile-import-panel) {
+    display: none;
   }
 
   .field.compact-sort {
