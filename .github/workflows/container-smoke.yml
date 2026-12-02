@@ -41,7 +41,8 @@ jobs:
       - name: Verify built page and API
         run: |
           docker run -d --name doctorfinder-smoke -p 127.0.0.1:3100:3000 doctorfinder:smoke
-          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3100/ -o /dev/null
+          # The published port can reset connections while the app starts.
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 --retry-max-time 15 http://127.0.0.1:3100/ -o /dev/null
           node scripts/smoke-production.mjs http://127.0.0.1:3100
       - name: Show container logs on failure
         if: failure()

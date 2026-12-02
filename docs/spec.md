@@ -175,6 +175,7 @@ Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [per
 | CI-1 | Every pull request targeting `main` runs a clean, lockfile-based install, the full automated test suite, and the production build (including type checking) on Windows. The same required check runs for code and documentation changes, without packaging or uploading an artifact. |
 | CI-2 | A push to `main` that changes `src/**`, `server/**`, `server.ts`, or `index.html` tests the resulting commit before building and publishing `DoctorFinder-Windows.zip` on a regular GitHub Release visible under **Code → Releases**. Pushes without changes to those paths skip the release workflow. The release tag points to the packaged commit. Failed tests, packaging, or publication fail the run independently of the PR check. |
 | CI-3 | Every PR targeting `main` independently builds and smoke-tests the production container on Linux. A push to `main` that changes a Windows release path or an additional container build/check input runs the same container check. The check uses no Azure credentials, does not publish an image, and does not change Windows ZIP publishing. |
+| CI-4 | The container smoke readiness probe tolerates connection refusals and resets during startup. It retries within a bounded window, fails if the page never responds successfully, and runs the page, asset and API assertions only after readiness. |
 
 ## 11. Azure deployment pilot
 
