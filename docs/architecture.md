@@ -85,7 +85,7 @@ PR CI uses a Windows job for install → test → build. On pushes to `main` tha
 
 ## 7. Azure deployment pilot
 
-The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a single production container. Container Apps authenticates users before requests reach Express; Entra enterprise application assignments restrict access. The container has no user-data volume or database. The pilot hostname has its own browser storage, and Entra sign-in does not partition that storage by account (see [ADR-035](decisions.md#adr-035--gate-the-azure-pilot-at-ingress)). Container validation runs independently of the Windows release; the [production plan](azure-production-plan.md) tracks image publication and deployment.
+The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a single production container. Container Apps authenticates users before requests reach Express; Entra enterprise application assignments restrict access. The container has no user-data volume or database. The pilot hostname has its own browser storage, and Entra sign-in does not partition that storage by account (see [ADR-035](decisions.md#adr-035--gate-the-azure-pilot-at-ingress)). Container validation runs independently of the Windows release. The manual pilot deployment uses a federated GitHub identity to build in ACR and update the app by image digest; the app retains its own pull identity. The [production plan](azure-production-plan.md) tracks the remaining rollout.
 
 ## 8. Responsive layout and mobile preview
 

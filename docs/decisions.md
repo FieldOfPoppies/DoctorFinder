@@ -345,3 +345,13 @@ Context: test hosted access for a few known users without changing the desktop r
 Decision: deploy the existing Express app as one container in an isolated Azure resource group. Use [Container Apps authentication](https://learn.microsoft.com/en-us/azure/container-apps/authentication) and require Entra user assignment. Prefer this to adding an Express login flow or splitting the site and API: one origin preserves the existing API requests and lets the platform protect both.
 
 Consequences: no application account or database is introduced. Tenant permissions are required, login does not isolate data within a shared browser profile, and KVS streaming still needs to be verified through the Azure ingress and auth layer.
+
+## ADR-036 — Automate pilot releases with a federated Azure identity
+
+Date: 2026-12-02. Status: accepted for the pilot.
+
+Context: automate the working ACR quick build and Container App update without enabling deployment on push or storing a long-lived Azure credential in GitHub.
+
+Decision: allow manual dispatch from `main` to a dedicated GitHub pilot environment and use [GitHub OIDC federation](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect). Keep the ACR quick build instead of switching this iteration to building and pushing from the Actions runner. Update the existing app by image digest and keep provisioning outside routine deployments.
+
+Consequences: GitHub and Azure administrators must set up the environment, federation and scoped roles once. The existing container smoke check remains independent; testing the exact deployed artifact is tracked in [AZP-05](azure-production-plan.md#azp-05--implement-and-rehearse-releases).

@@ -184,6 +184,8 @@ Runtime and distribution requirements are tracked as PERF-1–PERF-6 in the [per
 | AZ-1 | A production container serves the built page and its JavaScript on the same port as the Express API. The container smoke check verifies this without KVS calls or Azure credentials. |
 | AZ-2 | The isolated Azure app serves the UI and API only to assigned Entra users. One assigned tester can stream and cancel a live KVS search through the HTTPS endpoint; an anonymous visitor and an unassigned user cannot use the API. |
 | AZ-3 | Pilot notes and profiles remain browser-local on the pilot origin. No shared cloud store is created. |
+| AZ-4 | The pilot deployment runs only on manual dispatch from `main`. It uses GitHub OIDC, serializes pilot deployments, builds the dispatched commit in the existing ACR and updates only the image in the existing single-revision Container App. |
+| AZ-5 | The deployment summary records the commit, previous image reference, new image digest and target revision. Deployment fails if the new revision does not become the latest ready revision within the wait window or if anonymous requests to the page or API are not blocked or redirected to sign-in. |
 
 ## 12. Responsive layout and mobile preview
 
