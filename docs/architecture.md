@@ -93,6 +93,8 @@ The [pilot](azure-pilot.md) runs the built frontend and API on one origin in a s
 
 CSS rearranges the existing result rows into cards at up to 700 CSS pixels. Editors and filters share the desktop behavior and state. A compact sort select and the desktop table headers both update the same in-memory sort mode. CSS switches between the desktop metric strip and the mobile result count next to the rows. Both use the same rendered-row and active-list totals, and the mobile live region changes text only when those totals change. The normal route uses `HttpSource` at all widths; `/?preview=mobile` uses `FixtureSource` and `BrowserStorage` backed by `sessionStorage`, seeding `01067` on the first visit in a tab.
 
+The `Notizen` textarea shares a grid cell with a hidden text copy that sets its height. Both use the same typography and wrapping rules at each breakpoint, so CSS refits the editor to the rendered width without measuring it in JavaScript. The copy is populated from the editor on render and input, independently of draft saving.
+
 At the same breakpoint, CSS uses the `Profil` button's expanded state to hide the shared management controls and cross-profile import panel. Existing form and preview state stays in place. The disclosure state lives on the button for the lifetime of the page, and the header name is updated by the existing profile renderer.
 
 CSS also swaps the desktop search header and source navigation for a static mobile heading and footer link, leaving the form shared. The mobile result context uses the active list's PLZ and the in-memory radius set by a successful search. No radius is restored from storage, and the context is hidden when no list is displayed.

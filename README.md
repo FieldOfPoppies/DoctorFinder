@@ -19,7 +19,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - Changing a row's status under a status or free-text filter keeps the row visible so you can still add notes. Toggle a status or press Enter in the free-text field to reapply the filters.
 - Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
 - Cross-profile import of `Abgelehnt`, `Erledigt` or `Nicht Erreicht` entries with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
-- Auto-sizing `Notizen` textarea and locally resizable table columns.
+- Auto-sizing `Notizen` fields show full notes inline in mobile cards and desktop rows, starting at one line. Desktop table columns are locally resizable.
 - One-click Windows starter that installs, builds, serves, and opens the page.
 - Portable Windows distribution zip that includes Node.js and needs no install on the target PC.
 
