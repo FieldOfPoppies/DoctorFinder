@@ -1525,7 +1525,8 @@ input[type="checkbox"] {
     min-height: 44px;
   }
 
-  .responsive-layout :is(select.status, textarea.notes, textarea.times, .plz-form input, .plz-form select, .filter) {
+  /* The notes textarea and its grid sizer must wrap at the same font size. */
+  .responsive-layout :is(select.status, .notes-editor > *, textarea.times, .plz-form input, .plz-form select, .filter) {
     font-size: 1rem;
   }
 
