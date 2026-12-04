@@ -1526,14 +1526,66 @@ input[type="checkbox"] {
   }
 
   /* The notes textarea and its grid sizer must wrap at the same font size. */
-  .responsive-layout :is(select.status, .notes-editor > *, textarea.times, .plz-form input, .plz-form select, .filter) {
+  .responsive-layout :is(select.status, .notes-editor > *, .times-content, .plz-form input, .plz-form select, .filter) {
     font-size: 1rem;
   }
 
-  .responsive-layout textarea.times {
-    width: 100%;
+  /* The label gutter keeps line-end labels from changing the native textarea's
+     line breaks. The wrapped mirror sets its height, including blank lines. */
+  .responsive-layout .times-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5em;
+  }
+
+  .responsive-layout .times-content > * {
+    grid-area: 1 / 1;
     min-width: 0;
-    overflow-x: auto;
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+  }
+
+  .responsive-layout .times-content > textarea.times {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .responsive-layout .times-availability {
+    position: relative;
+    overflow: visible;
+  }
+
+  .responsive-layout textarea.times + .times-availability {
+    display: block;
+  }
+
+  .responsive-layout .times-line--past {
+    width: auto;
+  }
+
+  .responsive-layout mark.times-current {
+    box-shadow: none;
+    text-decoration: underline #0f766e;
+  }
+
+  .responsive-layout :is(.times-now-label, .times-past-label) {
+    position: absolute;
+    font-size: 0.8em;
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .responsive-layout .times-availability {
+      forced-color-adjust: none;
+    }
+
+    .responsive-layout mark.times-current {
+      text-decoration-color: Highlight;
+    }
+
+    .responsive-layout .times-now-label { color: Highlight; }
+    .responsive-layout .times-past-label { color: GrayText; }
   }
 
   .topbar-inner {
