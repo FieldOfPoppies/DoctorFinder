@@ -70,7 +70,8 @@ app.use('/api', (_req, res) => {
 
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('dist'));
-  app.get('*', (_req, res) => {
+  // A RegExp keeps the GET fallback compatible with both Express 4 and 5.
+  app.get(/^\//, (_req, res) => {
     res.sendFile('index.html', { root: 'dist' });
   });
 } else {

@@ -13,7 +13,7 @@
     "package:windows": "node scripts/package-windows.mjs"
   },
   "devDependencies": {
-    "@types/express": "^4.17.25",
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "archiver": "^8.0.0",
     "happy-dom": "^21.0.4",
@@ -23,7 +23,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "express": "^4.22.3",
+    "express": "^5.3.0",
     "linkedom": "^0.18.15"
   }
 }
