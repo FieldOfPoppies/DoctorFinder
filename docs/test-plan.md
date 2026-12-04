@@ -353,6 +353,8 @@ Tests are written before implementation. Names below are the intended test cases
 - AZ-T1 (AZ-1): Build and run the image, then run `node scripts/smoke-production.mjs http://127.0.0.1:3100`. The page and its JavaScript must load, and an invalid search must receive a JSON 400 without contacting KVS.
 - AZ-T2 (AZ-2): Follow the [Azure runbook](azure-pilot.md) to test anonymous, unassigned and assigned access to the page and API, then check live search progress and cancellation on the pilot hostname.
 - AZ-T3 (AZ-3): Enter a dummy note on the pilot site. Verify it survives reload in the same browser profile but does not appear at `localhost` or in a fresh browser profile after sign-in.
+- AZ-T4 (AZ-4): Validate the workflow definition has only `workflow_dispatch`, a `main` guard and a single pilot concurrency group. After OIDC setup, dispatch from `main`; confirm the image is built in ACR from the run's commit and the Container App's runtime settings are preserved.
+- AZ-T5 (AZ-5): Verify the summary identifies the previous image and the digest and name of the new revision. Verify that an older ready revision cannot satisfy the wait, and that an anonymous HTTP 200 on either checked route fails the workflow. On Azure, confirm the new revision serves traffic and complete AZ-T2.
 
 ## Desktop and mobile acceptance
 

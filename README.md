@@ -63,7 +63,7 @@ The server queries KVS live, activates non-default radii with a PrimeFaces `item
 
 `npm run build && npm run start` serves the built `dist/` from the same server in production.
 
-See the [Azure pilot runbook](docs/azure-pilot.md) for running the container and testing invite-only Entra sign-in and live search. The [production rollout plan](docs/azure-production-plan.md) tracks the work toward deploy-on-merge alongside the Windows release.
+See the [Azure pilot runbook](docs/azure-pilot.md) to set up and run the manual **Deploy Azure pilot** workflow and verify invite-only Entra sign-in and live search. The [production rollout plan](docs/azure-production-plan.md) tracks the work toward deploy-on-merge alongside the Windows release.
 
 ### Try the mobile preview without a phone
 

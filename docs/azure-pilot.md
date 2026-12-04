@@ -36,3 +36,29 @@ Prerequisites: permission to create resources and configure a registry pull iden
 4. Write a dummy note, reload in the same browser profile, then open the app in a fresh browser profile. The original retains the note; the fresh browser profile and `localhost` do not see it. Sign-in does not isolate notes if people share a browser profile.
 
 Keep the pilot for release rehearsals. If it is retired, remove the test assignments and registration, delete the dedicated resource group only if it has no resources still in use, and remove pilot images from any shared registry. Keep test notes synthetic; they may remain in browser storage after the Azure app is gone.
+
+## 4. Deploy an update from GitHub Actions
+
+The [Deploy Azure pilot workflow](../.github/workflows/deploy-azure-pilot.yml) automates the existing `az acr build` and Container App image update. It needs the working ACR and Container App from section 2, both in the configured subscription. It leaves the app's managed identity, probes, ingress and Entra settings in place.
+
+### One-time setup
+
+1. In GitHub, create the **`azure-pilot`** environment under **Settings → Environments**. Under **Deployment branches and tags**, allow only the `main` branch.
+2. Create a dedicated Entra application/service principal or user-assigned managed identity for GitHub. Set up a [GitHub OIDC federated credential](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect) with issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, and entity type **Environment** with the name `azure-pilot`. The [immutable OIDC subject](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims) is `repo:FieldOfPoppies@34631507/DoctorFinder@1471920246:environment:azure-pilot`. The [repository API response](https://api.github.com/repos/FieldOfPoppies/DoctorFinder) lists the owner ID at `owner.id` (Entra's **GitHub organization ID**) and the repository ID at the top-level `id`. This identity is separate from pilot user sign-in and the app's registry pull identity.
+3. On the pilot registry, grant **Container Registry Tasks Contributor** to run quick builds and **Container Registry Configuration Reader and Data Access Configuration Reader** to look up the registry. For registry-level RBAC, grant **AcrPull** to read the resulting digest. For ABAC, the quick build uses the caller's identity: grant **Container Registry Repository Writer**, scoped to `doctorfinder` (see [ACR roles](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview)). On the pilot Container App, grant permission to read and update the app and read its revisions (for example **Container Apps Contributor**, scoped to the app).
+4. Add these **environment variables** to `azure-pilot`. They are identifiers, not credentials; the workflow uses no client secret.
+
+   | Variable | Value |
+   | --- | --- |
+   | `AZURE_CLIENT_ID` | GitHub deployment identity's client ID |
+   | `AZURE_TENANT_ID` | Microsoft Entra tenant ID |
+   | `AZURE_SUBSCRIPTION_ID` | Azure subscription ID |
+   | `AZURE_ACR_NAME` | Existing registry name, without the hostname suffix |
+   | `AZURE_RESOURCE_GROUP` | Existing Container App's resource group |
+   | `AZURE_CONTAINER_APP_NAME` | Existing pilot Container App name |
+
+### Run and verify
+
+Once the workflow is on `main`, confirm the container smoke check passed for the commit you intend to deploy. In GitHub, open **Actions → Deploy Azure pilot → Run workflow**, select **main**, then click **Run workflow**. The workflow builds the dispatch commit in ACR, deploys its image digest, waits for the named new revision to be ready and checks that anonymous requests to the page and API require sign-in. Follow section 3 for the signed-in checks.
+
+The run summary shows the commit, previous image and revision, and new image digest and target revision. On a readiness failure, inspect that revision's system logs and probe settings in Azure. To roll back, use the previous known-good image from the summary, preferably its retained digest (older manual releases may show a tag). Update the existing app with `az containerapp update -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" --image "$PREVIOUS_IMAGE"`, then confirm the rollback revision becomes the latest ready revision and repeat the access checks in section 3.

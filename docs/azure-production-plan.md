@@ -2,7 +2,7 @@
 
 **Goal:** Keep the portable Windows download and add an invite-only Azure release from `main`. An application-source merge should produce both outputs from the same commit: `DoctorFinder-Windows.zip` on GitHub Releases and a tested Linux image deployed by digest to Azure. One release must not depend on the other succeeding. Windows setup, the UI, and browser-local notes and profiles remain as they are today.
 
-**Current baseline (2026-12-01):** The owner reports the pilot is working and has set a budget and alert. Azure showed `doctorfinder-pilot--002` as the latest ready revision, with ingress and all three TCP probes on `3000`, single-revision mode, and `0–1` replicas. See the [pilot runbook](azure-pilot.md) for what was learned. The repository adds a container smoke check; the Windows release workflow still publishes on its existing source paths. There is no registry publishing or Azure deployment workflow yet.
+**Current baseline:** The pilot is working with a budget and alert, ingress and all three TCP probes on `3000`, single-revision mode, and `0–1` replicas. The repository includes a container smoke check and a manual-only pilot deployment workflow that mirrors the existing ACR build and app update. See the [pilot runbook](azure-pilot.md) for OIDC setup and the first workflow run. The Windows release workflow still publishes on its existing source paths.
 
 ## Tracker
 
@@ -46,7 +46,8 @@ Use the IDs in PRs and session handoffs. Mark an item done only after its accept
 
 ## AZP-05 — Implement and rehearse releases
 
-- Add a manually triggered pilot workflow first. Build the image once for the selected commit, smoke-test that image, push it with a commit tag, and use the registry digest to deploy that exact image. Record commit, new digest, previous digest, and resulting revision in the workflow summary. Keep Windows packaging in its own job or workflow.
+- The first manual pilot workflow mirrors the existing ACR quick build. The separate container smoke check does not test the exact ACR-produced image; testing the deployed artifact and rehearsing deployment and rollback in Azure are still open.
+- Extend the manual workflow to smoke-test the exact image before deploying it by digest. Record commit, new digest, previous digest, and resulting revision in the workflow summary. Keep Windows packaging in its own workflow.
 - Serialize deployments per environment. Wait with a timeout for the **new** revision to become ready; do not treat an older healthy revision as success. Check that unauthenticated requests to `/` and `/api/doctors?plz=invalid` are blocked or redirected by the auth layer. Report revision state and useful logs on failure; avoid treating a KVS outage as a build failure.
 - Test rollback by redeploying a known-good retained digest. Document the command or manual workflow, its expected output, and where operators find previous digests. Prevent an older queued commit from replacing a newer production deployment.
 - **Done when:** a successful pilot run promotes the exact tested digest, a non-ready revision is reported as failed, and rollback to the previous image is demonstrated without changing sign-in settings or the app URL.
@@ -71,5 +72,13 @@ Use the IDs in PRs and session handoffs. Mark an item done only after its accept
 | 2026-12-01 | AZP-00 | Owner confirmed working pilot and budget alert. Azure showed `--002` ready and ingress plus all three probes on `3000`. | AZP-01: run the container PR check on GitHub. AZP-02 can proceed in parallel. |
 | 2026-12-01 | AZP-01 | Foundation prepared on `spike/azure-deployment`. Locally: 234 tests passed, the production server smoke passed, and the Windows packager produced its ZIP. Workflow YAML parsed and the container trigger covers every existing Windows release path. | The actual Docker/GitHub run and Windows launcher check are still open. |
 | 2026-12-01 | Manual pilot update | Responsive layout from `0824613` built in ACR run `dn3`. Revision `doctorfinder-pilot--responsive-0824613` became healthy and served 100% of traffic. Anonymous requests to both the page and API returned HTTP 401. Previous revision `doctorfinder-pilot--002` remained healthy at 0% traffic. Local verification: 236 tests, production smoke, and Chromium checks at phone and desktop widths. | Check signed-in live search on an iPhone. The manual update does not complete the automated deployment or rollback rehearsal in AZP-05. |
+| 2026-12-02 | AZP-04 / AZP-05 | The [manual-only pilot workflow](../.github/workflows/deploy-azure-pilot.yml) and docs are implemented on local branch `feat/manual-azure-pilot-deploy`. `actionlint`, mocked build/digest, readiness and anonymous access checks, `npm test` (237 tests), `npm run build`, production server smoke and `git diff --check` passed. No live workflow run yet. | Resume using the checklist below. |
+
+### Resume the manual pilot rollout
+
+1. Review and land the manual deployment workflow on `main`.
+2. The operator reported setting up the `azure-pilot` GitHub environment, its six variables, and Azure OIDC federation and scoped roles. Verify that configuration in the first workflow run; refer to [the runbook](azure-pilot.md#4-deploy-an-update-from-github-actions) for setup details.
+3. Confirm the container smoke check passed for the `main` commit, then manually dispatch **Actions → Deploy Azure pilot → Run workflow** on `main`. Record the run link, new digest/revision, previous image and readiness outcome here. Verify Entra access and signed-in live search using AZ-T2; rehearse rollback to the retained previous image and record the result.
+4. Keep AZP-04 and AZP-05 open until their acceptance criteria pass. The independent container smoke check does not exercise the exact ACR-produced image; closing that gap and enabling production deploy-on-merge are later work.
 
 For new entries record the date, item, result and PR/run link (if available), and next action or blocker. Do not copy secrets, auth callback query strings, or real notes into this log.

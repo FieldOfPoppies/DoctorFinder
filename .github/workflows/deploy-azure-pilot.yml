@@ -1,0 +1,134 @@
+name: Deploy Azure pilot
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: azure-pilot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: azure-pilot
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP_NAME }}
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@532459ea530d8321f2fb9bb10d1e0bcf23869a43 # v3.0.0
+        env:
+          AZURE_CORE_OUTPUT: none
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Inspect the existing pilot
+        id: pilot
+        shell: bash
+        run: |
+          : "${ACR_NAME:?Set AZURE_ACR_NAME in the azure-pilot environment}"
+          : "${RESOURCE_GROUP:?Set AZURE_RESOURCE_GROUP in the azure-pilot environment}"
+          : "${CONTAINER_APP:?Set AZURE_CONTAINER_APP_NAME in the azure-pilot environment}"
+          app=$(az containerapp show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
+            --query '{mode:properties.configuration.activeRevisionsMode, containers:length(properties.template.containers), host:properties.configuration.ingress.fqdn, ready:properties.latestReadyRevisionName}' -o json)
+          if ! jq -e '.mode == "Single" and .containers == 1' <<< "$app" > /dev/null; then
+            printf 'Expected the existing single-container, single-revision pilot.\n' >&2
+            exit 1
+          fi
+          host=$(jq -er '.host | select(length > 0)' <<< "$app")
+          previous_revision=$(jq -er '.ready | select(length > 0)' <<< "$app")
+          previous_image=$(az containerapp revision show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
+            --revision "$previous_revision" --query 'properties.template.containers[0].image' -o tsv)
+          printf 'host=%s\n' "$host" >> "$GITHUB_OUTPUT"
+          printf '### Azure pilot deployment\n\n- Commit: `%s`\n- Previous ready revision: `%s`\n- Previous image: `%s`\n' \
+            "$GITHUB_SHA" "$previous_revision" "$previous_image" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and publish the pilot image in ACR
+        id: build
+        shell: bash
+        run: |
+          tag="doctorfinder:pilot-${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          acr=$(az acr show --name "$ACR_NAME" --query '{host:loginServer, mode:roleAssignmentMode}' -o json)
+          registry=$(jq -er '.host | select(length > 0)' <<< "$acr")
+          build_args=()
+          if jq -e '.mode == "AbacRepositoryPermissions"' <<< "$acr" > /dev/null; then
+            build_args+=(--source-acr-auth-id '[caller]')
+          fi
+          az acr build --registry "$ACR_NAME" --image "$tag" "${build_args[@]}" .
+          digest=$(az acr repository show --name "$ACR_NAME" --image "$tag" --query digest -o tsv)
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            printf 'Could not resolve the new ACR image digest.\n' >&2
+            exit 1
+          fi
+          printf 'image=%s/doctorfinder@%s\n' "$registry" "$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Update the existing Container App
+        id: update
+        env:
+          IMAGE: ${{ steps.build.outputs.image }}
+        shell: bash
+        run: |
+          suffix="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          revision="${CONTAINER_APP}--${suffix}"
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+          printf -- '- New image: `%s`\n- Target revision: `%s`\n' "$IMAGE" "$revision" >> "$GITHUB_STEP_SUMMARY"
+          az containerapp update -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
+            --image "$IMAGE" --revision-suffix "$suffix" --no-wait -o none
+
+      - name: Wait for the new revision to be ready
+        timeout-minutes: 6
+        env:
+          REVISION: ${{ steps.update.outputs.revision }}
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            ready=$(az containerapp show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" \
+              --query properties.latestReadyRevisionName -o tsv)
+            if [[ "$ready" == "$REVISION" ]]; then
+              printf 'Revision %s is ready.\n' "$REVISION"
+              exit 0
+            fi
+            if (( attempt < 30 )); then sleep 10; fi
+          done
+          printf 'Revision %s did not become ready; last ready revision: %s\n' "$REVISION" "$ready" >&2
+          az containerapp revision show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" --revision "$REVISION" \
+            --query 'properties.{provisioning:provisioningState, health:healthState, running:runningState, error:provisioningError}' -o json || true
+          exit 1
+
+      - name: Verify the page and API require sign-in
+        env:
+          PILOT_HOST: ${{ steps.pilot.outputs.host }}
+        shell: bash
+        run: |
+          for path in / '/api/doctors?plz=invalid'; do
+            response=$(curl --silent --show-error --retry 3 --max-time 10 --output /dev/null \
+              --write-out '%{http_code} %{redirect_url}' "https://${PILOT_HOST}${path}")
+            read -r status redirect <<< "$response"
+            case "$status" in
+              401|403) continue ;;
+              302|303|307|308)
+                if [[ "$redirect" == "https://${PILOT_HOST}/.auth/login/aad"* || \
+                      "$redirect" == https://login.microsoftonline.com/* ]]; then
+                  continue
+                fi
+                ;;
+            esac
+            printf 'Expected sign-in protection for %s; got HTTP %s.\n' "$path" "$status" >&2
+            exit 1
+          done
+          printf -- '- New revision is ready; anonymous access to the page and API is blocked.\n' >> "$GITHUB_STEP_SUMMARY"
