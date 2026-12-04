@@ -15,7 +15,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - Select multiple statuses to see entries matching any of them, for example `Offen` and `Nicht Erreicht`. Click a selected status to deselect it, or clear the status chip to clear all selected statuses. On waiting-list rows, check `Selbst anrufen` if you need to call the practice. Old `Follow-up` entries appear under `Offen` with their notes and times intact.
-- Score cards beside the query summary show `Angerufen`, `Wartelisten`, `Termine` and `Noch möglich` for the active PLZ list.
+- Score cards beside the query summary show `Angerufen`, `Wartelisten`, `Termine` and `Noch möglich` for the active PLZ list and double as status-filter shortcuts.
 - Changing a row's status under a status or free-text filter keeps the row visible so you can still add notes. Toggle a status or press Enter in the free-text field to reapply the filters.
 - Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
 - Cross-profile import of `Abgelehnt`, `Erledigt` or `Nicht Erreicht` entries with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
@@ -98,6 +98,8 @@ Free text, status and weekday are grouped in one labelled `Filter` panel that sp
 `Telefonische Erreichbarkeit` filters `Offen` and `Nicht Erreicht` by weekday. Other matching statuses stay visible below the weekday-sorted matches. If the selection contains only statuses other than `Offen` and `Nicht Erreicht`, the weekday control is disabled and any selected day is cleared with an inline notice.
 
 The score cards to the right of the query summary count the active PLZ list regardless of filters and sorting. Breadcrumb, heading, description and PLZ form remain left-aligned. `Angerufen` counts every status except `Offen`, including `Nicht Erreicht`; `Noch möglich` counts `Offen` plus `Nicht Erreicht`, so a `Nicht Erreicht` row appears in both until its status changes.
+
+Select a score card to replace the current filters with its statuses, or select it again to clear those statuses. Changing a filter manually deselects the card. On phone-width layouts, applying a card takes you to the filtered results or empty state, with the active filters shown above the list.
 
 CSV export writes all doctors in the active PLZ list, in stored order, with the canonical `Zeiten` text, a `Status` column and all eight headers including `Phone`. Filters, weekday projection and sort modes affect rendering only; CSV is the only local backup export. CSV import accepts comma or semicolon delimiters, quoted fields and line breaks; it matches by composite id from name/address/phone, applies CSV notes, times and `Status`, and adds unknown doctors to the active PLZ or the PLZ parsed from their address. Older exports can still be imported: `Follow-up` maps to `Offen`, `Sonstige erledigt` maps to `Erledigt`, and a checked `Erledigt` flag is used when `Status` is missing. Exports with a missing `Phone` header still import when their rows contain the phone value.
 

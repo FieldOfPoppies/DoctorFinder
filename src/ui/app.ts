@@ -17,7 +17,7 @@ import {
   progressPercent,
   type SearchProgress,
 } from '../domain/searchProgress';
-import { makeRow, scoreCounts, sortRows } from '../domain/rows';
+import { makeRow, scoreCounts, sortRows, type ScoreCounts } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
 import {
   importProfileDoctors,
@@ -61,6 +61,15 @@ const statusFilterOptions = `
   <div class="status-filter-group" role="group" aria-label="Kontaktstatus">
     ${(['waitlist', 'appointment', 'retry'] as const).map(statusFilterButton).join('')}
   </div>`;
+
+const scoreCards: Record<keyof ScoreCounts, { label: string; outcomes: readonly Outcome[]; hint?: string }> = {
+  called: { label: 'Angerufen', outcomes: ['declined', 'otherDone', 'waitlist', 'appointment', 'retry'] },
+  waitlist: { label: 'Wartelisten', outcomes: ['waitlist'] },
+  appointment: { label: 'Termine', outcomes: ['appointment'] },
+  remaining: { label: 'Noch möglich', outcomes: ['none', 'retry'], hint: 'Offen + Nicht Erreicht' },
+};
+type ScoreCard = keyof typeof scoreCards;
+const scoreCardKeys = Object.keys(scoreCards) as ScoreCard[];
 
 const umkreisOptions = UMKREIS_OPTIONS.map(
   (option) => `<option value="${option.value}">${option.label}</option>`,
@@ -230,23 +239,17 @@ const template = `
         </form>
       </div>
       <ul class="score-cards" aria-label="Fortschritt">
-        <li class="score-card">
-          <span class="score-label">Angerufen</span>
-          <strong class="score-value score-called">0</strong>
-        </li>
-        <li class="score-card">
-          <span class="score-label">Wartelisten</span>
-          <strong class="score-value score-waitlist">0</strong>
-        </li>
-        <li class="score-card">
-          <span class="score-label">Termine</span>
-          <strong class="score-value score-appointment">0</strong>
-        </li>
-        <li class="score-card">
-          <span class="score-label">Noch möglich</span>
-          <strong class="score-value score-remaining">0</strong>
-          <span class="score-hint">Offen + Nicht Erreicht</span>
-        </li>
+        ${scoreCardKeys.map((key) => {
+          const { label, hint } = scoreCards[key];
+          return `<li class="score-card">
+            <button type="button" class="score-button" data-score="${key}" aria-pressed="false"
+              aria-labelledby="score-${key}-label score-${key}-count"${hint ? ` aria-describedby="score-${key}-hint"` : ''}>
+              <span class="score-label" id="score-${key}-label">${label}</span>
+              <strong class="score-value score-${key}" id="score-${key}-count">0</strong>
+              ${hint ? `<span class="score-hint" id="score-${key}-hint">${hint}</span>` : ''}
+            </button>
+          </li>`;
+        }).join('')}
       </ul>
     </section>
     <p class="message" role="status" aria-live="polite"></p>
@@ -292,45 +295,47 @@ const template = `
           </div>
         </fieldset>
       </div>
-      <div class="filter-summary">
-        <span class="filter-summary-label" id="filter-summary-label">Aktive Filter:</span>
-        <div class="active-filter-list" role="group" aria-labelledby="filter-summary-label">
-          <p class="empty-filter">Keine aktiven Filter</p>
-          <p class="active-filter active-text-filter" hidden>Freitext: „<span class="active-text-value"></span>“<button type="button" class="clear-text-filter" aria-label="Freitextfilter entfernen">×</button></p>
-          <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
-          <p class="active-filter active-weekday-filter" hidden>Wochentag: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+      <div class="result-list" role="region" aria-label="Suchergebnisse" aria-describedby="filter-announcement" tabindex="-1">
+        <div class="filter-summary">
+          <span class="filter-summary-label" id="filter-summary-label">Aktive Filter:</span>
+          <div class="active-filter-list" role="group" aria-labelledby="filter-summary-label">
+            <p class="empty-filter">Keine aktiven Filter</p>
+            <p class="active-filter active-text-filter" hidden>Freitext: „<span class="active-text-value"></span>“<button type="button" class="clear-text-filter" aria-label="Freitextfilter entfernen">×</button></p>
+            <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
+            <p class="active-filter active-weekday-filter" hidden>Wochentag: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+          </div>
+          <button type="button" class="btn-secondary clear-all-filters" hidden>Alle Filter löschen</button>
         </div>
-        <button type="button" class="btn-secondary clear-all-filters" hidden>Alle Filter löschen</button>
-      </div>
-      <p class="filter-announcement visually-hidden" role="status" aria-live="polite"></p>
-      <p class="filter-status" role="status" aria-live="polite" hidden></p>
-      <div class="field compact-sort">
-        <label for="compact-sort">Sortierung</label>
-        <select id="compact-sort">
-          <option value="source">Standard</option>
-          <option value="doneFirst">Erledigte zuerst</option>
-          <option value="doneLast">Erledigte zuletzt</option>
-          <option value="timeAsc">Früheste Zeiten zuerst</option>
-          <option value="timeDesc">Späteste Zeiten zuerst</option>
-        </select>
-      </div>
-      <div class="table-card">
-        <div class="table-scroll">
-          <table role="table" aria-label="Suchergebnisse">
-            <colgroup>${columnGroup}</colgroup>
-            <thead>
-              <tr>
-                <th scope="col" class="status-sort-header" aria-sort="none"><button type="button" class="sort-button">Status</button>${resizeHandle('status')}</th>
-                <th scope="col">Notizen${resizeHandle('notes')}</th>
-                <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button>${resizeHandle('times')}</th>
-                <th scope="col">Name${resizeHandle('name')}</th>
-                <th scope="col">Adress${resizeHandle('address')}</th>
-                <th scope="col">Phone${resizeHandle('phone')}</th>
-                <th scope="col">Fachgebiet${resizeHandle('specialty')}</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup"></tbody>
-          </table>
+        <p class="filter-announcement visually-hidden" id="filter-announcement" role="status" aria-live="polite"></p>
+        <p class="filter-status" role="status" aria-live="polite" hidden></p>
+        <div class="field compact-sort">
+          <label for="compact-sort">Sortierung</label>
+          <select id="compact-sort">
+            <option value="source">Standard</option>
+            <option value="doneFirst">Erledigte zuerst</option>
+            <option value="doneLast">Erledigte zuletzt</option>
+            <option value="timeAsc">Früheste Zeiten zuerst</option>
+            <option value="timeDesc">Späteste Zeiten zuerst</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table role="table" aria-label="Suchergebnisse">
+              <colgroup>${columnGroup}</colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" class="status-sort-header" aria-sort="none"><button type="button" class="sort-button">Status</button>${resizeHandle('status')}</th>
+                  <th scope="col">Notizen${resizeHandle('notes')}</th>
+                  <th scope="col" class="times-sort-header" aria-sort="none"><button type="button" class="times-sort-button" aria-label="Zeiten nach Uhrzeit sortieren">Zeiten</button>${resizeHandle('times')}</th>
+                  <th scope="col">Name${resizeHandle('name')}</th>
+                  <th scope="col">Adress${resizeHandle('address')}</th>
+                  <th scope="col">Phone${resizeHandle('phone')}</th>
+                  <th scope="col">Fachgebiet${resizeHandle('specialty')}</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup"></tbody>
+            </table>
+          </div>
         </div>
       </div>
       <p class="fetched">Zuletzt geladen: <span class="fetched-at">—</span></p>
@@ -654,6 +659,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const mobileSearch = window.matchMedia('(max-width: 700px)');
   const message = root.querySelector<HTMLElement>('.message')!;
   const results = root.querySelector<HTMLElement>('.results')!;
+  const resultList = root.querySelector<HTMLElement>('.result-list')!;
   const metrics = root.querySelector<HTMLElement>('.metrics')!;
   const body = root.querySelector<HTMLTableSectionElement>('tbody')!;
   const statusHeader = root.querySelector<HTMLTableCellElement>('.status-sort-header')!;
@@ -689,10 +695,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
-  const scoreCalled = root.querySelector<HTMLElement>('.score-called')!;
-  const scoreWaitlist = root.querySelector<HTMLElement>('.score-waitlist')!;
-  const scoreAppointment = root.querySelector<HTMLElement>('.score-appointment')!;
-  const scoreRemaining = root.querySelector<HTMLElement>('.score-remaining')!;
+  const scoreControls = scoreCardKeys.map((key) => ({
+    key,
+    button: root.querySelector<HTMLButtonElement>(`[data-score="${key}"]`)!,
+    count: root.querySelector<HTMLElement>(`#score-${key}-count`)!,
+  }));
   const loadingPanel = root.querySelector<HTMLElement>('.loading-panel')!;
   const elapsedLabel = root.querySelector<HTMLElement>('.elapsed')!;
   const progressSummary = root.querySelector<HTMLElement>('.progress-summary')!;
@@ -735,6 +742,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let filter = '';
   let appliedText = '';
   const selectedOutcomes = new Set<Outcome>();
+  let activeScoreCard: ScoreCard | null = null;
   let weekday: Weekday | null = null;
   const statusEditedRows = new Set<string>();
   let renderedRows: DoctorRow[] = [];
@@ -915,6 +923,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     render();
   }
 
+  function applyManualFilters(): void {
+    activeScoreCard = null;
+    reapplyFilters();
+  }
+
   function commitFilter(reapply = false): void {
     const value = filterInput.value.trim();
     const nextFilter = value.toLocaleLowerCase();
@@ -925,15 +938,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
     appliedText = value;
     filter = nextFilter;
     expandedTimes.clear();
-    reapplyFilters();
+    applyManualFilters();
   }
 
-  function clearTextFilter(): void {
+  function resetTextFilter(): void {
     filterInput.value = '';
     appliedText = '';
     filter = '';
     expandedTimes.clear();
-    reapplyFilters();
   }
 
   function resetWeekday(): void {
@@ -956,17 +968,33 @@ export function mountApp(root: Element, deps: AppDeps): void {
     } else {
       weekdayReset.textContent = '';
     }
-    reapplyFilters();
+    applyManualFilters();
   }
 
   function clearAllFilters(): void {
-    filterInput.value = '';
-    appliedText = '';
-    filter = '';
+    resetTextFilter();
     resetWeekday();
     selectedOutcomes.clear();
     weekdayReset.textContent = '';
+    applyManualFilters();
+  }
+
+  function toggleScoreCard(key: ScoreCard): void {
+    const applying = activeScoreCard !== key;
+    activeScoreCard = applying ? key : null;
+    selectedOutcomes.clear();
+    if (applying) {
+      resetTextFilter();
+      if (weekday !== null) resetWeekday();
+      for (const outcome of scoreCards[key].outcomes) selectedOutcomes.add(outcome);
+    }
+    weekdayReset.textContent = '';
     reapplyFilters();
+    if (applying && mobileSearch.matches) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resultList.focus({ preventScroll: true });
+      resultList.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'instant' : 'smooth' });
+    }
   }
 
   function renderProfiles(value: ProfileCatalog): void {
@@ -1010,10 +1038,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     state = active.state;
     activePlz = Object.keys(state.lists)[0] ?? null;
     sortMode = 'source';
-    filter = '';
-    appliedText = '';
-    filterInput.value = '';
+    resetTextFilter();
     selectedOutcomes.clear();
+    activeScoreCard = null;
     resetWeekday();
     weekdayReset.textContent = '';
     statusEditedRows.clear();
@@ -1197,10 +1224,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     };
     for (const row of all) counts[row.outcome] += 1;
     const scores = scoreCounts(all);
-    scoreCalled.textContent = String(scores.called);
-    scoreWaitlist.textContent = String(scores.waitlist);
-    scoreAppointment.textContent = String(scores.appointment);
-    scoreRemaining.textContent = String(scores.remaining);
+    for (const { key, button, count } of scoreControls) {
+      button.setAttribute('aria-pressed', String(activeScoreCard === key));
+      const value = String(scores[key]);
+      if (count.textContent !== value) count.textContent = value;
+    }
 
     activePlzLabel.textContent = activePlz ?? '—';
     activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
@@ -1208,7 +1236,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     const radius = selectedUmkreis === DEFAULT_UMKREIS ? '' : ` · Umkreis: ${umkreisLabel(selectedUmkreis)}`;
     resultContext.hidden = !activePlz || all.length === 0 || !loadingPanel.hidden;
     resultContext.textContent = resultContext.hidden ? '' : `Ergebnisse für PLZ ${activePlz}${radius}`;
-    results.hidden = all.length === 0;
+    results.hidden = all.length === 0 && activeScoreCard === null && loadingPanel.hidden;
     metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);
     metricShown.textContent = String(rows.length);
@@ -1247,7 +1275,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     let emptyText = '';
-    if (all.length > 0 && rows.length === 0) {
+    if ((all.length > 0 || activeScoreCard !== null) && rows.length === 0) {
       if (hasStatus) {
         emptyText = `Keine Einträge mit Status ${statusLabels}${weekday ? ` am ${weekday}` : ''}.`;
       } else if (weekday) {
@@ -1356,6 +1384,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     state = mergeRefresh(state, plz, doctors);
     activePlz = plz;
     sortMode = 'source';
+    activeScoreCard = null;
     resetWeekday();
     weekdayReset.textContent = '';
     statusEditedRows.clear();
@@ -1505,7 +1534,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
   filterInput.addEventListener('change', commitChangedFilter);
   filterInput.addEventListener('blur', commitChangedFilter);
   filterInput.addEventListener('search', commitChangedFilter);
-  clearTextButton.addEventListener('click', clearTextFilter);
+  clearTextButton.addEventListener('click', () => {
+    if (!appliedText) return;
+    resetTextFilter();
+    applyManualFilters();
+  });
   clearAllButton.addEventListener('click', clearAllFilters);
 
   weekdaySelect.addEventListener('change', () => {
@@ -1513,6 +1546,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       weekdaySelect.value = '';
       return;
     }
+    if (weekdaySelect.value === (weekday ?? '')) return;
     if (weekdaySelect.value) {
       weekday = weekdaySelect.value as Weekday;
       expandedTimes.clear();
@@ -1521,13 +1555,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
       resetWeekday();
     }
     weekdayReset.textContent = '';
-    reapplyFilters();
+    applyManualFilters();
   });
 
   clearWeekdayButton.addEventListener('click', () => {
+    if (weekday === null) return;
     resetWeekday();
     weekdayReset.textContent = '';
-    reapplyFilters();
+    applyManualFilters();
   });
 
   for (const button of statusFilterButtons) {
@@ -1536,10 +1571,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
     });
   }
 
+  for (const { key, button } of scoreControls) {
+    button.addEventListener('click', () => toggleScoreCard(key));
+  }
+
   clearStatusButton.addEventListener('click', () => {
+    if (!selectedOutcomes.size) return;
     selectedOutcomes.clear();
     weekdayReset.textContent = '';
-    reapplyFilters();
+    applyManualFilters();
   });
 
   body.addEventListener('click', (event) => {
