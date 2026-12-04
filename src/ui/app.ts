@@ -253,12 +253,12 @@ const template = `
       </ul>
     </section>
     <p class="message" role="status" aria-live="polite"></p>
-    <section class="metrics" hidden>
+    <section class="metrics desktop-only" hidden>
       <div class="metric"><span>Einträge</span><strong class="metric-total">0</strong></div>
       <div class="metric"><span>Angezeigt</span><strong class="metric-shown">0</strong></div>
       <div class="metric"><span>Mit Zeiten</span><strong class="metric-times">0</strong></div>
     </section>
-    <section class="results" aria-busy="false" hidden>
+    <section class="results results-empty" aria-busy="false">
       <div class="loading-panel" hidden>
         <span class="spinner" aria-hidden="true"></span>
         <div class="loading-copy">
@@ -307,7 +307,6 @@ const template = `
           <button type="button" class="btn-secondary clear-all-filters" hidden>Alle Filter löschen</button>
         </div>
         <p class="filter-announcement visually-hidden" id="filter-announcement" role="status" aria-live="polite"></p>
-        <p class="filter-status" role="status" aria-live="polite" hidden></p>
         <div class="field compact-sort">
           <label for="compact-sort">Sortierung</label>
           <select id="compact-sort">
@@ -318,6 +317,8 @@ const template = `
             <option value="timeDesc">Späteste Zeiten zuerst</option>
           </select>
         </div>
+        <p class="result-count mobile-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="filter-status" role="status" aria-live="polite" hidden></p>
         <div class="table-card">
           <div class="table-scroll">
             <table role="table" aria-label="Suchergebnisse">
@@ -695,6 +696,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
   const metricShown = root.querySelector<HTMLElement>('.metric-shown')!;
   const metricTimes = root.querySelector<HTMLElement>('.metric-times')!;
+  const resultCount = root.querySelector<HTMLParagraphElement>('.result-count')!;
   const scoreControls = scoreCardKeys.map((key) => ({
     key,
     button: root.querySelector<HTMLButtonElement>(`[data-score="${key}"]`)!,
@@ -1070,7 +1072,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     lastAnnouncement = '';
     message.textContent = 'Suche läuft …';
     message.classList.remove('error');
-    results.hidden = false;
+    results.classList.remove('results-empty');
     metrics.hidden = true;
     loadingPanel.hidden = false;
     resultContext.hidden = true;
@@ -1236,11 +1238,16 @@ export function mountApp(root: Element, deps: AppDeps): void {
     const radius = selectedUmkreis === DEFAULT_UMKREIS ? '' : ` · Umkreis: ${umkreisLabel(selectedUmkreis)}`;
     resultContext.hidden = !activePlz || all.length === 0 || !loadingPanel.hidden;
     resultContext.textContent = resultContext.hidden ? '' : `Ergebnisse für PLZ ${activePlz}${radius}`;
-    results.hidden = all.length === 0 && activeScoreCard === null && loadingPanel.hidden;
+    const emptyList = all.length === 0 && activeScoreCard === null && loadingPanel.hidden === true;
+    results.classList.toggle('results-empty', emptyList);
     metrics.hidden = all.length === 0;
-    metricTotal.textContent = String(all.length);
-    metricShown.textContent = String(rows.length);
+    const total = String(all.length);
+    const shown = String(rows.length);
+    metricTotal.textContent = total;
+    metricShown.textContent = shown;
     metricTimes.textContent = String(rows.filter((row) => row.zeiten.trim().length > 0).length);
+    const countText = `${shown} von ${total} Einträgen`;
+    if (resultCount.textContent !== countText) resultCount.textContent = countText;
     for (const button of statusFilterButtons) {
       const value = button.dataset.outcome as Outcome;
       button.setAttribute('aria-pressed', String(selectedOutcomes.has(value)));
@@ -1274,7 +1281,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       filterAnnouncement.textContent = announcement;
     }
 
-    let emptyText = '';
+    let emptyText = emptyList ? 'Keine Einträge vorhanden.' : '';
     if ((all.length > 0 || activeScoreCard !== null) && rows.length === 0) {
       if (hasStatus) {
         emptyText = `Keine Einträge mit Status ${statusLabels}${weekday ? ` am ${weekday}` : ''}.`;
@@ -1284,7 +1291,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
         emptyText = 'Keine Einträge für diesen Filter.';
       }
     }
-    filterStatus.textContent = emptyText;
+    if (filterStatus.textContent !== emptyText) filterStatus.textContent = emptyText;
     filterStatus.hidden = !emptyText;
 
     compactSort.value = sortMode;
@@ -1337,7 +1344,14 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
   form.addEventListener('input', updateSearchCriteriaSummary);
   form.addEventListener('change', updateSearchCriteriaSummary);
+  function syncFilterStatusAnnouncement(): void {
+    // On mobile the result count already announces zero matches.
+    filterStatus.setAttribute('aria-live', mobileSearch.matches ? 'off' : 'polite');
+  }
+
+  syncFilterStatusAnnouncement();
   mobileSearch.addEventListener('change', () => {
+    syncFilterStatusAnnouncement();
     setSearchPlzDefault();
     renderSearchCriteria();
   });
@@ -1389,9 +1403,15 @@ export function mountApp(root: Element, deps: AppDeps): void {
     weekdayReset.textContent = '';
     statusEditedRows.clear();
     persist();
-    message.textContent = doctors.length
+    const desktopFeedback = document.createElement('span');
+    desktopFeedback.className = 'desktop-only';
+    desktopFeedback.textContent = doctors.length
       ? `${doctors.length} Einträge`
       : 'Keine Einträge gefunden.';
+    const mobileFeedback = document.createElement('span');
+    mobileFeedback.className = 'mobile-only';
+    mobileFeedback.textContent = 'Suche abgeschlossen.';
+    message.replaceChildren(desktopFeedback, mobileFeedback);
     searchCriteriaExpanded = false;
     renderSearchCriteria();
     render();

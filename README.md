@@ -71,6 +71,8 @@ The regular app supports desktop and mobile at the same URL: results appear as c
 
 On mobile, `Psychotherapeutensuche` heads the search form and `KVS-Sachsen-Arztsuche` links to the source portal in the footer. The line above the results shows their PLZ and, if known, the radius of the search that produced them.
 
+Below the mobile filters and sorting, `X von Y Einträgen` shows how many doctors are visible out of the active list total. Wider screens keep the three metric boxes.
+
 1. Run `npm run dev`, then open [the mobile preview](http://localhost:3000/?preview=mobile) in Chrome or Edge.
 2. Open DevTools (`F12`, or **Inspect** from the page's context menu), then click **Toggle device toolbar** (the phone/tablet icon). Pick an iPhone preset or set a responsive width of about 390 pixels.
 3. Scroll to the two sample results for Dresden `01067`. Try changing a status, editing a note, filtering results, and reloading the tab. Widen the viewport past 700 pixels to see the same results in the desktop table.

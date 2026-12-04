@@ -842,6 +842,10 @@ h1 {
   display: none;
 }
 
+.results-empty {
+  display: none;
+}
+
 .table-card {
   overflow: hidden;
   border: 1px solid #e2e8f0;
@@ -1282,6 +1286,25 @@ input[type="checkbox"] {
 
   .mobile-only:not([hidden]) {
     display: block;
+  }
+
+  .results-empty {
+    display: block;
+  }
+
+  .results-empty :is(.toolbar, .filter-summary, .field.compact-sort, .table-card, .fetched) {
+    display: none;
+  }
+
+  .result-count {
+    margin: 0 0 0.5rem;
+    color: #475569;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .result-count + .filter-status {
+    margin-top: 0;
   }
 
   .mobile-search-heading {
