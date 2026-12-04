@@ -614,6 +614,54 @@ describe('mountApp', () => {
     expect(document.querySelector('.metric-followups')).toBeNull();
   });
 
+  it('prioritizes status and weekday on mobile without losing active filters, sort or focus on resize', () => {
+    const mobile = Object.assign(new EventTarget(), { matches: true });
+    const media = vi.spyOn(window, 'matchMedia').mockReturnValueOnce(mobile as MediaQueryList);
+    try {
+      setup({}, createTestStorage({ state: mergeRefresh(createEmptyState(), '01067', [
+        doctor('one', 'Praxis Dresden', 'Montag 09:00-10:00'),
+        doctor('two', 'Praxis Leipzig', 'Montag 09:00-10:00'),
+      ]) }));
+      const text = document.querySelector<HTMLInputElement>('#filter')!;
+      const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+      const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
+      const sort = document.querySelector<HTMLSelectElement>('#compact-sort')!;
+      const order = () => Array.from(document.querySelectorAll('.filter-panel button, .filter-panel select, .filter-panel input'));
+      expect(order().at(0)).toBe(open);
+      expect(order().slice(-2)).toEqual([weekday, text]);
+
+      open.click();
+      weekday.value = 'Montag';
+      weekday.dispatchEvent(new Event('change', { bubbles: true }));
+      text.value = 'dresden';
+      text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      sort.value = 'timeDesc';
+      sort.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(names()).toEqual(['Praxis Dresden']);
+
+      text.focus();
+      mobile.matches = false;
+      mobile.dispatchEvent(new Event('change'));
+      expect(order().slice(0, 2)).toEqual([text, open]);
+      expect(order().at(-1)).toBe(weekday);
+      expect(document.activeElement).toBe(text);
+
+      weekday.focus();
+      mobile.matches = true;
+      mobile.dispatchEvent(new Event('change'));
+      expect(order().at(0)).toBe(open);
+      expect(order().slice(-2)).toEqual([weekday, text]);
+      expect(document.activeElement).toBe(weekday);
+      expect(open.getAttribute('aria-pressed')).toBe('true');
+      expect(weekday.value).toBe('Montag');
+      expect(text.value).toBe('dresden');
+      expect(sort.value).toBe('timeDesc');
+      expect(names()).toEqual(['Praxis Dresden']);
+    } finally {
+      media.mockRestore();
+    }
+  });
+
   it('offers CSV as the only local export button', () => {
     setup({});
     expect(document.querySelector('.export-json')).toBeNull();

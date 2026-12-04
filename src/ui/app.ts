@@ -669,6 +669,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const timesSortButton = root.querySelector<HTMLButtonElement>('.times-sort-button')!;
   const compactSort = root.querySelector<HTMLSelectElement>('#compact-sort')!;
   const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
+  const textField = root.querySelector<HTMLElement>('.filter-field')!;
+  const statusField = root.querySelector<HTMLElement>('.status-field')!;
+  const weekdayField = root.querySelector<HTMLElement>('.weekday-field')!;
   const statusFilter = root.querySelector<HTMLElement>('.status-filter')!;
   const statusFilterButtons = Array.from(
     statusFilter.querySelectorAll<HTMLButtonElement>('[data-outcome]'),
@@ -1344,14 +1347,26 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
   form.addEventListener('input', updateSearchCriteriaSummary);
   form.addEventListener('change', updateSearchCriteriaSummary);
-  function syncFilterStatusAnnouncement(): void {
+  function syncFilterLayout(): void {
+    // Match visual and keyboard order without moving the focused control out of the DOM.
+    const statusFirst = textField.previousElementSibling === weekdayField;
+    if (statusFirst !== mobileSearch.matches) {
+      if (textField.contains(root.ownerDocument.activeElement)) {
+        if (mobileSearch.matches) textField.before(statusField, weekdayField);
+        else textField.after(statusField, weekdayField);
+      } else if (mobileSearch.matches) {
+        weekdayField.after(textField);
+      } else {
+        statusField.before(textField);
+      }
+    }
     // On mobile the result count already announces zero matches.
     filterStatus.setAttribute('aria-live', mobileSearch.matches ? 'off' : 'polite');
   }
 
-  syncFilterStatusAnnouncement();
+  syncFilterLayout();
   mobileSearch.addEventListener('change', () => {
-    syncFilterStatusAnnouncement();
+    syncFilterLayout();
     setSearchPlzDefault();
     renderSearchCriteria();
   });
