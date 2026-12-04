@@ -19,6 +19,8 @@ src/main.ts        composition root
 
 `src/ui/` renders the PoC-inspired dashboard (top bar with profile selector and CSV import/export, query summary with breadcrumb and score cards, metric strip, full-width filter panel, card-wrapped table) while keeping the seven requested columns and all `localStorage` edits. Dependencies point inward: `ui` → `domain`/`data`, `domain` has no imports from `ui`, `data` or browser APIs. Everything in `domain` is a pure function and therefore cheap to test.
 
+Score cards use the existing filter state and render path. Their pressed state is an explicit, transient UI value, independent of both persisted doctor data and the selected statuses. The mobile focus and scroll destination starts at the existing filter-chip summary and contains the result list and empty state.
+
 ## 2. Data flow
 
 1. `main.ts` creates a store (localStorage), an `HttpSource` and a renderer.

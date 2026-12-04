@@ -2325,10 +2325,161 @@ describe('mountApp', () => {
 });
 
 describe('motivation score cards (FR-45)', () => {
+  const scoreButton = (key: string) =>
+    document.querySelector<HTMLButtonElement>(`button[data-score="${key}"]`)!;
+  const pressedStatuses = () => Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.status-filter [aria-pressed="true"]'),
+    (button) => button.dataset.outcome,
+  );
   const cardValues = () =>
     Array.from(document.querySelectorAll<HTMLElement>('.score-cards .score-value')).map(
       (value) => value.textContent,
     );
+
+  it('replaces existing filters with each preset and shows exactly the card count', () => {
+    const records = ['none', 'declined', 'otherDone', 'waitlist', 'appointment', 'retry']
+      .map((key) => doctor(key, key));
+    const { search, save } = setup({}, createTestStorage({
+      state: stateWithOutcomes('01067', records, {
+        declined: 'declined', otherDone: 'otherDone', waitlist: 'waitlist',
+        appointment: 'appointment', retry: 'retry',
+      }),
+    }));
+    const text = document.querySelector<HTMLInputElement>('.filter')!;
+    const day = document.querySelector<HTMLSelectElement>('#weekday')!;
+    const sort = document.querySelector<HTMLSelectElement>('#compact-sort')!;
+    text.value = 'none';
+    text.dispatchEvent(new Event('change'));
+    text.value = 'uncommitted';
+    document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!.click();
+    day.value = 'Montag';
+    day.dispatchEvent(new Event('change'));
+    expect(sort.value).toBe('timeAsc');
+
+    for (const [key, statuses, count] of [
+      ['called', ['declined', 'otherDone', 'waitlist', 'appointment', 'retry'], 5],
+      ['waitlist', ['waitlist'], 1],
+      ['appointment', ['appointment'], 1],
+      ['remaining', ['none', 'retry'], 2],
+    ] as const) {
+      const card = scoreButton(key);
+      expect(card.type).toBe('button');
+      card.click();
+      expect(pressedStatuses()).toEqual(statuses);
+      expect(card.getAttribute('aria-pressed')).toBe('true');
+      expect(document.querySelectorAll('.score-cards [aria-pressed="true"]')).toHaveLength(1);
+      expect(document.querySelectorAll('tbody tr')).toHaveLength(count);
+      expect(document.querySelector('.metric-shown')?.textContent).toBe(String(count));
+    }
+    expect(text.value).toBe('');
+    expect(day.value).toBe('');
+    expect(sort.value).toBe('source');
+    expect(document.querySelector('.active-status-value')?.textContent).toBe('Offen, Nicht Erreicht');
+    expect(document.querySelector('.filter-announcement')?.textContent).toBe('Aktive Filter: Status: Offen, Nicht Erreicht.');
+    expect(cardValues()).toEqual(['5', '1', '1', '2']);
+    scoreButton('remaining').click();
+    expect(pressedStatuses()).toEqual([]);
+    expect(scoreButton('remaining').getAttribute('aria-pressed')).toBe('false');
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(search).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('navigates once on mobile even for a zero-count preset without a loaded list', () => {
+    const mobile = Object.assign(new EventTarget(), { matches: true });
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation((query) => (
+      query === '(max-width: 700px)' ? mobile : { matches: true }
+    ) as MediaQueryList);
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    try {
+      setup({});
+      scoreButton('waitlist').click();
+      const destination = document.activeElement;
+      expect(destination?.getAttribute('role')).toBe('region');
+      expect(destination?.querySelector('.active-status-value')?.textContent).toBe('Warteliste');
+      expect(destination?.querySelector('.filter-status')?.textContent).toContain('Keine Einträge');
+      expect(destination?.closest('.results')?.hasAttribute('hidden')).toBe(false);
+      expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'start', behavior: 'instant' });
+      expect(scroll.mock.contexts[0]).toBe(destination);
+
+      mobile.matches = false;
+      mobile.dispatchEvent(new Event('change'));
+      expect(scoreButton('waitlist').getAttribute('aria-pressed')).toBe('true');
+      scoreButton('appointment').focus();
+      scoreButton('appointment').click();
+      expect(document.activeElement).toBe(scoreButton('appointment'));
+
+      mobile.matches = true;
+      mobile.dispatchEvent(new Event('change'));
+      scoreButton('appointment').click();
+      expect(pressedStatuses()).toEqual([]);
+      expect(scroll).toHaveBeenCalledTimes(1);
+    } finally {
+      scroll.mockRestore();
+      media.mockRestore();
+    }
+  });
+
+  it.each(['status', 'text', 'weekday', 'status chip', 'clear all'])('deselects on a manual %s change', (action) => {
+    setup({}, createTestStorage({ state: stateWith('01067', doctor('open', 'Praxis Offen')) }));
+    const card = scoreButton('remaining');
+    const retry = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="retry"]')!;
+    const text = document.querySelector<HTMLInputElement>('.filter')!;
+    const day = document.querySelector<HTMLSelectElement>('#weekday')!;
+    card.click();
+    text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(card.getAttribute('aria-pressed')).toBe('true');
+
+    if (action === 'status') {
+      retry.click();
+      expect(pressedStatuses()).toEqual(['none']);
+      retry.click();
+    } else if (action === 'text') {
+      text.value = 'uncommitted';
+      text.dispatchEvent(new Event('input'));
+      expect(card.getAttribute('aria-pressed')).toBe('true');
+      text.dispatchEvent(new Event('change'));
+      expect(document.querySelector('.active-text-value')?.textContent).toBe('uncommitted');
+    } else if (action === 'weekday') {
+      day.value = 'Montag';
+      day.dispatchEvent(new Event('change'));
+      expect(document.querySelector('.active-filter-value')?.textContent).toBe('Montag');
+    } else {
+      const selector = action === 'status chip' ? '.clear-status-filter' : '.clear-all-filters';
+      document.querySelector<HTMLButtonElement>(selector)!.click();
+      expect(pressedStatuses()).toEqual([]);
+      document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!.click();
+      retry.click();
+    }
+    expect(pressedStatuses()).toEqual(['none', 'retry']);
+    expect(card.getAttribute('aria-pressed')).toBe('false');
+    card.click();
+    expect(pressedStatuses()).toEqual(['none', 'retry']);
+    expect(card.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps selection and temporary visibility through edits and sorting until reapplying a preset', () => {
+    const record = doctor('waiting', 'Praxis Warteliste');
+    const { save } = setup({}, createTestStorage({
+      state: stateWithOutcomes('01067', [record], { waiting: 'waitlist' }),
+    }));
+    scoreButton('waitlist').click();
+    const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
+    status.value = 'retry';
+    status.dispatchEvent(new Event('change', { bubbles: true }));
+    const sort = document.querySelector<HTMLSelectElement>('#compact-sort')!;
+    sort.value = 'timeDesc';
+    sort.dispatchEvent(new Event('change'));
+
+    expect(scoreButton('waitlist').getAttribute('aria-pressed')).toBe('true');
+    expect(cardValues()).toEqual(['1', '0', '0', '1']);
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(1);
+    scoreButton('appointment').click();
+    expect(sort.value).toBe('timeDesc');
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(0);
+    expect(document.querySelector('.filter-status')?.textContent).toContain('Keine Einträge');
+    expect(save).toHaveBeenCalledTimes(1);
+  });
 
   it('shows labelled query-summary cards for active-PLZ counts and ignores filters', () => {
     const doctors = [
@@ -2395,8 +2546,11 @@ describe('motivation score cards (FR-45)', () => {
     await submitPlz('01067');
     expect(cardValues()).toEqual(['0', '0', '0', '1']);
 
+    scoreButton('remaining').click();
     await submitPlz('04109');
     expect(cardValues()).toEqual(['2', '1', '1', '0']);
+    expect(scoreButton('remaining').getAttribute('aria-pressed')).toBe('false');
+    expect(pressedStatuses()).toEqual(['none', 'retry']);
   });
 
   it('recomputes after a CSV import and a profile switch', async () => {
@@ -2424,9 +2578,17 @@ describe('motivation score cards (FR-45)', () => {
     );
     expect(cardValues()).toEqual(['1', '1', '0', '0']);
 
+    scoreButton('waitlist').click();
     const select = document.querySelector<HTMLSelectElement>('.profile-select')!;
     select.value = 'anna';
     select.dispatchEvent(new Event('change', { bubbles: true }));
     expect(cardValues()).toEqual(['1', '0', '0', '1']);
+    expect(scoreButton('waitlist').getAttribute('aria-pressed')).toBe('false');
+    expect(pressedStatuses()).toEqual([]);
+
+    scoreButton('remaining').click();
+    setup({}, handle);
+    expect(scoreButton('remaining').getAttribute('aria-pressed')).toBe('false');
+    expect(pressedStatuses()).toEqual([]);
   });
 });
