@@ -327,7 +327,14 @@ Tests are written before implementation. Names below are the intended test cases
 189. The query-summary section renders a labelled four-card list to the right of its left-aligned content with German labels and numeric values; an empty active PLZ list shows four zeros.
 190. Changing a visible row's status updates the score cards immediately without applying filters, changing row visibility or saving data twice (FR-42, FR-45).
 191. Searching another PLZ, importing doctors and switching profiles recompute the score cards from the active PLZ list only.
-192. Manual: at wide widths the four score cards remain in one row on the right of the query summary while breadcrumb, heading, description and PLZ form stay left; at narrow widths the cards move below that content without covering it. Keyboard and screen-reader users can read each label and value in order.
+192. Manual: at wide widths the four score cards remain in one row on the right of the query summary while breadcrumb, heading, description and PLZ form stay left; at narrow widths the cards move below that content without covering it. Verify label/count and pressed state in the accessibility tree, visible focus, and native Enter/Space activation.
+
+### Score-card shortcuts ([#22](https://github.com/FieldOfPoppies/DoctorFinder/issues/22))
+
+- SC-T1 (FR-45): Each preset replaces existing filters, clears staged text, updates controls/chips/announcements and matches the live count including zero; no search or save. Switching cards replaces the preset; toggling off clears statuses.
+- SC-T2 (FR-38, FR-43, FR-45): Manual status, committed text, weekday, status-chip removal and clear-all each deselect independently. Manually matching a preset does not select it. Removing an active weekday clears its time sort; unrelated sort is preserved.
+- SC-T3 (FR-42, FR-45): Sorting and edits keep the selection; an edited row remains temporarily visible until reapplying filters. Profile switch, reload and successful search reset selection.
+- SC-T4 (FR-45): In `/?preview=mobile`, check 320 for fit. At 390 and 700, keyboard and pointer activation focus and scroll once to results with the filter context visible, including zero matches. Verify reduced motion. At 701 and 1440 verify no automatic scroll or focus transfer. Resize across the breakpoint while a card is active; confirm state persists without a navigation jump. Deselect and manually filter without jumping.
 
 ## Multi-select status filter (FR-38)
 
