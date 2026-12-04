@@ -135,6 +135,41 @@ async function submitPlz(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+it('keeps the mobile heading static and identifies the displayed results, not draft search inputs', async () => {
+  const { search } = setup({ '01187': [doctor('new', 'Neue Praxis')] }, createTestStorage({
+    profiles: [{ id: 'standard', name: 'Standard' }, { id: 'saved', name: 'Gespeichert' }],
+    states: { saved: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')) },
+  }));
+  const heading = Array.from(document.querySelectorAll('h1')).find((node) => node.textContent === 'Psychotherapeutensuche');
+  expect(heading?.nextElementSibling).toBe(document.querySelector('.plz-form'));
+  const context = document.querySelector<HTMLElement>('.result-context')!;
+  const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
+  expect(context.hidden).toBe(true);
+
+  radius.value = '10';
+  await submitPlz('01187');
+  expect(context.hidden).toBe(false);
+  expect(context.textContent).toBe('Ergebnisse für PLZ 01187 · Umkreis: 10 km');
+
+  document.querySelector<HTMLInputElement>('#plz')!.value = '01237';
+  radius.value = '50';
+  expect(context.textContent).toBe('Ergebnisse für PLZ 01187 · Umkreis: 10 km');
+  search.mockRejectedValueOnce(new Error('Quelle nicht erreichbar'));
+  const failed = submitPlz('01237');
+  expect(context.hidden).toBe(true);
+  await failed;
+  expect(document.querySelector('.message')?.textContent).toContain('Suche fehlgeschlagen');
+  expect(context.hidden).toBe(false);
+  expect(context.textContent).toBe('Ergebnisse für PLZ 01187 · Umkreis: 10 km');
+  expect(document.querySelector('tbody')?.textContent).toContain('Neue Praxis');
+
+  const profiles = document.querySelector<HTMLSelectElement>('#profile')!;
+  profiles.value = 'saved';
+  profiles.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(context.textContent).toBe('Ergebnisse für PLZ 01067');
+  expect(heading?.textContent).toBe('Psychotherapeutensuche');
+});
+
 it('keeps mobile profile disclosure in sync without confirming deletion on collapse', () => {
   const { handle, save } = setup({});
   const disclosure = () => document.querySelector<HTMLButtonElement>('.profile-disclosure')!;

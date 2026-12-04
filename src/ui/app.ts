@@ -109,13 +109,15 @@ function resizeHandle(key: ColumnKey): string {
   return `<span class="column-resize" data-column="${key}" role="separator" aria-orientation="vertical" aria-label="${columnLabels[key]}-Spalte breiter oder schmaler machen" tabindex="0"></span>`;
 }
 
+const sourcePortalAttributes = 'href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer"';
+
 const template = `
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#">KVS Sachsen Directory</a>
-      <nav class="nav">
+      <nav class="nav desktop-only">
         <span class="nav-active">Doctor List</span>
-        <a href="https://frigg.kvs-sachsen.de/arztsuche/" target="_blank" rel="noreferrer">Source Portal ↗</a>
+        <a ${sourcePortalAttributes}>Source Portal ↗</a>
       </nav>
       <div class="profile-group">
         <button type="button" class="btn-secondary profile-disclosure" aria-expanded="false" aria-controls="profile-management profile-import-panel">
@@ -190,14 +192,15 @@ const template = `
     </section>
     <section class="query-summary">
       <div class="query-content">
-        <div class="breadcrumb">
+        <div class="breadcrumb desktop-only">
           <span>frigg.kvs-sachsen.de/arztsuche</span><span aria-hidden="true">·</span>
           <span>PLZ: <span class="active-plz">—</span></span><span aria-hidden="true">·</span>
           <span>Umkreis: <span class="active-umkreis">[leer]</span></span><span aria-hidden="true">·</span>
           <span>Fachgruppe: Psychotherapeut</span>
         </div>
-        <h1>Psychotherapeuten <span class="title-plz"></span></h1>
-        <p class="summary-text">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
+        <h1 class="desktop-only">Psychotherapeuten <span class="title-plz"></span></h1>
+        <p class="summary-text desktop-only">Suche direkt in der KVS-Sachsen-Seite über PLZ und Fachgruppe — über alle Ergebnisseiten hinweg.</p>
+        <h1 class="mobile-only mobile-search-heading">Psychotherapeutensuche</h1>
         <form class="plz-form">
           <div class="search-row">
             <div class="field">
@@ -251,6 +254,7 @@ const template = `
         <span class="elapsed" aria-hidden="true">0:00</span>
         <button type="button" class="btn-secondary cancel-search">Abbrechen</button>
       </div>
+      <p class="mobile-only result-context" hidden></p>
       <div class="toolbar">
         <fieldset class="toolbar-filters filter-panel">
           <legend>Filter</legend>
@@ -318,6 +322,9 @@ const template = `
       <p class="fetched">Zuletzt geladen: <span class="fetched-at">—</span></p>
     </section>
   </main>
+  <footer class="page mobile-only mobile-footer">
+    <a ${sourcePortalAttributes}>KVS-Sachsen-Arztsuche</a>
+  </footer>
 `;
 
 function textCell(className: string, value: string): HTMLTableCellElement {
@@ -658,6 +665,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const filterStatus = root.querySelector<HTMLElement>('.filter-status')!;
   const activePlzLabel = root.querySelector<HTMLElement>('.active-plz')!;
   const activeUmkreisLabel = root.querySelector<HTMLElement>('.active-umkreis')!;
+  const resultContext = root.querySelector<HTMLParagraphElement>('.result-context')!;
   const titlePlz = root.querySelector<HTMLElement>('.title-plz')!;
   const fetchedAtLabel = root.querySelector<HTMLElement>('.fetched-at')!;
   const metricTotal = root.querySelector<HTMLElement>('.metric-total')!;
@@ -994,6 +1002,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     results.hidden = false;
     metrics.hidden = true;
     loadingPanel.hidden = false;
+    resultContext.hidden = true;
     results.setAttribute('aria-busy', 'true');
     cancelButton.disabled = false;
     progressSummary.hidden = true;
@@ -1152,6 +1161,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     activePlzLabel.textContent = activePlz ?? '—';
     activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
     titlePlz.textContent = activePlz ? `für ${activePlz}` : '';
+    const radius = selectedUmkreis === DEFAULT_UMKREIS ? '' : ` · Umkreis: ${umkreisLabel(selectedUmkreis)}`;
+    resultContext.hidden = !activePlz || all.length === 0 || !loadingPanel.hidden;
+    resultContext.textContent = resultContext.hidden ? '' : `Ergebnisse für PLZ ${activePlz}${radius}`;
     results.hidden = all.length === 0;
     metrics.hidden = all.length === 0;
     metricTotal.textContent = String(all.length);

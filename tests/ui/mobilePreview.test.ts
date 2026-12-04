@@ -14,6 +14,14 @@ it('opens with sample results and keeps sample searches and edits separate from 
     await vi.waitFor(() => expect(root.querySelectorAll('tbody tr[data-id]')).toHaveLength(2));
     expect(root.textContent).toContain('Beispieldaten');
     expect(root.querySelector('tbody a[href^="tel:"]')).not.toBeNull();
+    expect(root.querySelector('.result-context')?.textContent).toBe('Ergebnisse für PLZ 01067');
+    const footerLink = root.querySelector<HTMLAnchorElement>('footer a')!;
+    const desktopLink = root.querySelector<HTMLAnchorElement>('.nav a')!;
+    expect(footerLink.textContent).toBe('KVS-Sachsen-Arztsuche');
+    expect(footerLink.href).toBe('https://frigg.kvs-sachsen.de/arztsuche/');
+    expect(footerLink.href).toBe(desktopLink.href);
+    expect(footerLink.target).toBe('_blank');
+    expect(footerLink.rel).toBe('noreferrer');
 
     const status = root.querySelector<HTMLSelectElement>('select.status')!;
     status.value = 'retry';
