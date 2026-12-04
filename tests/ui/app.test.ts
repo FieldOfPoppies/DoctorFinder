@@ -543,6 +543,41 @@ it('dims only elapsed ranges today and labels a line when its last range ends', 
   }
 });
 
+it('keeps the mobile hours layout copy complete and its labels outside the editor value (MP-T20)', () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date('2026-07-09T11:30:00Z')); // Thursday, 13:30 CEST
+    const hours = 'Die, Do: 13–14 Uhr';
+    const { save } = setup({}, createTestStorage({ state: stateWith('01067', doctor('a', 'Frau Muster', hours)) }));
+    const editor = document.querySelector<HTMLTextAreaElement>('textarea.times')!;
+    const label = () => document.querySelector('.times-now-label, .times-past-label');
+    expect(editor.value).toBe(hours);
+    expect(currentTimes()).toEqual(['13–14']);
+    expect(label()?.textContent).toBe('(jetzt)');
+    expect(label()?.closest('[aria-hidden="true"]')).not.toBeNull();
+
+    const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
+    weekday.value = 'Donnerstag';
+    weekday.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(document.querySelector('.times-view')?.textContent).toBe(hours);
+    expect(label()?.textContent).toBe('(jetzt)');
+    vi.advanceTimersByTime(30 * 60 * 1000);
+    expect(label()?.textContent).toBe('(vorbei)');
+    expect(save).not.toHaveBeenCalled();
+
+    document.querySelector<HTMLButtonElement>('.edit-times')!.click();
+    const expanded = document.querySelector<HTMLTextAreaElement>('textarea.times')!;
+    expect(expanded.value).toBe(hours);
+    expanded.value = 'Unbekannt\n\nDi 9–10\n';
+    expanded.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(label()).toBeNull();
+    expect(Array.from(document.querySelectorAll('.times-availability .times-line'), (line) => line.textContent))
+      .toEqual(expanded.value.split('\n'));
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('highlights displayed ranges in projections and follows edited hours', () => {
   vi.useFakeTimers();
   try {

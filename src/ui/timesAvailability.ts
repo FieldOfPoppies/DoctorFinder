@@ -44,6 +44,7 @@ export function availabilityLayer(
   const layer = document.createElement('div');
   layer.className = 'times-availability';
   layer.setAttribute('aria-hidden', 'true');
+  layer.hidden = true;
   wrapper.append(content, layer);
 
   const editor = content instanceof HTMLTextAreaElement ? content : null;
@@ -78,13 +79,14 @@ export function availabilityLayer(
       }
     }
 
-    const rendering = hasMarks ? JSON.stringify([lines, Array.from(today)]) : '';
+    const rendering = hasMarks || editor ? JSON.stringify([lines, Array.from(today)]) : '';
     if (rendering === lastRendering) return;
     lastRendering = rendering;
+    layer.hidden = !hasMarks;
     layer.replaceChildren();
     let hasCurrent = false;
     let hasPast = false;
-    if (hasMarks) {
+    if (hasMarks || editor) {
       for (const line of lines) {
         const row = document.createElement('span');
         row.className = 'times-line';
