@@ -62,20 +62,25 @@ describe('makeRow', () => {
 });
 
 describe('scoreCounts', () => {
-  it('counts called, waiting-list, appointment and remaining doctors from row outcomes', () => {
+  it('counts only open and retry rows with a phone window still available today', () => {
     const rows = [
       makeRow(record, edits),
       makeRow({ ...record, id: 'kvs-retry' }, { ...edits, outcome: 'retry' }),
       makeRow({ ...record, id: 'kvs-waitlist' }, { ...edits, outcome: 'waitlist' }),
       makeRow({ ...record, id: 'kvs-appointment' }, { ...edits, outcome: 'appointment' }),
       makeRow({ ...record, id: 'kvs-declined' }, { ...edits, outcome: 'declined' }),
+      makeRow({ ...record, sourceTimes: 'Mo 08:00–09:00' }, edits),
+      makeRow({ ...record, sourceTimes: 'Di 13:00–17:00' }, edits),
+      makeRow({ ...record, sourceTimes: 'nach Vereinbarung' }, edits),
+      makeRow({ ...record, sourceTimes: 'Mo 16:00–17:00' }, edits),
+      makeRow(record, { ...edits, timesOverride: 'Di 13:00–17:00' }),
     ];
 
-    expect(scoreCounts(rows)).toEqual({
+    expect(scoreCounts(rows, { weekday: 'Montag', minute: 9 * 60 })).toEqual({
       called: 4,
       waitlist: 1,
       appointment: 1,
-      remaining: 2,
+      remaining: 3,
     });
   });
 });

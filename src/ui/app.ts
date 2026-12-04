@@ -17,7 +17,7 @@ import {
   progressPercent,
   type SearchProgress,
 } from '../domain/searchProgress';
-import { makeRow, scoreCounts, sortRows, type ScoreCounts } from '../domain/rows';
+import { isReachableToday, makeRow, scoreCounts, sortRows, type ScoreCounts } from '../domain/rows';
 import { activeProfile, type ProfileCatalog } from '../domain/profiles';
 import {
   importProfileDoctors,
@@ -66,7 +66,7 @@ const scoreCards: Record<keyof ScoreCounts, { label: string; outcomes: readonly 
   called: { label: 'Angerufen', outcomes: ['declined', 'otherDone', 'waitlist', 'appointment', 'retry'] },
   waitlist: { label: 'Wartelisten', outcomes: ['waitlist'] },
   appointment: { label: 'Termine', outcomes: ['appointment'] },
-  remaining: { label: 'Noch möglich', outcomes: ['none', 'retry'], hint: 'Offen + Nicht Erreicht' },
+  remaining: { label: 'Heute Erreichbar', outcomes: ['none', 'retry'], hint: 'Offen + Nicht Erreicht · jetzt oder später heute' },
 };
 type ScoreCard = keyof typeof scoreCards;
 const scoreCardKeys = Object.keys(scoreCards) as ScoreCard[];
@@ -273,7 +273,13 @@ const template = `
       </div>
       <p class="mobile-only result-context" hidden></p>
       <div class="toolbar">
-        <fieldset class="toolbar-filters filter-panel">
+        <button type="button" class="btn-secondary filter-panel-toggle" aria-expanded="false" aria-controls="filter-panel" hidden>
+          Filter ändern
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <fieldset id="filter-panel" class="toolbar-filters filter-panel">
           <legend>Filter</legend>
           <div class="field filter-field">
             <label for="filter">Freitext</label>
@@ -303,6 +309,7 @@ const template = `
             <p class="active-filter active-text-filter" hidden>Freitext: „<span class="active-text-value"></span>“<button type="button" class="clear-text-filter" aria-label="Freitextfilter entfernen">×</button></p>
             <p class="active-filter active-status-filter" hidden>Status: <span class="active-status-value"></span><button type="button" class="clear-status-filter" aria-label="Statusfilter entfernen">×</button></p>
             <p class="active-filter active-weekday-filter" hidden>Wochentag: <span class="active-filter-value"></span><button type="button" class="clear-weekday" aria-label="Wochentagsfilter entfernen">×</button></p>
+            <p class="active-filter active-today-filter" hidden>Heute Erreichbar<button type="button" class="clear-today-filter" aria-label="Filter Heute Erreichbar entfernen">×</button></p>
           </div>
           <button type="button" class="btn-secondary clear-all-filters" hidden>Alle Filter löschen</button>
         </div>
@@ -668,6 +675,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const statusSortButton = root.querySelector<HTMLButtonElement>('.sort-button')!;
   const timesSortButton = root.querySelector<HTMLButtonElement>('.times-sort-button')!;
   const compactSort = root.querySelector<HTMLSelectElement>('#compact-sort')!;
+  const filterPanelToggle = root.querySelector<HTMLButtonElement>('.filter-panel-toggle')!;
+  const filterPanel = root.querySelector<HTMLFieldSetElement>('#filter-panel')!;
   const filterInput = root.querySelector<HTMLInputElement>('.filter')!;
   const textField = root.querySelector<HTMLElement>('.filter-field')!;
   const statusField = root.querySelector<HTMLElement>('.status-field')!;
@@ -685,6 +694,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const activeFilter = root.querySelector<HTMLElement>('.active-weekday-filter')!;
   const activeFilterValue = root.querySelector<HTMLElement>('.active-filter-value')!;
   const clearWeekdayButton = root.querySelector<HTMLButtonElement>('.clear-weekday')!;
+  const activeTodayFilter = root.querySelector<HTMLElement>('.active-today-filter')!;
+  const clearTodayButton = root.querySelector<HTMLButtonElement>('.clear-today-filter')!;
   const activeStatusFilter = root.querySelector<HTMLElement>('.active-status-filter')!;
   const activeStatusValue = root.querySelector<HTMLElement>('.active-status-value')!;
   const clearStatusButton = root.querySelector<HTMLButtonElement>('.clear-status-filter')!;
@@ -743,6 +754,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
   let restoredPlz = activePlz;
   let searchCriteriaExpanded: boolean | null = null;
+  let filterPanelExpanded = false;
   let sortMode: SortMode = 'source';
   let filter = '';
   let appliedText = '';
@@ -1185,18 +1197,34 @@ export function mountApp(root: Element, deps: AppDeps): void {
   function scheduleAvailabilityUpdate(): void {
     if (availabilityTimer !== undefined) clearTimeout(availabilityTimer);
     availabilityTimer = undefined;
-    if (!root.contains(body) || !body.querySelector('.times-cell')) return;
+    if (!root.contains(body) || !activePlz) return;
     availabilityTimer = setTimeout(() => {
       const now = currentAvailabilityTime();
       body.querySelectorAll<HTMLTableCellElement>('.times-cell').forEach((cell) => {
         updateAvailability.get(cell)?.(now);
       });
       reorderCurrentRows();
+      refreshTodayAvailability(now);
       scheduleAvailabilityUpdate();
     }, 60_000 - Date.now() % 60_000);
   }
 
-  function render(): void {
+  function refreshTodayAvailability(now = currentAvailabilityTime()): void {
+    const todayIds = new Set(allRows().filter((row) => isReachableToday(row, now)).map((row) => row.id));
+    const score = scoreControls.find(({ key }) => key === 'remaining')!.count;
+    const value = String(todayIds.size);
+    if (score.textContent !== value) score.textContent = value;
+    const active = document.activeElement;
+    if (activeScoreCard !== 'remaining' || (body.contains(active) && active?.matches('textarea.times'))) return;
+
+    const shownIds = new Set(renderedRows.map((row) => row.id));
+    if ([...todayIds].some((id) => !shownIds.has(id)) ||
+        [...shownIds].some((id) => !todayIds.has(id) && !statusEditedRows.has(id))) {
+      render(true);
+    }
+  }
+
+  function render(reuseRows = false): void {
     const all = allRows();
     const schedules = new Map<string, ZeitRange[]>();
     const entriesFor = (value: string): readonly ZeitRange[] => {
@@ -1207,14 +1235,16 @@ export function mountApp(root: Element, deps: AppDeps): void {
       }
       return entries;
     };
+    const now = currentAvailabilityTime();
+    const todayOnly = activeScoreCard === 'remaining';
     const matching = all.filter(
       (row) => statusEditedRows.has(row.id) || (
         matchesFilter(row, filter, selectedOutcomes) &&
+        (!todayOnly || isReachableToday(row, now, entriesFor)) &&
         (!weekday || !supportsWeekdayFilter(row.outcome) ||
           entriesFor(row.zeiten).some((entry) => entry.weekday === weekday))
       ),
     );
-    const now = currentAvailabilityTime();
     const currentIds = findCurrentRowIds(matching, now, entriesFor);
     const rows = sortRows(matching, sortMode, weekday, entriesFor, currentIds);
     renderedRows = rows;
@@ -1228,7 +1258,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       retry: 0,
     };
     for (const row of all) counts[row.outcome] += 1;
-    const scores = scoreCounts(all);
+    const scores = scoreCounts(all, now, entriesFor);
     for (const { key, button, count } of scoreControls) {
       button.setAttribute('aria-pressed', String(activeScoreCard === key));
       const value = String(scores[key]);
@@ -1270,6 +1300,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     activeStatusValue.textContent = statusLabels;
     activeFilter.hidden = !hasWeekday;
     activeFilterValue.textContent = weekday ?? '';
+    activeTodayFilter.hidden = !todayOnly;
     emptyFilter.hidden = hasText || hasStatus || hasWeekday;
     clearAllButton.hidden = !emptyFilter.hidden;
 
@@ -1277,6 +1308,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     if (hasText) summaryParts.push(`Freitext: „${appliedText}“`);
     if (hasStatus) summaryParts.push(`Status: ${statusLabels}`);
     if (hasWeekday) summaryParts.push(`Wochentag: ${weekday}`);
+    if (todayOnly) summaryParts.push('Heute Erreichbar');
     const announcement = summaryParts.length
       ? `Aktive Filter: ${summaryParts.join('; ')}.`
       : 'Keine aktiven Filter.';
@@ -1286,7 +1318,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
 
     let emptyText = emptyList ? 'Keine Einträge vorhanden.' : '';
     if ((all.length > 0 || activeScoreCard !== null) && rows.length === 0) {
-      if (hasStatus) {
+      if (todayOnly) {
+        emptyText = 'Heute sind keine weiteren Einträge telefonisch erreichbar.';
+      } else if (hasStatus) {
         emptyText = `Keine Einträge mit Status ${statusLabels}${weekday ? ` am ${weekday}` : ''}.`;
       } else if (weekday) {
         emptyText = `Keine Einträge mit Zeiten am ${weekday}.`;
@@ -1307,7 +1341,28 @@ export function mountApp(root: Element, deps: AppDeps): void {
       sortMode === 'timeAsc' ? 'ascending' : sortMode === 'timeDesc' ? 'descending' : 'none',
     );
     const timesContext = { filter, weekday, expanded: expandedTimes, entriesFor, now };
-    body.replaceChildren(...rows.map((row) => renderRow(row, timesContext)));
+    if (reuseRows) {
+      // Clock updates only change membership. Keep surviving editors and their focus in place.
+      const active = document.activeElement;
+      const hadFocus = body.contains(active);
+      const shown = new Set(rows.map((row) => row.id));
+      const existing = new Map<string, HTMLTableRowElement>();
+      for (const element of body.querySelectorAll<HTMLTableRowElement>('tr[data-id]')) {
+        const id = element.dataset.id!;
+        if (shown.has(id)) existing.set(id, element);
+        else element.remove();
+      }
+      rows.forEach((row, index) => {
+        const current = body.children[index] ?? null;
+        const previous = existing.get(row.id);
+        if (!previous || current !== previous) {
+          body.insertBefore(previous ?? renderRow(row, timesContext), current);
+        }
+      });
+      if (hadFocus && !body.contains(active)) resultList.focus({ preventScroll: true });
+    } else {
+      body.replaceChildren(...rows.map((row) => renderRow(row, timesContext)));
+    }
     scheduleAvailabilityUpdate();
   }
 
@@ -1347,8 +1402,23 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
   form.addEventListener('input', updateSearchCriteriaSummary);
   form.addEventListener('change', updateSearchCriteriaSummary);
+
+  function renderFilterDisclosure(): void {
+    filterPanelToggle.setAttribute('aria-expanded', String(filterPanelExpanded));
+    filterPanel.hidden = mobileSearch.matches && !filterPanelExpanded;
+    if (!mobileSearch.matches && root.ownerDocument.activeElement === filterPanelToggle) filterInput.focus();
+    filterPanelToggle.hidden = !mobileSearch.matches;
+  }
+
+  filterPanelToggle.addEventListener('click', () => {
+    if (filterPanelExpanded && filterPanel.contains(root.ownerDocument.activeElement)) filterPanelToggle.focus();
+    filterPanelExpanded = !filterPanelExpanded;
+    renderFilterDisclosure();
+  });
+
   function syncFilterLayout(): void {
     // Match visual and keyboard order without moving the focused control out of the DOM.
+    if (mobileSearch.matches && filterPanel.contains(root.ownerDocument.activeElement)) filterPanelExpanded = true;
     const statusFirst = textField.previousElementSibling === weekdayField;
     if (statusFirst !== mobileSearch.matches) {
       if (textField.contains(root.ownerDocument.activeElement)) {
@@ -1362,6 +1432,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
     // On mobile the result count already announces zero matches.
     filterStatus.setAttribute('aria-live', mobileSearch.matches ? 'off' : 'polite');
+    renderFilterDisclosure();
   }
 
   syncFilterLayout();
@@ -1575,6 +1646,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     applyManualFilters();
   });
   clearAllButton.addEventListener('click', clearAllFilters);
+  clearTodayButton.addEventListener('click', () => {
+    if (activeScoreCard !== 'remaining') return;
+    scoreControls.find(({ key }) => key === 'remaining')!.button.focus({ preventScroll: true });
+    toggleScoreCard('remaining');
+  });
 
   weekdaySelect.addEventListener('change', () => {
     if (weekdaySelect.disabled) {
@@ -1669,10 +1745,16 @@ export function mountApp(root: Element, deps: AppDeps): void {
       const cell = editable.closest('td');
       if (cell) updateAvailability.get(cell)?.(currentAvailabilityTime());
       reorderCurrentRows();
+      refreshTodayAvailability();
     }
   });
 
-  body.addEventListener('focusout', flushTextEdits);
+  body.addEventListener('focusout', (event) => {
+    flushTextEdits();
+    if (event.target instanceof HTMLTextAreaElement && event.target.matches('.times') && activeScoreCard === 'remaining') {
+      queueMicrotask(() => { if (root.contains(body)) refreshTodayAvailability(); });
+    }
+  });
 
   body.addEventListener('change', (event) => {
     const control = event.target;

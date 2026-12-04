@@ -100,3 +100,7 @@ CSS also swaps the desktop search header and source navigation for a static mobi
 The mobile search criteria toggle hides only the PLZ and radius fields of the shared form. Its summary reads the form controls directly, independent of result context. The same 700 CSS pixel breakpoint restores the saved PLZ as the mobile input default without overwriting user edits on resize; profile activation resets the mobile draft to that profile's criteria. Desktop retains its existing default and visible fields. The disclosure state is in memory only.
 
 The breakpoint also reorders the existing filter fields in the DOM so keyboard and reading order match the visual layout. It leaves the focused field in place and moves its siblings when necessary. Mobile spacing and wrapping are CSS-only; both layouts still use the same controls and filter state.
+
+The mobile filter disclosure hides the shared fieldset and uses the same expanded frame as the search criteria. It keeps its expanded state in memory and leaves the active-filter summary and sort outside the frame. Desktop always exposes the fieldset.
+
+The `Heute Erreichbar` card and preset share a pure eligibility predicate over the saved phone ranges and the existing Europe/Berlin availability clock. The UI refreshes the count on the availability timer and reconciles selected results without recreating surviving rows. Hours edits update the count immediately and defer row removal until the hours editor loses focus.
