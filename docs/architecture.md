@@ -98,3 +98,5 @@ At the same breakpoint, CSS uses the `Profil` button's expanded state to hide th
 CSS also swaps the desktop search header and source navigation for a static mobile heading and footer link, leaving the form shared. The mobile result context uses the active list's PLZ and the in-memory radius set by a successful search. No radius is restored from storage, and the context is hidden when no list is displayed.
 
 The mobile search criteria toggle hides only the PLZ and radius fields of the shared form. Its summary reads the form controls directly, independent of result context. The same 700 CSS pixel breakpoint restores the saved PLZ as the mobile input default without overwriting user edits on resize; profile activation resets the mobile draft to that profile's criteria. Desktop retains its existing default and visible fields. The disclosure state is in memory only.
+
+The breakpoint also reorders the existing filter fields in the DOM so keyboard and reading order match the visual layout. It leaves the focused field in place and moves its siblings when necessary. Mobile spacing and wrapping are CSS-only; both layouts still use the same controls and filter state.

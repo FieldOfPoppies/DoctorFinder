@@ -32,12 +32,12 @@ describe('filter panel styles', () => {
     );
   });
 
-  it('aligns the three filter fields in equal columns', () => {
+  it('aligns the filter fields in three equal desktop columns and one mobile column', () => {
     expect(styles).toMatch(
       /\.toolbar-filters\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
     );
     expect(styles).toMatch(
-      /@media \(max-width: 700px\)\s*\{[\s\S]*?\.toolbar-filters\s*\{[^}]*grid-template-columns:\s*1fr/,
+      /@media \(max-width: 700px\)\s*\{[\s\S]*?\.toolbar-filters\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
     );
     expect(styles).toMatch(/\.status-filter\s*\{[^}]*width:\s*100%/);
     expect(styles).toMatch(/\.weekday-filter\s*\{[^}]*width:\s*100%/);
