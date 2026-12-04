@@ -1236,6 +1236,10 @@ input[type="checkbox"] {
   font-variant-numeric: tabular-nums;
 }
 
+.mobile-only {
+  display: none;
+}
+
 @media (min-width: 640px) {
   .metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1243,6 +1247,30 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 700px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only:not([hidden]) {
+    display: block;
+  }
+
+  .mobile-search-heading {
+    margin-bottom: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .result-context {
+    margin: 0 0 0.75rem;
+    color: #475569;
+    font-size: 0.875rem;
+  }
+
+  .mobile-footer {
+    padding-block: 0 1.5rem;
+    font-size: 0.875rem;
+  }
+
   .responsive-layout .topbar-inner,
   .responsive-layout .page {
     padding-inline: 1rem;
@@ -1423,11 +1451,6 @@ input[type="checkbox"] {
 
   .toolbar-filters {
     grid-template-columns: 1fr;
-  }
-
-  .nav {
-    order: 3;
-    width: 100%;
   }
 
   .loading-panel {
