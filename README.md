@@ -77,6 +77,8 @@ On mobile, `Psychotherapeutensuche` heads the search form and `KVS-Sachsen-Arzts
 
 Preview searches use bundled sample data, and edits stay in the tab's session storage. The phone links are for demonstrating the layout; a desktop browser may offer to open a calling app.
 
+On mobile, use **Suchen** to repeat a search with the displayed PLZ and radius, or tap **Suchkriterien ändern** to edit them. A profile without a valid saved PLZ starts with the fields open.
+
 ## Data and backups
 
 Saved data lives in `localStorage`. The profile catalog is stored under `doctorfinder.profiles.v1`; each profile's version 2 state is stored under `doctorfinder.v1:profile:<id>` and keeps one global doctor/edits registry plus per-PLZ lists of doctor ids. Existing `doctorfinder.v1` data becomes the active `Standard` profile on first load. Corrupt or unavailable storage produces a visible, non-technical message.

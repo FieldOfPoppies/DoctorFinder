@@ -13,8 +13,7 @@ async function mountMobilePreview(app: HTMLElement): Promise<void> {
     storage.save(mergeRefresh(createEmptyState(), plz, doctors));
   }
 
-  mountApp(app, { source, storage });
-  app.querySelector<HTMLInputElement>('#plz')!.value = plz;
+  mountApp(app, { source, storage, desktopPlzDefault: plz });
   const previewNotice =
     'Mobile Vorschau mit Beispieldaten für 01067 Dresden. Änderungen bleiben in diesem Tab. Telefonnummern dienen nur zur Vorschau.';
   app.querySelector('.summary-text')!.textContent = previewNotice;
