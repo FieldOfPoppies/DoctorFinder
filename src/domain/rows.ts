@@ -1,6 +1,6 @@
 import { doneForOutcome, outcomeFromDone, storedOutcome, supportsWeekdayFilter } from './outcome';
 import type { DoctorRecord, DoctorRow, SortMode, UserEdits } from './types';
-import { zeitenSortKey, type Weekday, type ZeitEntry } from './zeiten';
+import { parseZeitenRanges, zeitenSortKey, type Weekday, type ZeitEntry, type ZeitRange } from './zeiten';
 
 export function makeRow(record: DoctorRecord, edits: UserEdits): DoctorRow {
   const outcome = storedOutcome(edits.outcome) ?? outcomeFromDone(edits.done);
@@ -26,13 +26,29 @@ export interface ScoreCounts {
   remaining: number;
 }
 
-export function scoreCounts(rows: readonly DoctorRow[]): ScoreCounts {
+type PhoneClock = { weekday: string | undefined; minute: number };
+
+export function isReachableToday(
+  row: DoctorRow,
+  now: PhoneClock,
+  entriesFor: (value: string) => readonly ZeitRange[] = parseZeitenRanges,
+): boolean {
+  return supportsWeekdayFilter(row.outcome) && entriesFor(row.zeiten).some(
+    (range) => range.weekday === now.weekday && range.end > now.minute,
+  );
+}
+
+export function scoreCounts(
+  rows: readonly DoctorRow[],
+  now: PhoneClock,
+  entriesFor: (value: string) => readonly ZeitRange[] = parseZeitenRanges,
+): ScoreCounts {
   const counts: ScoreCounts = { called: 0, waitlist: 0, appointment: 0, remaining: 0 };
   for (const row of rows) {
     if (row.outcome !== 'none') counts.called += 1;
     if (row.outcome === 'waitlist') counts.waitlist += 1;
     if (row.outcome === 'appointment') counts.appointment += 1;
-    if (row.outcome === 'none' || row.outcome === 'retry') counts.remaining += 1;
+    if (isReachableToday(row, now, entriesFor)) counts.remaining += 1;
   }
   return counts;
 }

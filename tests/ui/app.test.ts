@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { doctorId } from '../../src/data/doctorId';
 import { parseDoctorCsv } from '../../src/domain/csv';
 import type { DoctorSource, SearchOptions } from '../../src/data/source';
@@ -626,6 +626,7 @@ describe('mountApp', () => {
       const weekday = document.querySelector<HTMLSelectElement>('#weekday')!;
       const open = document.querySelector<HTMLButtonElement>('.status-filter [data-outcome="none"]')!;
       const sort = document.querySelector<HTMLSelectElement>('#compact-sort')!;
+      document.querySelector<HTMLButtonElement>('.filter-panel-toggle')!.click();
       const order = () => Array.from(document.querySelectorAll('.filter-panel button, .filter-panel select, .filter-panel input'));
       expect(order().at(0)).toBe(open);
       expect(order().slice(-2)).toEqual([weekday, text]);
@@ -656,6 +657,39 @@ describe('mountApp', () => {
       expect(weekday.value).toBe('Montag');
       expect(text.value).toBe('dresden');
       expect(sort.value).toBe('timeDesc');
+      expect(names()).toEqual(['Praxis Dresden']);
+    } finally {
+      media.mockRestore();
+    }
+  });
+
+  it('discloses the entire filter panel while keeping active chips and sort available', () => {
+    const mobile = Object.assign(new EventTarget(), { matches: true });
+    const media = vi.spyOn(window, 'matchMedia').mockReturnValueOnce(mobile as MediaQueryList);
+    try {
+      setup({}, createTestStorage({ state: stateWith('01067', doctor('one', 'Praxis Dresden')) }));
+      const toggle = document.querySelector<HTMLButtonElement>('.filter-panel-toggle')!;
+      expect(toggle).not.toBeNull();
+      const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+      const text = panel.querySelector<HTMLInputElement>('#filter')!;
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(panel.hidden).toBe(true);
+      toggle.click();
+      expect(panel.hidden).toBe(false);
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      text.value = 'Dresden';
+      text.dispatchEvent(new Event('change'));
+      toggle.click();
+      expect(panel.hidden).toBe(true);
+      expect(document.querySelector('.active-text-value')?.textContent).toBe('Dresden');
+      expect(document.querySelector('#compact-sort')?.closest('[hidden]')).toBeNull();
+      mobile.matches = false;
+      mobile.dispatchEvent(new Event('change'));
+      expect(panel.hidden).toBe(false);
+      expect(text.value).toBe('Dresden');
+      mobile.matches = true;
+      mobile.dispatchEvent(new Event('change'));
+      expect(panel.hidden).toBe(true);
       expect(names()).toEqual(['Praxis Dresden']);
     } finally {
       media.mockRestore();
@@ -2425,6 +2459,10 @@ describe('mountApp', () => {
 });
 
 describe('motivation score cards (FR-45)', () => {
+  const phoneWindow = 'Mo 09:00-11:00';
+  beforeEach(() => vi.setSystemTime(new Date('2026-07-06T08:00:00Z')));
+  afterEach(() => vi.useRealTimers());
+
   const scoreButton = (key: string) =>
     document.querySelector<HTMLButtonElement>(`button[data-score="${key}"]`)!;
   const pressedStatuses = () => Array.from(
@@ -2438,7 +2476,7 @@ describe('motivation score cards (FR-45)', () => {
 
   it('replaces existing filters with each preset and shows exactly the card count', () => {
     const records = ['none', 'declined', 'otherDone', 'waitlist', 'appointment', 'retry']
-      .map((key) => doctor(key, key));
+      .map((key) => doctor(key, key, phoneWindow));
     const { search, save } = setup({}, createTestStorage({
       state: stateWithOutcomes('01067', records, {
         declined: 'declined', otherDone: 'otherDone', waitlist: 'waitlist',
@@ -2475,7 +2513,7 @@ describe('motivation score cards (FR-45)', () => {
     expect(day.value).toBe('');
     expect(sort.value).toBe('source');
     expect(document.querySelector('.active-status-value')?.textContent).toBe('Offen, Nicht Erreicht');
-    expect(document.querySelector('.filter-announcement')?.textContent).toBe('Aktive Filter: Status: Offen, Nicht Erreicht.');
+    expect(document.querySelector('.filter-announcement')?.textContent).toBe('Aktive Filter: Status: Offen, Nicht Erreicht; Heute Erreichbar.');
     expect(cardValues()).toEqual(['5', '1', '1', '2']);
     scoreButton('remaining').click();
     expect(pressedStatuses()).toEqual([]);
@@ -2483,6 +2521,52 @@ describe('motivation score cards (FR-45)', () => {
     expect(document.querySelectorAll('tbody tr')).toHaveLength(6);
     expect(search).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('updates the today preset at the end of a window and keeps the remaining editors in place', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-07-06T08:59:59Z'));
+    const records = [
+      doctor('ending', 'Endet gleich', phoneWindow),
+      doctor('later', 'Später', 'Mo 14:00-15:00'),
+      doctor('past', 'Schon vorbei', 'Mo 08:00-09:00'),
+      doctor('tomorrow', 'Morgen', 'Di 08:00-18:00'),
+      doctor('missing', 'Ohne Zeiten', ''),
+    ];
+    setup({}, createTestStorage({ state: stateWithOutcomes('01067', records, { later: 'retry' }) }));
+    const card = scoreButton('remaining');
+    expect(cardValues().at(-1)).toBe('2');
+    card.click();
+    expect(names()).toEqual(['Endet gleich', 'Später']);
+    const notes = document.querySelector<HTMLTextAreaElement>('tr[data-id="later"] .notes')!;
+    notes.focus();
+    vi.advanceTimersByTime(1_000);
+    expect(cardValues().at(-1)).toBe('1');
+    expect(names()).toEqual(['Später']);
+    expect(document.activeElement).toBe(notes);
+    vi.setSystemTime(new Date('2026-07-06T13:00:00Z'));
+    vi.advanceTimersByTime(60_000);
+    expect(cardValues().at(-1)).toBe('0');
+    expect(names()).toEqual([]);
+    expect(document.querySelector('.filter-status')?.textContent).toContain('Heute sind keine');
+    document.querySelector<HTMLButtonElement>('.clear-today-filter')!.click();
+    expect(card.getAttribute('aria-pressed')).toBe('false');
+    expect(names()).toHaveLength(5);
+  });
+
+  it('updates the today count without removing the row while its hours are being edited', async () => {
+    setup({}, createTestStorage({ state: stateWith('01067', doctor('open', 'Praxis Offen', phoneWindow)) }));
+    scoreButton('remaining').click();
+    const editor = document.querySelector<HTMLTextAreaElement>('textarea.times')!;
+    editor.focus();
+    editor.value = 'Di 09:00-11:00';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(cardValues().at(-1)).toBe('0');
+    expect(document.activeElement).toBe(editor);
+    expect(names()).toEqual(['Praxis Offen']);
+    editor.blur();
+    await Promise.resolve();
+    expect(names()).toEqual([]);
   });
 
   it('navigates once on mobile even for a zero-count preset without a loaded list', () => {
@@ -2559,7 +2643,7 @@ describe('motivation score cards (FR-45)', () => {
   });
 
   it('keeps selection and temporary visibility through edits and sorting until reapplying a preset', () => {
-    const record = doctor('waiting', 'Praxis Warteliste');
+    const record = doctor('waiting', 'Praxis Warteliste', phoneWindow);
     const { save } = setup({}, createTestStorage({
       state: stateWithOutcomes('01067', [record], { waiting: 'waitlist' }),
     }));
@@ -2583,8 +2667,8 @@ describe('motivation score cards (FR-45)', () => {
 
   it('shows labelled query-summary cards for active-PLZ counts and ignores filters', () => {
     const doctors = [
-      doctor('open', 'Frau Offen'),
-      doctor('retry', 'Herr Nicht Erreicht'),
+      doctor('open', 'Frau Offen', phoneWindow),
+      doctor('retry', 'Herr Nicht Erreicht', phoneWindow),
       doctor('waitlist', 'Frau Warteliste'),
       doctor('appointment', 'Herr Termin'),
       doctor('done', 'Frau Erledigt'),
@@ -2610,7 +2694,7 @@ describe('motivation score cards (FR-45)', () => {
     expect(queryContent?.querySelector('.plz-form')).not.toBeNull();
     expect(document.querySelector('.score-cards')?.getAttribute('aria-label')).toBe('Fortschritt');
     expect(cards).toHaveLength(4);
-    expect(labels()).toEqual(['Angerufen', 'Wartelisten', 'Termine', 'Noch möglich']);
+    expect(labels()).toEqual(['Angerufen', 'Wartelisten', 'Termine', 'Heute Erreichbar']);
     expect(cardValues()).toEqual(['4', '1', '1', '2']);
     expect(cards[3].textContent).toContain('Offen + Nicht Erreicht');
 
@@ -2619,7 +2703,7 @@ describe('motivation score cards (FR-45)', () => {
   });
 
   it('updates the score cards after a row status edit', () => {
-    setup({}, createTestStorage({ state: stateWith('01067', doctor('edited', 'Praxis A')) }));
+    setup({}, createTestStorage({ state: stateWith('01067', doctor('edited', 'Praxis A', phoneWindow)) }));
     expect(cardValues()).toEqual(['0', '0', '0', '1']);
 
     const status = document.querySelector<HTMLSelectElement>('tbody .status')!;
@@ -2630,7 +2714,7 @@ describe('motivation score cards (FR-45)', () => {
   });
 
   it('uses the newly searched PLZ counts', async () => {
-    const first = doctor('first', 'Frau Offen');
+    const first = doctor('first', 'Frau Offen', phoneWindow);
     const waitlist = doctor('waitlist', 'Frau Warteliste');
     const appointment = doctor('appointment', 'Herr Termin');
     let state = mergeRefresh(createEmptyState(), '01067', [first]);
@@ -2654,12 +2738,12 @@ describe('motivation score cards (FR-45)', () => {
   });
 
   it('recomputes after a CSV import and a profile switch', async () => {
-    const sourceRecord = doctor('unused', 'Frau Import');
+    const sourceRecord = doctor('unused', 'Frau Import', phoneWindow);
     const record = { ...sourceRecord, id: doctorId(sourceRecord) };
     const standardState = stateWith('01067', record);
     const annaState = stateWithOutcomes(
       '04109',
-      [doctor('anna', 'Herr Anna')],
+      [doctor('anna', 'Herr Anna', phoneWindow)],
       { anna: 'retry' },
     );
     const handle = createTestStorage({

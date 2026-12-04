@@ -15,7 +15,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 - CSV export of the full active PLZ list, even while the table is filtered or sorted.
 - CSV import restores notes, `Zeiten` and `Status` by matching name, address and phone.
 - Select multiple statuses to see entries matching any of them, for example `Offen` and `Nicht Erreicht`. Click a selected status to deselect it, or clear the status chip to clear all selected statuses. On waiting-list rows, check `Selbst anrufen` if you need to call the practice. Old `Follow-up` entries appear under `Offen` with their notes and times intact.
-- Score cards beside the query summary show `Angerufen`, `Wartelisten`, `Termine` and `Noch möglich` for the active PLZ list and double as status-filter shortcuts.
+- Score cards beside the query summary show `Angerufen`, `Wartelisten`, `Termine` and `Heute Erreichbar` for the active PLZ list and double as filter shortcuts.
 - Changing a row's status under a status or free-text filter keeps the row visible so you can still add notes. Toggle a status or press Enter in the free-text field to reapply the filters.
 - Browser-local profiles with named creation, selection and typed confirmation before deletion into an internal trash list.
 - Cross-profile import of `Abgelehnt`, `Erledigt` or `Nicht Erreicht` entries with a source selector, row-by-row preview and empty-field-only application of status, `Notizen` and `Zeiten`.
@@ -71,7 +71,7 @@ The regular app supports desktop and mobile at the same URL: results appear as c
 
 On mobile, `Psychotherapeutensuche` heads the search form and `KVS-Sachsen-Arztsuche` links to the source portal in the footer. The line above the results shows their PLZ and, if known, the radius of the search that produced them.
 
-On mobile, the filter panel puts `Status` and `Telefonische Erreichbarkeit` first, followed by `Freitext`. Below the active filters and `Sortierung`, `X von Y Einträgen` shows how many doctors are visible out of the active list total. Wider screens keep the original filter order and three metric boxes.
+On mobile, open `Filter ändern` to reveal `Status`, `Telefonische Erreichbarkeit` and `Freitext` together. The active filters and `Sortierung` stay available while the panel is closed. `X von Y Einträgen` shows how many doctors are visible out of the active list total. Wider screens keep the filter fields visible in their original order and show three metric boxes.
 
 1. Run `npm run dev`, then open [the mobile preview](http://localhost:3000/?preview=mobile) in Chrome or Edge.
 2. Open DevTools (`F12`, or **Inspect** from the page's context menu), then click **Toggle device toolbar** (the phone/tablet icon). Pick an iPhone preset or set a responsive width of about 390 pixels.
@@ -99,7 +99,7 @@ Free text, status and weekday are grouped in one labelled `Filter` panel that sp
 
 `Telefonische Erreichbarkeit` filters `Offen` and `Nicht Erreicht` by weekday. Other matching statuses stay visible below the weekday-sorted matches. If the selection contains only statuses other than `Offen` and `Nicht Erreicht`, the weekday control is disabled and any selected day is cleared with an inline notice.
 
-The score cards to the right of the query summary count the active PLZ list regardless of filters and sorting. Breadcrumb, heading, description and PLZ form remain left-aligned. `Angerufen` counts every status except `Offen`, including `Nicht Erreicht`; `Noch möglich` counts `Offen` plus `Nicht Erreicht`, so a `Nicht Erreicht` row appears in both until its status changes.
+The score cards to the right of the query summary count the active PLZ list regardless of filters and sorting. `Angerufen` counts every status except `Offen`. `Heute Erreichbar` counts doctors marked `Offen` or `Nicht Erreicht` with listed phone hours still ahead or underway today (Berlin time). Select the card to show just those doctors.
 
 Select a score card to replace the current filters with its statuses, or select it again to clear those statuses. Changing a filter manually deselects the card. On phone-width layouts, applying a card takes you to the filtered results or empty state, with the active filters shown above the list.
 

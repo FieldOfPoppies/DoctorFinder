@@ -323,7 +323,7 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Motivation score cards (FR-45)
 
-188. `scoreCounts` counts every non-`Offen` row as called, `Warteliste` rows as waiting lists, `Termin vereinbart` rows as appointments, and `Offen` plus `Nicht Erreicht` rows as remaining; a `Nicht Erreicht` row appears in both called and remaining.
+188. `scoreCounts` counts every non-`Offen` row as called, `Warteliste` rows as waiting lists, `Termin vereinbart` rows as appointments, and currently or later callable `Offen` and `Nicht Erreicht` rows as reachable today.
 189. The query-summary section renders a labelled four-card list to the right of its left-aligned content with German labels and numeric values; an empty active PLZ list shows four zeros.
 190. Changing a visible row's status updates the score cards immediately without applying filters, changing row visibility or saving data twice (FR-42, FR-45).
 191. Searching another PLZ, importing doctors and switching profiles recompute the score cards from the active PLZ list only.
@@ -334,6 +334,7 @@ Tests are written before implementation. Names below are the intended test cases
 - SC-T1 (FR-45): Each preset replaces existing filters, clears staged text, updates controls/chips/announcements and matches the live count including zero; no search or save. Switching cards replaces the preset; toggling off clears statuses.
 - SC-T2 (FR-38, FR-43, FR-45): Manual status, committed text, weekday, status-chip removal and clear-all each deselect independently. Manually matching a preset does not select it. Removing an active weekday clears its time sort; unrelated sort is preserved.
 - SC-T3 (FR-42, FR-45): Sorting and edits keep the selection; an edited row remains temporarily visible until reapplying filters. Profile switch, reload and successful search reset selection.
+- SC-T5 (FR-46): With a fixed Berlin clock, verify current and later windows, exact end, other weekdays, missing or invalid times and statuses. Check the card and preset on mobile and desktop, including the chip, minute changes, edited hours and zero results.
 - SC-T4 (FR-45): In `/?preview=mobile`, check 320 for fit. At 390 and 700, keyboard and pointer activation focus and scroll once to results with the filter context visible, including zero matches. Verify reduced motion. At 701 and 1440 verify no automatic scroll or focus transfer. Resize across the breakpoint while a card is active; confirm state persists without a navigation jump. Deselect and manually filter without jumping.
 
 ## Multi-select status filter (FR-38)
@@ -381,6 +382,7 @@ Tests are written before implementation. Names below are the intended test cases
 - MP-T14 (MP-13, FR-42): In UI tests check unfiltered, partial, no-match and empty counts, including temporarily visible status-edited rows. Verify updates after clearing or reapplying filters, searching, importing and switching profiles. Unchanged counts should not rewrite the live text.
 - MP-T15 (MP-14; [#24](https://github.com/FieldOfPoppies/DoctorFinder/issues/24)): In a UI test switch between mobile and desktop with active status, weekday and text filters and a non-default sort. Verify both control orders, existing control values, result rows and focus on the shared filter fields through the switch. Existing filter tests cover FR-23, FR-27, FR-38 and FR-42–44.
 - MP-T16 (MP-14): In `/?preview=mobile` at 320, 390 and 700 CSS pixels, verify the compact order, both status groups and counts, 44 CSS pixel status targets, visible focus, and the non-color pressed indicator. Tab from status through weekday, text, active-filter actions and sorting. Enlarge text at 320 and verify controls wrap without clipping or horizontal overflow. Resize with active filters to 701 and 1440 and back, checking desktop order, retained values and sort. Repeat the affected layout checks on the normal route with results.
+- MP-T17 (MP-15): Verify the mobile filter panel starts collapsed and opens under a labelled button without clearing filters. Chips and sort remain visible when collapsed. Check keyboard activation, focus, touch size, and a single enclosing frame matching `Suchkriterien ändern` at 320, 390 and 700 CSS pixels. Resize through 701 and wide desktop with active filters and verify the desktop panel is always visible.
 
 ## Acceptance checks (manual)
 
