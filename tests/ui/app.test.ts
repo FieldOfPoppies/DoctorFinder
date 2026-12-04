@@ -1252,6 +1252,7 @@ describe('mountApp', () => {
     expect(save.mock.calls.at(-1)![0].edits.edited.outcome).toBe('declined');
     expect(open.querySelector('.status-filter-count')!.textContent).toBe('0');
     expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
+    expect(document.querySelector('.result-count')!.textContent).toBe('1 von 2 Einträgen');
 
     document.querySelector<HTMLButtonElement>('.sort-button')!.click();
     expect(names()).toEqual(['Praxis A']);
@@ -1263,6 +1264,7 @@ describe('mountApp', () => {
 
     open.click();
     expect(names()).toEqual([]);
+    expect(document.querySelector('.result-count')!.textContent).toBe('0 von 2 Einträgen');
     declined.click();
     expect(names()).toEqual(['Praxis A', 'Praxis B']);
     expect(document.querySelector<HTMLTextAreaElement>('tbody tr[data-id="edited"] .notes')!.value)
@@ -2033,6 +2035,56 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Herr Leipzig']);
     expect(document.querySelector('.metric-total')!.textContent).toBe('2');
     expect(document.querySelector('.metric-shown')!.textContent).toBe('1');
+  });
+
+  it('updates the compact result count from the shown rows and list total', async () => {
+    setup({
+      '01067': [doctor('kvs-1', 'Frau Dresden'), doctor('kvs-2', 'Herr Leipzig')],
+    });
+    const summary = document.querySelector('.result-count');
+    expect(summary?.textContent).toBe('0 von 0 Einträgen');
+    expect(summary?.getAttribute('role')).toBe('status');
+    expect(summary?.previousElementSibling).toBe(document.querySelector('.compact-sort'));
+    expect(summary?.nextElementSibling).toBe(document.querySelector('.filter-status'));
+
+    await submitPlz('01067');
+    expect(summary?.textContent).toBe('2 von 2 Einträgen');
+
+    const filter = document.querySelector<HTMLInputElement>('.filter')!;
+    filter.focus();
+    filter.value = 'leipzig';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(summary?.textContent).toBe('1 von 2 Einträgen');
+    expect(document.activeElement).toBe(filter);
+
+    const text = summary?.firstChild;
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(summary?.firstChild).toBe(text);
+
+    filter.value = 'unmatched';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(summary?.textContent).toBe('0 von 2 Einträgen');
+    document.querySelector<HTMLButtonElement>('.clear-all-filters')!.click();
+    expect(summary?.textContent).toBe('2 von 2 Einträgen');
+  });
+
+  it('updates the compact result count after CSV import and a profile switch', async () => {
+    const handle = createTestStorage({
+      profiles: [{ id: 'standard', name: 'Standard' }, { id: 'anna', name: 'Anna' }],
+      states: { standard: stateWith('01067', doctor('saved', 'Praxis A')) },
+      activeId: 'standard',
+    });
+    setup({}, handle);
+    const summary = document.querySelector('.result-count');
+    expect(summary?.textContent).toBe('1 von 1 Einträgen');
+
+    await importCsvText(`${csvHeader}\n${csvRow('', 'Praxis B', 'Neue Straße 1, 01067 Dresden', '0351 123')}`);
+    expect(summary?.textContent).toBe('2 von 2 Einträgen');
+
+    const profiles = document.querySelector<HTMLSelectElement>('.profile-select')!;
+    profiles.value = 'anna';
+    profiles.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(summary?.textContent).toBe('0 von 0 Einträgen');
   });
 
   it('keeps other statuses visible and unprojected in the mixed weekday view', async () => {

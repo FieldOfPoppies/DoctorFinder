@@ -32,7 +32,9 @@ it('opens with sample results and keeps sample searches and edits separate from 
     note.dispatchEvent(new Event('focusout', { bubbles: true }));
 
     root.querySelector('.plz-form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(root.querySelector('.message')!.textContent).toBe('2 Einträge'));
+    await vi.waitFor(() => expect(root.querySelector('.message .desktop-only')?.textContent).toBe('2 Einträge'));
+    expect(root.querySelector('.message .mobile-only')?.textContent).toBe('Suche abgeschlossen.');
+    expect(root.querySelector('.result-count')?.textContent).toBe('2 von 2 Einträgen');
     expect(fetch).not.toHaveBeenCalled();
     expect(new BrowserStorage(sessionStorage).load().state.edits['kvs-1']).toMatchObject({
       outcome: 'retry', notes: 'Morgen erneut anrufen',
