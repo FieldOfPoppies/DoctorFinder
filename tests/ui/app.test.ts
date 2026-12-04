@@ -135,6 +135,137 @@ async function submitPlz(value: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+function setupMobileSearch(handle: TestStorageHandle = createTestStorage()) {
+  const media = vi.spyOn(window, 'matchMedia').mockReturnValueOnce(
+    Object.assign(new EventTarget(), { matches: true }) as MediaQueryList,
+  );
+  const app = setup({ '01067': [doctor('saved', 'Gespeicherte Praxis')] }, handle);
+  media.mockRestore();
+  return {
+    ...app,
+    toggle: document.querySelector<HTMLButtonElement>('.search-criteria-toggle')!,
+    fields: document.querySelector<HTMLElement>('#search-criteria')!,
+    summary: document.querySelector<HTMLElement>('#search-criteria-summary')!,
+    plz: document.querySelector<HTMLInputElement>('#plz')!,
+    radius: document.querySelector<HTMLSelectElement>('#umkreis')!,
+    submit: document.querySelector<HTMLButtonElement>('.plz-form button[type="submit"]')!,
+  };
+}
+
+it('can immediately search with the saved mobile PLZ and the existing default radius', async () => {
+  const { toggle, fields, summary, plz, radius, submit, search, save } = setupMobileSearch(
+    createTestStorage({ state: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')) }),
+  );
+  expect(toggle.type).toBe('button');
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(toggle.getAttribute('aria-controls')).toBe(fields.id);
+  expect(fields.hidden).toBe(true);
+  expect(fields.contains(submit)).toBe(false);
+  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer]');
+  expect(plz.value).toBe('01067');
+  expect(radius.value).toBe('-SAXONY-');
+  submit.click();
+  expect(search).toHaveBeenCalledWith('01067', '-SAXONY-', expect.any(Object));
+  await vi.waitFor(() => expect(save).toHaveBeenCalled());
+  expect(fields.hidden).toBe(true);
+});
+
+it('summarizes mobile drafts separately from results and retains edits across toggles and rerenders', async () => {
+  const { toggle, fields, summary, plz, radius, submit, search } = setupMobileSearch(
+    createTestStorage({ state: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')) }),
+  );
+  toggle.click();
+  expect(fields.hidden).toBe(false);
+  plz.value = '01237';
+  plz.dispatchEvent(new Event('input', { bubbles: true }));
+  radius.value = '25';
+  radius.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(summary.textContent).toBe('PLZ: 01237 · Umkreis: 25 km');
+  expect(document.querySelector('.result-context')?.textContent).toBe('Ergebnisse für PLZ 01067');
+  toggle.click();
+  expect(fields.hidden).toBe(true);
+  expect(search).not.toHaveBeenCalled();
+  toggle.click();
+  document.querySelector<HTMLButtonElement>('.profile-disclosure')!.click();
+  document.querySelector<HTMLButtonElement>('.sort-button')!.click();
+  document.querySelector<HTMLButtonElement>('.status-filter button[data-outcome="none"]')!.click();
+  const status = document.querySelector<HTMLSelectElement>('select.status')!;
+  status.value = 'retry';
+  status.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(fields.hidden).toBe(false);
+  expect(plz.value).toBe('01237');
+  expect(radius.value).toBe('25');
+
+  plz.focus();
+  submit.click();
+  await vi.waitFor(() => expect(fields.hidden).toBe(true));
+  expect(search).toHaveBeenCalledExactlyOnceWith('01237', '25', expect.any(Object));
+  expect(document.activeElement).toBe(toggle);
+});
+
+it('reevaluates mobile criteria on profile switch and opens the fields for validation errors', () => {
+  const { toggle, fields, summary, plz, radius, submit, search } = setupMobileSearch(createTestStorage({
+    profiles: [{ id: 'empty', name: 'Leer' }, { id: 'saved', name: 'Gespeichert' }, { id: 'invalid', name: 'Ungültig' }],
+    states: {
+      saved: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')),
+      invalid: stateWith('123', doctor('invalid', 'Praxis')),
+    },
+  }));
+  expect(fields.hidden).toBe(false);
+  expect(summary.textContent).toBe('PLZ: [leer] · Umkreis: [leer]');
+  toggle.click();
+  submit.click();
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  expect(fields.hidden).toBe(false);
+  expect(document.querySelector('.message.error')?.textContent).toBe('Bitte eine fünfstellige PLZ eingeben.');
+  expect(search).not.toHaveBeenCalled();
+
+  const profiles = document.querySelector<HTMLSelectElement>('#profile')!;
+  function switchTo(id: string) {
+    profiles.value = id;
+    profiles.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  plz.value = '01237';
+  radius.value = '50';
+  switchTo('saved');
+  expect(fields.hidden).toBe(true);
+  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer]');
+  switchTo('invalid');
+  expect(fields.hidden).toBe(false);
+  expect(summary.textContent).toBe('PLZ: 123 · Umkreis: [leer]');
+  switchTo('empty');
+  expect(fields.hidden).toBe(false);
+  expect(summary.textContent).toBe('PLZ: [leer] · Umkreis: [leer]');
+});
+
+it('keeps mobile search errors and cancellation accessible outside the disclosure', async () => {
+  const { toggle, fields, submit, search, save } = setupMobileSearch(
+    createTestStorage({ state: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')) }),
+  );
+  let finish!: (records: DoctorRecord[]) => void;
+  search.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+  submit.click();
+  const cancel = document.querySelector<HTMLButtonElement>('.cancel-search')!;
+  const loading = document.querySelector<HTMLElement>('.loading-panel')!;
+  expect(fields.hidden).toBe(true);
+  expect(loading.hidden).toBe(false);
+  expect(loading.contains(cancel)).toBe(true);
+  expect(cancel.disabled).toBe(false);
+  expect(submit.disabled).toBe(false);
+  cancel.click();
+  finish([]);
+  const message = document.querySelector('.message')!;
+  await vi.waitFor(() => expect(message.textContent).toBe('Suche abgebrochen.'));
+  expect(fields.hidden).toBe(true);
+
+  toggle.click();
+  search.mockRejectedValueOnce(new Error('Quelle nicht erreichbar'));
+  submit.click();
+  await vi.waitFor(() => expect(message.textContent).toBe('Suche fehlgeschlagen: Quelle nicht erreichbar'));
+  expect(fields.hidden).toBe(false);
+  expect(save).not.toHaveBeenCalled();
+});
+
 it('keeps the mobile heading static and identifies the displayed results, not draft search inputs', async () => {
   const { search } = setup({ '01187': [doctor('new', 'Neue Praxis')] }, createTestStorage({
     profiles: [{ id: 'standard', name: 'Standard' }, { id: 'saved', name: 'Gespeichert' }],

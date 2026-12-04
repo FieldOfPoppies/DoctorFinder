@@ -41,6 +41,7 @@ import { availabilityLayer, currentAvailabilityTime, hasCurrentZeit } from './ti
 export interface AppDeps {
   source: DoctorSource;
   storage: AppStorage;
+  desktopPlzDefault?: string;
 }
 
 interface SourceWithFetchedAt {
@@ -203,13 +204,26 @@ const template = `
         <h1 class="mobile-only mobile-search-heading">Psychotherapeutensuche</h1>
         <form class="plz-form">
           <div class="search-row">
-            <div class="field">
-              <label for="plz">Postleitzahl (PLZ)</label>
-              <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
-            </div>
-            <div class="field">
-              <label for="umkreis">Umkreis</label>
-              <select id="umkreis" name="umkreis">${umkreisOptions}</select>
+            <div class="search-criteria-group">
+              <button type="button" class="btn-secondary search-criteria-toggle mobile-only" aria-expanded="true" aria-controls="search-criteria" aria-labelledby="search-criteria-label" aria-describedby="search-criteria-summary">
+                <span>
+                  <span id="search-criteria-label">Suchkriterien ändern</span>
+                  <span id="search-criteria-summary"></span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div id="search-criteria" class="search-criteria-fields">
+                <div class="field">
+                  <label for="plz">Postleitzahl (PLZ)</label>
+                  <input id="plz" name="plz" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="z. B. 01187" />
+                </div>
+                <div class="field">
+                  <label for="umkreis">Umkreis</label>
+                  <select id="umkreis" name="umkreis">${umkreisOptions}</select>
+                </div>
+              </div>
             </div>
             <button type="submit">Suchen</button>
           </div>
@@ -634,6 +648,10 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const form = root.querySelector<HTMLFormElement>('.plz-form')!;
   const plzInput = root.querySelector<HTMLInputElement>('#plz')!;
   const umkreisSelect = root.querySelector<HTMLSelectElement>('#umkreis')!;
+  const searchCriteriaToggle = root.querySelector<HTMLButtonElement>('.search-criteria-toggle')!;
+  const searchCriteriaFields = root.querySelector<HTMLElement>('#search-criteria')!;
+  const searchCriteriaSummary = root.querySelector<HTMLElement>('#search-criteria-summary')!;
+  const mobileSearch = window.matchMedia('(max-width: 700px)');
   const message = root.querySelector<HTMLElement>('.message')!;
   const results = root.querySelector<HTMLElement>('.results')!;
   const metrics = root.querySelector<HTMLElement>('.metrics')!;
@@ -711,6 +729,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const loaded = deps.storage.load();
   let state: AppState = loaded.state;
   let activePlz: string | null = Object.keys(state.lists)[0] ?? null;
+  let restoredPlz = activePlz;
+  let searchCriteriaExpanded: boolean | null = null;
   let sortMode: SortMode = 'source';
   let filter = '';
   let appliedText = '';
@@ -962,6 +982,25 @@ export function mountApp(root: Element, deps: AppDeps): void {
     renderProfileImportSources();
   }
 
+  function updateSearchCriteriaSummary(): void {
+    const empty = umkreisLabel(DEFAULT_UMKREIS);
+    searchCriteriaSummary.textContent = `PLZ: ${plzInput.value.trim() || empty} · Umkreis: ${umkreisLabel(umkreisSelect.value) || empty}`;
+  }
+
+  function renderSearchCriteria(): void {
+    if (mobileSearch.matches) searchCriteriaExpanded ??= !validatePlz(plzInput.value.trim());
+    const collapsed = mobileSearch.matches && searchCriteriaExpanded === false;
+    searchCriteriaToggle.setAttribute('aria-expanded', String(!collapsed));
+    if (collapsed && searchCriteriaFields.contains(document.activeElement)) searchCriteriaToggle.focus();
+    searchCriteriaFields.hidden = collapsed;
+    updateSearchCriteriaSummary();
+  }
+
+  function setSearchPlzDefault(): void {
+    // Changing the default updates a pristine input without overwriting user edits on resize.
+    plzInput.defaultValue = mobileSearch.matches ? restoredPlz ?? '' : deps.desktopPlzDefault ?? '';
+  }
+
   function activateProfile(next: ProfileCatalog, text: string): void {
     controller?.abort();
     stopLoading();
@@ -980,6 +1019,11 @@ export function mountApp(root: Element, deps: AppDeps): void {
     statusEditedRows.clear();
     selectedUmkreis = DEFAULT_UMKREIS;
     umkreisSelect.value = DEFAULT_UMKREIS;
+    restoredPlz = activePlz;
+    searchCriteriaExpanded = null;
+    setSearchPlzDefault();
+    if (mobileSearch.matches) form.reset();
+    renderSearchCriteria();
     profileCreateForm.hidden = true;
     closeProfileDeleteForm();
     closeProfileImportPanel();
@@ -1259,18 +1303,32 @@ export function mountApp(root: Element, deps: AppDeps): void {
     saveTimer = setTimeout(flushTextEdits, 250);
   }
 
+  searchCriteriaToggle.addEventListener('click', () => {
+    searchCriteriaExpanded = !searchCriteriaExpanded;
+    renderSearchCriteria();
+  });
+  form.addEventListener('input', updateSearchCriteriaSummary);
+  form.addEventListener('change', updateSearchCriteriaSummary);
+  mobileSearch.addEventListener('change', () => {
+    setSearchPlzDefault();
+    renderSearchCriteria();
+  });
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const plz = plzInput.value.trim();
     const umkreis = umkreisSelect.value;
 
     if (!validatePlz(plz)) {
+      searchCriteriaExpanded = true;
+      renderSearchCriteria();
       message.textContent = 'Bitte eine fünfstellige PLZ eingeben.';
       message.classList.add('error');
       return;
     }
 
     const activeController = startLoading();
+    updateSearchCriteriaSummary();
 
     let doctors;
     try {
@@ -1305,6 +1363,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     message.textContent = doctors.length
       ? `${doctors.length} Einträge`
       : 'Keine Einträge gefunden.';
+    searchCriteriaExpanded = false;
+    renderSearchCriteria();
     render();
   });
 
@@ -1691,6 +1751,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
     download(`psychotherapeuten-${activePlz ?? 'plz'}.csv`, csv(allRows()), 'text/csv;charset=utf-8');
   });
 
+  setSearchPlzDefault();
+  renderSearchCriteria();
   renderProfiles(catalog);
   render();
 }
