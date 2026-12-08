@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<partial-response><changes>
+<update id="searchForm:distance"><![CDATA[<select id="searchForm:distance_input" name="searchForm:distance_input" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Umkreis:"><option value="-SAXONY-" selected="selected" data-escape="true">[leer]</option><option value="3" data-escape="true">3 km</option><option value="5" data-escape="true">5 km</option><option value="10" data-escape="true">10 km</option><option value="15" data-escape="true">15 km</option><option value="20" data-escape="true">20 km</option><option value="25" data-escape="true">25 km</option><option value="30" data-escape="true">30 km</option><option value="50" data-escape="true">50 km</option></select>]]></update>
+<update id="j_id1:javax.faces.ViewState:0"><![CDATA[fixture-v2]]></update>
+</changes></partial-response>

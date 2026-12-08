@@ -48,6 +48,23 @@ afterEach(() => {
 });
 
 describe('HttpSource', () => {
+  it('passes postcode and cancellation signal for discovery and preserves source labels', async () => {
+    const options = [{ value: '1', label: '1 Kilometer' }];
+    const fetchMock = vi.fn(async () => response(true, 200, { plz: '01187', options }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { signal } = new AbortController();
+    await expect(new HttpSource().radii('01187', signal)).resolves.toEqual(options);
+    expect(fetchMock).toHaveBeenCalledWith('/api/radii?plz=01187', { signal });
+  });
+
+  it('rejects discovery responses for another postcode or with invalid options', async () => {
+    const source = new HttpSource();
+    for (const body of [{ plz: '01917', options: [] }, { plz: '01187', options: [{ value: 'x', label: '10 km' }] }, null]) {
+      vi.stubGlobal('fetch', async () => response(true, 200, body));
+      await expect(source.radii('01187')).rejects.toThrow('Ungültige Antwort');
+    }
+  });
+
   it('requests the PLZ and returns the doctors', async () => {
     const fetchMock = vi.fn(async () => streamResponse([resultEvent()]));
     vi.stubGlobal('fetch', fetchMock);

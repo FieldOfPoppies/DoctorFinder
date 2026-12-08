@@ -26,7 +26,7 @@ import {
 } from '../domain/profileImport';
 import { batchDoctorUpdates, mergeRefresh, updateEdits } from '../domain/state';
 import type { AppState, DoctorRecord, DoctorRow, SortMode, UserEdits } from '../domain/types';
-import { DEFAULT_UMKREIS, UMKREIS_OPTIONS, umkreisLabel } from '../domain/umkreis';
+import { DEFAULT_RADIUS_OPTION, DEFAULT_UMKREIS, type RadiusOption } from '../domain/umkreis';
 import {
   parseZeitenRanges,
   projectZeiten,
@@ -71,9 +71,9 @@ const scoreCards: Record<keyof ScoreCounts, { label: string; outcomes: readonly 
 type ScoreCard = keyof typeof scoreCards;
 const scoreCardKeys = Object.keys(scoreCards) as ScoreCard[];
 
-const umkreisOptions = UMKREIS_OPTIONS.map(
-  (option) => `<option value="${option.value}">${option.label}</option>`,
-).join('');
+const RADIUS_DEBOUNCE_MS = 400;
+const RADIUS_CACHE_TTL_MS = 5 * 60_000;
+const RADIUS_CACHE_CAPACITY = 32;
 
 const weekdayOptions = WEEKDAYS.map(
   (weekday) => `<option value="${weekday}">${weekday}</option>`,
@@ -230,11 +230,15 @@ const template = `
                 </div>
                 <div class="field">
                   <label for="umkreis">Umkreis</label>
-                  <select id="umkreis" name="umkreis">${umkreisOptions}</select>
+                  <select id="umkreis" name="umkreis" aria-describedby="radius-status" disabled><option value="${DEFAULT_UMKREIS}">[leer]</option></select>
                 </div>
               </div>
             </div>
             <button type="submit">Suchen</button>
+          </div>
+          <div class="radius-feedback">
+            <span id="radius-status" role="status" tabindex="-1"></span>
+            <button type="button" class="btn-secondary radius-retry" hidden>Umkreise erneut laden</button>
           </div>
         </form>
       </div>
@@ -661,6 +665,8 @@ export function mountApp(root: Element, deps: AppDeps): void {
   const form = root.querySelector<HTMLFormElement>('.plz-form')!;
   const plzInput = root.querySelector<HTMLInputElement>('#plz')!;
   const umkreisSelect = root.querySelector<HTMLSelectElement>('#umkreis')!;
+  const radiusStatus = root.querySelector<HTMLElement>('#radius-status')!;
+  const radiusRetry = root.querySelector<HTMLButtonElement>('.radius-retry')!;
   const searchCriteriaToggle = root.querySelector<HTMLButtonElement>('.search-criteria-toggle')!;
   const searchCriteriaFields = root.querySelector<HTMLElement>('#search-criteria')!;
   const searchCriteriaSummary = root.querySelector<HTMLElement>('#search-criteria-summary')!;
@@ -765,7 +771,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
   let renderedRows: DoctorRow[] = [];
   let renderedCurrentIds = new Set<string>();
   const expandedTimes = new Set<string>();
-  let selectedUmkreis: string = DEFAULT_UMKREIS;
+  let selectedUmkreis: RadiusOption = DEFAULT_RADIUS_OPTION;
+  let radiusCandidate: string = DEFAULT_UMKREIS;
+  let radiusPlz: string | undefined;
+  let radiusPhase: 'idle' | 'pending' | 'ready' | 'error' = 'idle';
+  let radiusRequest: AbortController | undefined;
+  let radiusTimer: ReturnType<typeof setTimeout> | undefined;
+  const radiusCache = new Map<string, { options: RadiusOption[]; expiresAt: number }>();
   let controller: AbortController | null = null;
   let elapsedTimer: ReturnType<typeof setInterval> | null = null;
   let startedAt = 0;
@@ -1028,8 +1040,71 @@ export function mountApp(root: Element, deps: AppDeps): void {
   }
 
   function updateSearchCriteriaSummary(): void {
-    const empty = umkreisLabel(DEFAULT_UMKREIS);
-    searchCriteriaSummary.textContent = `PLZ: ${plzInput.value.trim() || empty} · Umkreis: ${umkreisLabel(umkreisSelect.value) || empty}`;
+    const empty = DEFAULT_RADIUS_OPTION.label;
+    const label = currentRadius().label;
+    const status = radiusPhase === 'pending' ? ' · wird geladen …' : radiusPhase === 'error' ? ' · Laden fehlgeschlagen' : '';
+    searchCriteriaSummary.textContent = `PLZ: ${plzInput.value.trim() || empty} · Umkreis: ${label}${status}`;
+  }
+
+  function currentRadius(): RadiusOption {
+    const option = umkreisSelect.options[umkreisSelect.selectedIndex];
+    return option ? { value: option.value, label: option.textContent || DEFAULT_RADIUS_OPTION.label } : DEFAULT_RADIUS_OPTION;
+  }
+
+  function showRadiusOptions(phase: typeof radiusPhase, options: RadiusOption[] = []): void {
+    radiusPhase = phase;
+    const choices = options.some(({ value }) => value === DEFAULT_UMKREIS) ? options : [DEFAULT_RADIUS_OPTION, ...options];
+    umkreisSelect.replaceChildren(...choices.map(({ value, label }) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      return option;
+    }));
+    umkreisSelect.disabled = phase !== 'ready';
+    if (phase === 'error' || (phase === 'ready' && !choices.some(({ value }) => value === radiusCandidate))) {
+      radiusCandidate = DEFAULT_UMKREIS;
+    }
+    umkreisSelect.value = phase === 'ready' ? radiusCandidate : DEFAULT_UMKREIS;
+    radiusStatus.textContent = phase === 'pending' ? 'Umkreise werden geladen …'
+      : phase === 'error' ? 'Umkreise konnten nicht geladen werden. Die Suche ohne Umkreis ist möglich.' : '';
+    if (phase !== 'error' && document.activeElement === radiusRetry) radiusStatus.focus();
+    radiusRetry.hidden = phase !== 'error';
+    updateSearchCriteriaSummary();
+  }
+
+  function syncRadiusLookup(force = false): void {
+    const plz = plzInput.value.trim();
+    if (!force && plz === radiusPlz) return;
+    radiusPlz = plz;
+    clearTimeout(radiusTimer);
+    radiusRequest?.abort();
+    radiusRequest = undefined;
+    if (!validatePlz(plz)) {
+      showRadiusOptions('idle');
+      return;
+    }
+    const cached = radiusCache.get(plz);
+    radiusCache.delete(plz);
+    if (cached && cached.expiresAt > Date.now()) {
+      radiusCache.set(plz, cached);
+      showRadiusOptions('ready', cached.options);
+      return;
+    }
+    const request = new AbortController();
+    radiusRequest = request;
+    showRadiusOptions('pending');
+    const isCurrent = () => radiusRequest === request && plzInput.value.trim() === plz;
+    radiusTimer = setTimeout(async () => {
+      try {
+        const options = await deps.source.radii(plz, request.signal);
+        if (!isCurrent()) return;
+        radiusCache.set(plz, { options, expiresAt: Date.now() + RADIUS_CACHE_TTL_MS });
+        if (radiusCache.size > RADIUS_CACHE_CAPACITY) radiusCache.delete(radiusCache.keys().next().value!);
+        showRadiusOptions('ready', options);
+      } catch {
+        if (isCurrent()) showRadiusOptions('error');
+      }
+    }, RADIUS_DEBOUNCE_MS);
   }
 
   function renderSearchCriteria(): void {
@@ -1042,8 +1117,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   }
 
   function setSearchPlzDefault(): void {
-    // Changing the default updates a pristine input without overwriting user edits on resize.
-    plzInput.defaultValue = mobileSearch.matches ? restoredPlz ?? '' : deps.desktopPlzDefault ?? '';
+    plzInput.defaultValue = restoredPlz ?? deps.desktopPlzDefault ?? '';
   }
 
   function activateProfile(next: ProfileCatalog, text: string): void {
@@ -1061,12 +1135,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
     resetWeekday();
     weekdayReset.textContent = '';
     statusEditedRows.clear();
-    selectedUmkreis = DEFAULT_UMKREIS;
-    umkreisSelect.value = DEFAULT_UMKREIS;
+    selectedUmkreis = DEFAULT_RADIUS_OPTION;
+    radiusCandidate = DEFAULT_UMKREIS;
     restoredPlz = activePlz;
     searchCriteriaExpanded = null;
     setSearchPlzDefault();
-    if (mobileSearch.matches) form.reset();
+    plzInput.value = plzInput.defaultValue;
+    syncRadiusLookup(true);
     renderSearchCriteria();
     profileCreateForm.hidden = true;
     closeProfileDeleteForm();
@@ -1266,9 +1341,9 @@ export function mountApp(root: Element, deps: AppDeps): void {
     }
 
     activePlzLabel.textContent = activePlz ?? '—';
-    activeUmkreisLabel.textContent = umkreisLabel(selectedUmkreis);
+    activeUmkreisLabel.textContent = selectedUmkreis.label;
     titlePlz.textContent = activePlz ? `für ${activePlz}` : '';
-    const radius = selectedUmkreis === DEFAULT_UMKREIS ? '' : ` · Umkreis: ${umkreisLabel(selectedUmkreis)}`;
+    const radius = selectedUmkreis.value === DEFAULT_UMKREIS ? '' : ` · Umkreis: ${selectedUmkreis.label}`;
     resultContext.hidden = !activePlz || all.length === 0 || !loadingPanel.hidden;
     resultContext.textContent = resultContext.hidden ? '' : `Ergebnisse für PLZ ${activePlz}${radius}`;
     const emptyList = all.length === 0 && activeScoreCard === null && loadingPanel.hidden === true;
@@ -1400,8 +1475,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
     searchCriteriaExpanded = !searchCriteriaExpanded;
     renderSearchCriteria();
   });
-  form.addEventListener('input', updateSearchCriteriaSummary);
-  form.addEventListener('change', updateSearchCriteriaSummary);
+  plzInput.addEventListener('input', () => syncRadiusLookup());
+  plzInput.addEventListener('change', () => syncRadiusLookup());
+  umkreisSelect.addEventListener('change', () => {
+    if (radiusPhase === 'ready') radiusCandidate = umkreisSelect.value || DEFAULT_UMKREIS;
+    updateSearchCriteriaSummary();
+  });
+  radiusRetry.addEventListener('click', () => syncRadiusLookup(true));
 
   function renderFilterDisclosure(): void {
     filterPanelToggle.setAttribute('aria-expanded', String(filterPanelExpanded));
@@ -1438,14 +1518,13 @@ export function mountApp(root: Element, deps: AppDeps): void {
   syncFilterLayout();
   mobileSearch.addEventListener('change', () => {
     syncFilterLayout();
-    setSearchPlzDefault();
     renderSearchCriteria();
   });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const plz = plzInput.value.trim();
-    const umkreis = umkreisSelect.value;
+    syncRadiusLookup();
 
     if (!validatePlz(plz)) {
       searchCriteriaExpanded = true;
@@ -1455,12 +1534,17 @@ export function mountApp(root: Element, deps: AppDeps): void {
       return;
     }
 
+    if (radiusPhase === 'pending' && radiusCandidate !== DEFAULT_UMKREIS) {
+      radiusStatus.textContent = 'Bitte warten Sie, bis die Umkreise geladen sind.';
+      return;
+    }
+    const radius = currentRadius();
     const activeController = startLoading();
     updateSearchCriteriaSummary();
 
     let doctors;
     try {
-      doctors = await deps.source.search(plz, umkreis, {
+      doctors = await deps.source.search(plz, radius.value, {
         signal: activeController.signal,
         onProgress: (progress) => {
           if (controller === activeController && !activeController.signal.aborted) applyProgress(progress);
@@ -1468,7 +1552,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
       });
       if (controller !== activeController) return;
       activeController.signal.throwIfAborted();
-      selectedUmkreis = umkreis;
+      selectedUmkreis = radius;
     } catch (error) {
       if (controller !== activeController) return;
       stopLoading();
@@ -1909,6 +1993,7 @@ export function mountApp(root: Element, deps: AppDeps): void {
   });
 
   setSearchPlzDefault();
+  syncRadiusLookup();
   renderSearchCriteria();
   renderProfiles(catalog);
   render();

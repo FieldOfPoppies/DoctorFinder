@@ -1,11 +1,11 @@
-import { parseHTML } from 'linkedom';
+import { DOMParser, parseHTML } from 'linkedom';
 import { doctorId } from '../src/data/doctorId.ts';
 import { mergeDoctors } from '../src/data/mergeDoctors.ts';
 import { parseDoctorDetail } from '../src/data/parseDetail.ts';
 import { paginatorHtml, paginatorState, parseListPage } from '../src/data/parseList.ts';
 import type { SearchProgress } from '../src/domain/searchProgress.ts';
 import type { DoctorRecord } from '../src/domain/types';
-import { DEFAULT_UMKREIS, type Umkreis } from '../src/domain/umkreis.ts';
+import { DEFAULT_UMKREIS, isRadiusOptions, type RadiusOption } from '../src/domain/umkreis.ts';
 
 const BASE = 'https://frigg.kvs-sachsen.de/arztsuche/';
 const ROOT = 'search.subject.specialismRoot.psychotherapist';
@@ -45,6 +45,34 @@ export function viewState(html: string): string {
 export function ajaxViewState(xml: string): string {
   const match = xml.match(/javax\.faces\.ViewState[^>]*><!\[CDATA\[([^\]]+)\]\]>/);
   return match?.[1] ?? '';
+}
+
+const RADIUS_ERROR = 'Umkreise konnten nicht von der KVS geladen werden.';
+
+export class UnsupportedRadiusError extends Error {
+  constructor() {
+    super('Dieser Umkreis ist für die eingegebene PLZ nicht verfügbar.');
+  }
+}
+
+export function parseRadiusUpdate(xml: string): { viewState: string; options: RadiusOption[] } {
+  const documentXml = new DOMParser().parseFromString(xml, 'text/xml');
+  const root = documentXml.documentElement;
+  if (root?.tagName !== 'partial-response' || !/<\/partial-response>\s*$/.test(xml) || root.querySelector('error, redirect')) {
+    throw new Error(RADIUS_ERROR);
+  }
+  const updates = Array.from(root.querySelectorAll('changes > update'));
+  const fragment = updates.find((update) => update.id === 'searchForm:distance')?.textContent;
+  const state = updates.find((update) => /(?:^|:)javax\.faces\.ViewState(?::\d+)?$/.test(update.id))?.textContent;
+  if (!fragment || !state?.trim()) throw new Error(RADIUS_ERROR);
+  const { document } = parseHTML(fragment);
+  const select = document.querySelector('select[id="searchForm:distance_input"][name="searchForm:distance_input"]');
+  if (!select || !/<\/select\s*>/i.test(fragment)) throw new Error(RADIUS_ERROR);
+  const options = select.hasAttribute('disabled') ? [] : Array.from(select.querySelectorAll('option'))
+    .filter((option) => !option.hasAttribute('disabled') && !option.closest('optgroup[disabled]'))
+    .map((option) => ({ value: attr(option, 'value'), label: option.getAttribute('label') ?? option.textContent.trim() }));
+  if (!isRadiusOptions(options)) throw new Error(RADIUS_ERROR);
+  return { viewState: state, options };
 }
 
 export function parseKvsError(html: string): string | null {
@@ -94,7 +122,7 @@ function delay(signal?: AbortSignal): Promise<void> {
 export function searchFields(
   html: string,
   plz: string,
-  umkreis: Umkreis = DEFAULT_UMKREIS,
+  umkreis: string = DEFAULT_UMKREIS,
 ): Fields {
   const fields: Fields = {
     ...formFields(html, 'searchForm'),
@@ -185,7 +213,7 @@ class KvsSession {
       },
       body: isPost ? new URLSearchParams(fields).toString() : undefined,
       redirect: 'manual',
-      signal: this.signal,
+      signal: this.signal ? AbortSignal.any([this.signal, AbortSignal.timeout(15_000)]) : AbortSignal.timeout(15_000),
     });
     const setCookie = response.headers.get('set-cookie');
     if (setCookie) this.cookie = setCookie.split(';')[0]!;
@@ -216,20 +244,32 @@ class KvsSession {
     return doctors;
   }
 
-  async search(plz: string, umkreis: Umkreis): Promise<DoctorRecord[]> {
-    this.onProgress?.({ phase: 'connect' });
-    const initial = await this.request(BASE);
-    const fields = searchFields(initial, plz, umkreis);
-    if (umkreis !== DEFAULT_UMKREIS) {
+  private async loadRadius(plz: string) {
+    try {
+      const initial = await this.request(BASE);
       const xml = await this.request(
         actionUrl(initial, 'searchForm'),
         enableUmkreisFields(initial, plz),
         { 'Faces-Request': 'partial/ajax', 'X-Requested-With': 'XMLHttpRequest' },
       );
-      const enabledState = ajaxViewState(xml);
-      if (!enabledState) throw new Error('KVS-Umkreis konnte nicht aktiviert werden.');
-      fields['javax.faces.ViewState'] = enabledState;
+      return { initial, ...parseRadiusUpdate(xml) };
+    } catch (error) {
+      if (this.signal?.aborted) throw error;
+      throw new Error(RADIUS_ERROR, { cause: error });
     }
+  }
+
+  async radii(plz: string): Promise<RadiusOption[]> {
+    return (await this.loadRadius(plz)).options;
+  }
+
+  async search(plz: string, umkreis: string): Promise<DoctorRecord[]> {
+    const radius = umkreis === DEFAULT_UMKREIS ? null : await this.loadRadius(plz);
+    if (radius && !radius.options.some((option) => option.value === umkreis)) throw new UnsupportedRadiusError();
+    this.onProgress?.({ phase: 'connect' });
+    const initial = radius?.initial ?? await this.request(BASE);
+    const fields = searchFields(initial, plz, umkreis);
+    if (radius) fields['javax.faces.ViewState'] = radius.viewState;
     const listHtml = await this.request(actionUrl(initial, 'searchForm'), fields);
     const listError = parseKvsError(listHtml);
     if (listError) throw new Error(listError);
@@ -268,10 +308,14 @@ class KvsSession {
 
 export async function fetchDoctors(
   plz: string,
-  umkreis: Umkreis = DEFAULT_UMKREIS,
+  umkreis: string = DEFAULT_UMKREIS,
   onProgress?: Progress,
   signal?: AbortSignal,
 ): Promise<DoctorRecord[]> {
   const doctors = await new KvsSession(onProgress, signal).search(plz, umkreis);
   return mergeDoctors(doctors);
+}
+
+export function fetchRadii(plz: string, signal?: AbortSignal): Promise<RadiusOption[]> {
+  return new KvsSession(undefined, signal).radii(plz);
 }

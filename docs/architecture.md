@@ -43,14 +43,16 @@ Up to 700 CSS pixels, the `Zeiten` decoration layer shares the editor or project
 
 ```ts
 interface DoctorSource {
+  radii(plz: string, signal?: AbortSignal): Promise<RadiusOption[]>;
   search(plz: string, umkreis?: string, options?: SearchOptions): Promise<DoctorRecord[]>;
 }
 ```
 
 - `HttpSource` is the runtime adapter: `GET /api/doctors?plz=…&umkreis=…` with `Accept: application/x-ndjson` returns newline-delimited `progress`, `result` and `error` events; a plain request returns `{ plz, umkreis, fetchedAt, doctors }` or a German `error` string. `SearchOptions` carries `signal` and `onProgress`. It lets the UI stay unchanged when the data source changes.
-- `FixtureSource` and `SnapshotSource` remain for tests and historical data; `src/data/snapshot.json` is no longer imported by the app.
-- `server.ts` exposes `GET /api/doctors` and mounts Vite middleware in dev or `dist/` in production. NDJSON clients receive streamed progress followed by one result event; other clients keep the single JSON response. Invalid PLZs or radii get HTTP 400; KVS failures get HTTP 502 or an error event. Client cancellation aborts the server-side KVS requests.
-- `server/kvs.ts` carries `JSESSIONID` and `javax.faces.ViewState` in an isolated session per search, POSTs the complete browser-style form to `/arztsuche/pages/search.jsf`, follows redirects manually, walks all paginated result pages via the PrimeFaces AJAX update, POSTs each row's `showDetail`, parses details with `parseDoctorDetail` and deduplicates by id hash. Detail pages supply `Telefonische Erreichbarkeit (PT)` directly, so only one search pass is needed. For a non-default radius it first sends a PrimeFaces `itemSelect` request for the PLZ field to enable the KVS `Umkreis` dropdown and adopt the updated ViewState. It emits `connect`, `list` and `details` progress and is rate-limited.
+- `HttpSource.radii` calls `GET /api/radii?plz=…` and validates the returned `{ plz, options: [{ value, label }] }`. `FixtureSource` supplies postcode-specific preview/test examples; `SnapshotSource` offers only the default because historical snapshots have no radius metadata.
+- `server.ts` mounts `server/api.ts` and serves Vite in dev or `dist/` in production. Radius discovery performs only the initial form GET and the PLZ `itemSelect` POST, without the search button. Invalid PLZs or radii return HTTP 400; KVS failures return HTTP 502 before streaming begins or an error event after. Client cancellation aborts the server-side KVS requests.
+- `server/kvs.ts` keeps `JSESSIONID` and `javax.faces.ViewState` in an isolated session per lookup or search. Non-default searches parse fresh selectable options and validate membership before starting the search or committing stream headers; the search POST uses the same session and refreshed ViewState. The default bypasses this step. Search pagination, detail POSTs, parsing and deduplication emit the existing `connect`, `list` and `details` progress.
+- Both layouts share a debounced draft lookup and a per-app, in-memory cache: successful responses only, 5-minute TTL, least-recently-used eviction above 32 postcodes. Draft changes abort old lookups, and a request identity plus the current PLZ guards against stale responses across input and profile changes. Search validation never consults this cache. See [ADR-037](decisions.md#adr-037--kvs-authoritative-postcode-radii).
 - `scripts/generate-snapshot.ts` now calls the same `fetchDoctors()` client and supports `PLZ_ONLY=01187` for historical snapshot runs.
 
 KVS markup facts observed on 2026-11-25:
@@ -62,7 +64,9 @@ KVS markup facts observed on 2026-11-25:
 - the `Umkreis` select starts disabled, so a radius is ignored unless a PrimeFaces `itemSelect` request enables it first; `01187` with `3 km` returns 53 entries after deduplication, while `-SAXONY-` returns 21;
 - paginator POST is an AJAX request to `list.jsf` with `listForm:tabs:table_first` and returns a CDATA update for `listForm:tabs:table` plus a new ViewState.
 
-KVS pacing is enforced at the outbound request boundary: each subsequent request in a session waits 250 ms, including redirects and the first detail on a new page. The last response has no trailing delay.
+Live `itemSelect` responses captured on 2026-12-08 update `searchForm:distance`, `searchForm:distance_hint` and ViewState. The sanitized fixtures in `fixtures/kvs/radii-*.xml` retain the native select markup and replace ViewState with a dummy value. `01187` offers `[leer]` and 3, 5, 10, 15, 20, 25, 30 and 50 km; `01917` offers `[leer]` and 10, 15, 20, 25, 30 and 50 km. These observations are test fixtures, not a runtime list.
+
+KVS pacing is enforced at the outbound request boundary: each subsequent request in a session waits 250 ms, including redirects and the first detail on a new page. Each request has a 15-second timeout; the last response has no trailing delay.
 
 ## 4. Persistence
 

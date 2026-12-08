@@ -417,6 +417,23 @@ h1 {
   font-weight: 600;
 }
 
+.radius-feedback:not(:has(.radius-retry[hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#radius-status:not(:empty) {
+  display: inline-block;
+  margin-block-start: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.radius-retry {
+  min-height: 44px;
+}
+
 .search-row {
   display: flex;
   flex-wrap: wrap;
@@ -493,6 +510,7 @@ h1 {
 .loading-panel[hidden],
 .progress-summary[hidden],
 .progress-track[hidden],
+.radius-retry[hidden],
 .active-filter[hidden],
 .empty-filter[hidden],
 .clear-all-filters[hidden],

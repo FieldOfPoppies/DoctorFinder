@@ -355,3 +355,13 @@ Context: automate the working ACR quick build and Container App update without e
 Decision: allow manual dispatch from `main` to a dedicated GitHub pilot environment and use [GitHub OIDC federation](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect). Keep the ACR quick build instead of switching this iteration to building and pushing from the Actions runner. Update the existing app by image digest and keep provisioning outside routine deployments.
 
 Consequences: GitHub and Azure administrators must set up the environment, federation and scoped roles once. The existing container smoke check remains independent; testing the exact deployed artifact is tracked in [AZP-05](azure-production-plan.md#azp-05--implement-and-rehearse-releases).
+
+## ADR-037 — KVS-authoritative postcode radii
+
+Date: 2026-12-08. Status: accepted. Supersedes the fixed-list portion of ADR-009.
+
+Context: live PLZ `itemSelect` responses contain different `Umkreis` options for `01187` and `01917`. A global list offers unavailable choices; browser-side KVS calls cannot manage the upstream session, and a discovery result can go stale.
+
+Decision: use the native select and ViewState from the KVS partial response. Discover options through the backend; debounce draft input by 400 ms and cache only successful options in a 32-entry, least-recently-used browser-memory cache with a 5-minute TTL. For each non-default search validate against a fresh itemSelect response in the search's own session. Commit NDJSON headers only after validation so an unavailable selection can return HTTP 400. Treat `-SAXONY-` as the explicit `[leer]` default without interpreting it geographically.
+
+Consequences: draft lookups need two paced upstream requests on a cache miss. An option can disappear before submission; the API shows an explicit error instead of substituting a search. The default remains available during discovery failures. No options or session data are persisted.
