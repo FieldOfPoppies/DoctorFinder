@@ -72,6 +72,8 @@ Tests are written before implementation. Names below are the intended test cases
 
 ## Iteration 8 — Umkreis dropdown
 
+Historical baseline; the fixed-list check and live result counts are superseded by RAD-T01–04 below.
+
 39. `UMKREIS_OPTIONS` and `umkreisLabel` cover the KVS values from `[leer]` to `50 km` and omit the rejected `1 km`.
 40. `searchFields` sends the requested `searchForm:distance_input` and defaults to `-SAXONY-`.
 41. `enableUmkreisFields` builds the PrimeFaces `itemSelect` request; `ajaxViewState` reads the updated ViewState.
@@ -114,7 +116,7 @@ Tests are written before implementation. Names below are the intended test cases
 66. The table headers are `Erledigt`, `Notizen`, `Zeiten`, `Name`, `Adress`, `Phone`, `Fachgebiet`.
 67. The `Zeiten` cell is a plain-styled textarea that displays semicolon-separated times on separate lines and sizes rows/cols to the content.
 68. Editing the multiline `Zeiten` field stores semicolon-separated `timesOverride`.
-69. The `Umkreis` select has a visible label and rejects `1 km`.
+69. The `Umkreis` select has a visible label and only offers selectable options for the current PLZ (see RAD-T01–04).
 
 ## Iteration 13 — KVS errors and clearer progress
 
@@ -408,3 +410,9 @@ Tests are written before implementation. Names below are the intended test cases
 - Select `Termin vereinbart` and verify only matching rows show; clearing its status chip removes the status filter.
 - App is usable with keyboard only and with large text.
 - `npm test`, `npm run typecheck` and `npm run build` pass after every iteration.
+## Postcode-dependent radius discovery (#47)
+
+- RAD-T01 (FR-12): Parse the sanitized `01187` and `01917` partial responses, preserving value, label and order. Skip disabled choices; distinguish empty/disabled selects from missing markup, JSF errors or missing ViewState.
+- RAD-T02 (FR-2, FR-12): Verify lookup makes only the initial GET and paced itemSelect POST. API rejects invalid PLZ and unsupported selections (including options removed after discovery); valid searches use the fresh ViewState. Verify HTTP/stream errors and default search without discovery.
+- RAD-T03 (FR-12): Validate HTTP adapter responses and cancellation. Verify UI debounce, bounded cache, retry, late-response rejection, retention and reset, and startup/profile switching without changing displayed result context.
+- RAD-T04 (MP-10, MP-11): At phone (390 and 320 CSS px) and wide desktop (1440 CSS px), verify discovery, disabled control, accessible status/retry, and search. On mobile verify the collapsed summary, keyboard navigation and focus; on desktop verify visible fields and restored PLZ criteria.

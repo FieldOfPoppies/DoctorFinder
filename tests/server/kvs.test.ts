@@ -6,12 +6,48 @@ import {
   fetchDoctors,
   paginationFields,
   parseKvsError,
+  parseRadiusUpdate,
   searchFields,
 } from '../../server/kvs.ts';
 import { readFileSync } from 'node:fs';
 
 const searchHtml = `<form id="searchForm" action="/arztsuche/pages/search.jsf;jsessionid=abc"><input name="javax.faces.ViewState" value="v1"><input name="searchForm:lastName" value=""></form>`;
 const listHtml = readFileSync('fixtures/kvs/list-pilot.html', 'utf8');
+const radiusXml = (plz: string) => readFileSync(`fixtures/kvs/radii-${plz}.xml`, 'utf8');
+
+it('reads each postcode’s live selectable values and default in upstream order', () => {
+  for (const [plz, values] of [['01187', ['3', '5', '10', '15', '20', '25', '30', '50']],
+    ['01917', ['10', '15', '20', '25', '30', '50']]] as const) {
+    expect(parseRadiusUpdate(radiusXml(plz))).toEqual({
+      viewState: 'fixture-v2',
+      options: [{ value: '-SAXONY-', label: '[leer]' }, ...values.map((value) => ({ value, label: `${value} km` }))],
+    });
+  }
+});
+
+it('distinguishes no selectable options from missing or failed updates', () => {
+  const xml = radiusXml('01917');
+  expect(parseRadiusUpdate(xml.replace('<select ', '<select disabled ')).options).toEqual([]);
+  expect(parseRadiusUpdate(xml.replace('value="10"', 'value="10" disabled')).options.map(({ value }) => value)).not.toContain('10');
+  expect(() => parseRadiusUpdate(xml.replace('fixture-v2', ''))).toThrow('KVS');
+  expect(() => parseRadiusUpdate(xml.replace('id="searchForm:distance"', 'id="other"'))).toThrow('KVS');
+  expect(() => parseRadiusUpdate(xml.replace('</changes>', '</changes><error/>'))).toThrow('KVS');
+});
+
+it('validates against fresh session options before sending any doctor search', async () => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(searchHtml))
+    .mockResolvedValueOnce(new Response(radiusXml('01917')));
+  try {
+    await expect(fetchDoctors('01917', '3')).rejects.toThrow('nicht verfügbar');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const body = new URLSearchParams(String(fetchMock.mock.calls[1]?.[1]?.body));
+    expect(body.get('searchForm:plz_itemSelect')).toBe('01917');
+    expect(body.has('searchForm:searchButton')).toBe(false);
+  } finally {
+    fetchMock.mockRestore();
+  }
+});
 
 it('paces redirects, pagination and detail requests without delaying the result', async () => {
   vi.useFakeTimers({ now: 0 });

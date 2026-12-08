@@ -1,27 +1,38 @@
 import type { DoctorSource, SearchOptions } from './source';
 import type { SearchStreamEvent } from '../domain/searchProgress';
 import type { DoctorRecord } from '../domain/types';
-import { DEFAULT_UMKREIS } from '../domain/umkreis';
+import { DEFAULT_UMKREIS, isRadiusOptions, type RadiusOption } from '../domain/umkreis';
 
 interface ResultPayload {
   doctors?: unknown;
   fetchedAt?: unknown;
 }
 
+async function checkResponse(response: Response): Promise<void> {
+  if (response.ok) return;
+  const payload = (await response.json().catch(() => null)) as { error?: unknown } | null;
+  throw new Error(typeof payload?.error === 'string' ? payload.error : `Serverfehler (${response.status}).`);
+}
+
 export class HttpSource implements DoctorSource {
   lastFetchedAt: string | null = null;
 
-  async search(plz: string, umkreis = DEFAULT_UMKREIS, options: SearchOptions = {}): Promise<DoctorRecord[]> {
+  async radii(plz: string, signal?: AbortSignal): Promise<RadiusOption[]> {
+    const response = await fetch(`/api/radii?${new URLSearchParams({ plz })}`, { signal });
+    await checkResponse(response);
+    const payload = (await response.json().catch(() => null)) as { plz?: unknown; options?: unknown } | null;
+    if (payload?.plz !== plz || !isRadiusOptions(payload.options)) throw new Error('Ungültige Antwort vom Server.');
+    return payload.options;
+  }
+
+  async search(plz: string, umkreis: string = DEFAULT_UMKREIS, options: SearchOptions = {}): Promise<DoctorRecord[]> {
     const params = new URLSearchParams({ plz, umkreis });
     const response = await fetch(`/api/doctors?${params.toString()}`, {
       headers: { Accept: 'application/x-ndjson' },
       signal: options.signal,
     });
 
-    if (!response.ok) {
-      const payload = (await response.json().catch(() => ({}))) as { error?: unknown };
-      throw new Error(typeof payload.error === 'string' ? payload.error : `Serverfehler (${response.status}).`);
-    }
+    await checkResponse(response);
     if (!response.body) {
       const payload = (await response.json().catch(() => ({}))) as ResultPayload;
       return this.applyResult(payload);

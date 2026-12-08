@@ -4,7 +4,7 @@ DoctorFinder is a local-first dashboard for searching psychotherapists in KVS Sa
 
 ## Features
 
-- Live KVS Sachsen search by `PLZ` and labelled `Umkreis` selector.
+- Live KVS Sachsen search by `PLZ`, with `Umkreis` options loaded for that postcode. If the options cannot be loaded, `[leer]` still allows a PLZ-only search.
 - Streaming progress for list pages and `Arztdetails`, including the number of found result pages.
 - German result-limit errors instead of an empty table when KVS reports more than 100 hits.
 - Local edits keyed by a global composite doctor id, so notes survive a doctor appearing under another PLZ.

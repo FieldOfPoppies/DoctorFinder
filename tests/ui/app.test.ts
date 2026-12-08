@@ -116,13 +116,22 @@ function createTestStorage(options: TestStorageOptions = {}): TestStorageHandle 
   return { storage, save, catalog: cloneCatalog };
 }
 
+const testRadii: DoctorSource['radii'] = async () => ['10', '25', '50'].map((value) => ({ value, label: `${value} km` }));
+
+async function enterPlzAndLoadRadii(plz: string): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>('#plz')!;
+  input.value = plz;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await vi.waitFor(() => expect(document.querySelector<HTMLSelectElement>('#umkreis')!.disabled).toBe(false));
+}
+
 function setup(
   byPlz: Record<string, DoctorRecord[]>,
   handle: TestStorageHandle = createTestStorage(),
 ) {
   document.body.innerHTML = '';
   const search = vi.fn(async (plz: string) => byPlz[plz] ?? []);
-  const source: DoctorSource = { search };
+  const source: DoctorSource = { search, radii: testRadii };
   mountApp(document.body, { source, storage: handle.storage });
   return { search, save: handle.save, handle };
 }
@@ -152,6 +161,125 @@ function setupMobileSearch(handle: TestStorageHandle = createTestStorage()) {
   };
 }
 
+it('discovers the restored postcode and prevents stale radius results from replacing current options', async () => {
+  vi.useFakeTimers();
+  try {
+    const handle = createTestStorage({ state: stateWith('01187', doctor('saved', 'Gespeicherte Praxis')) });
+    let finish!: (options: { value: string; label: string }[]) => void;
+    const radii = vi.fn<DoctorSource['radii']>()
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockResolvedValue([{ value: '10', label: '10 km' }]);
+    mountApp(document.body, { source: { search: async () => [], radii }, storage: handle.storage });
+    const plz = document.querySelector<HTMLInputElement>('#plz')!;
+    const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
+    expect(plz.value).toBe('01187');
+    expect(radius.disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(399);
+    expect(radii).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    const originalSignal = radii.mock.calls[0]?.[1];
+    plz.value = '01917';
+    plz.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(originalSignal?.aborted).toBe(true);
+    await vi.advanceTimersByTimeAsync(400);
+    finish([{ value: '3', label: '3 km' }]);
+    await Promise.resolve();
+    expect(Array.from(radius.options, (option) => option.value)).toEqual(['-SAXONY-', '10']);
+    expect(radius.disabled).toBe(false);
+    expect(document.querySelector('.result-context')?.textContent).toBe('Ergebnisse für PLZ 01187');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('retains a supported radius, blocks it while unverified, and resets on failure with retry outside mobile criteria', async () => {
+  vi.useFakeTimers();
+  const media = vi.spyOn(window, 'matchMedia').mockReturnValueOnce(
+    Object.assign(new EventTarget(), { matches: true }) as MediaQueryList,
+  );
+  try {
+    const option = { value: '10', label: '10 Kilometer' };
+    const radii = vi.fn<DoctorSource['radii']>().mockResolvedValue([option]);
+    const search = vi.fn(async () => []);
+    const handle = createTestStorage({ state: stateWith('01187', doctor('saved', 'Gespeicherte Praxis')) });
+    mountApp(document.body, { source: { search, radii }, storage: handle.storage });
+    const plz = document.querySelector<HTMLInputElement>('#plz')!;
+    const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
+    const submit = document.querySelector<HTMLButtonElement>('.plz-form button[type="submit"]')!;
+    const fields = document.querySelector<HTMLElement>('#search-criteria')!;
+    const retry = document.querySelector<HTMLButtonElement>('.radius-retry')!;
+    const summary = document.querySelector('#search-criteria-summary')!;
+    const draft = (value: string) => {
+      plz.value = value;
+      plz.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    await vi.advanceTimersByTimeAsync(400);
+    radius.value = '10';
+    radius.dispatchEvent(new Event('change', { bubbles: true }));
+    draft('019');
+    expect(radius.disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(radii).toHaveBeenCalledTimes(1);
+    draft('01917');
+    submit.click();
+    expect(search).not.toHaveBeenCalled();
+    expect(summary.textContent).toContain('wird geladen');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(radius.value).toBe('10');
+    expect(summary.textContent).toContain(option.label);
+    draft('01187');
+    expect(radius.value).toBe('10');
+    expect(radii).toHaveBeenCalledTimes(2);
+
+    radii.mockResolvedValueOnce([]);
+    draft('01067');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(radius.value).toBe('-SAXONY-');
+    radii.mockRejectedValueOnce(new Error('Offline'));
+    draft('04109');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(radius.disabled).toBe(true);
+    expect(fields.hidden).toBe(true);
+    expect(fields.contains(retry)).toBe(false);
+    expect(retry.hidden).toBe(false);
+    expect(summary.textContent).toContain('Umkreis: [leer] · Laden fehlgeschlagen');
+    submit.click();
+    expect(search).toHaveBeenCalledWith('04109', '-SAXONY-', expect.any(Object));
+    retry.click();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(radius.value).toBe('-SAXONY-');
+    expect(radius.disabled).toBe(false);
+    expect(retry.hidden).toBe(true);
+  } finally {
+    media.mockRestore();
+    vi.useRealTimers();
+  }
+});
+
+it('does not apply pending results after switching profiles with the same restored postcode', async () => {
+  vi.useFakeTimers();
+  try {
+    const state = stateWith('01187', doctor('saved', 'Gespeicherte Praxis'));
+    const handle = createTestStorage({ profiles: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], states: { a: state, b: state } });
+    let finish!: (options: { value: string; label: string }[]) => void;
+    const radii = vi.fn<DoctorSource['radii']>()
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockResolvedValue([{ value: '10', label: '10 km' }]);
+    mountApp(document.body, { source: { search: async () => [], radii }, storage: handle.storage });
+    await vi.advanceTimersByTimeAsync(400);
+    const profiles = document.querySelector<HTMLSelectElement>('#profile')!;
+    profiles.value = 'b';
+    profiles.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(radii.mock.calls[0]?.[1]?.aborted).toBe(true);
+    finish([{ value: '3', label: '3 km' }]);
+    await vi.advanceTimersByTimeAsync(400);
+    const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
+    expect(Array.from(radius.options, (option) => option.value)).toEqual(['-SAXONY-', '10']);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('can immediately search with the saved mobile PLZ and the existing default radius', async () => {
   const { toggle, fields, summary, plz, radius, submit, search, save } = setupMobileSearch(
     createTestStorage({ state: stateWith('01067', doctor('saved', 'Gespeicherte Praxis')) }),
@@ -161,7 +289,7 @@ it('can immediately search with the saved mobile PLZ and the existing default ra
   expect(toggle.getAttribute('aria-controls')).toBe(fields.id);
   expect(fields.hidden).toBe(true);
   expect(fields.contains(submit)).toBe(false);
-  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer]');
+  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer] · wird geladen …');
   expect(plz.value).toBe('01067');
   expect(radius.value).toBe('-SAXONY-');
   submit.click();
@@ -176,8 +304,7 @@ it('summarizes mobile drafts separately from results and retains edits across to
   );
   toggle.click();
   expect(fields.hidden).toBe(false);
-  plz.value = '01237';
-  plz.dispatchEvent(new Event('input', { bubbles: true }));
+  await enterPlzAndLoadRadii('01237');
   radius.value = '25';
   radius.dispatchEvent(new Event('change', { bubbles: true }));
   expect(summary.textContent).toBe('PLZ: 01237 · Umkreis: 25 km');
@@ -229,7 +356,7 @@ it('reevaluates mobile criteria on profile switch and opens the fields for valid
   radius.value = '50';
   switchTo('saved');
   expect(fields.hidden).toBe(true);
-  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer]');
+  expect(summary.textContent).toBe('PLZ: 01067 · Umkreis: [leer] · wird geladen …');
   switchTo('invalid');
   expect(fields.hidden).toBe(false);
   expect(summary.textContent).toBe('PLZ: 123 · Umkreis: [leer]');
@@ -277,6 +404,7 @@ it('keeps the mobile heading static and identifies the displayed results, not dr
   const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
   expect(context.hidden).toBe(true);
 
+  await enterPlzAndLoadRadii('01187');
   radius.value = '10';
   await submitPlz('01187');
   expect(context.hidden).toBe(false);
@@ -372,7 +500,7 @@ function setupDeferred() {
       }),
   );
   mountApp(document.body, {
-    source: { search },
+    source: { search, radii: testRadii },
     storage: createTestStorage().storage,
   });
   return {
@@ -396,6 +524,7 @@ it('keeps a replacement search visible and cancellable after stale callbacks', a
   mountApp(document.body, {
     storage: createTestStorage().storage,
     source: {
+      radii: testRadii,
       search: (_plz, _radius, options = {}) => {
         calls.push(options);
         return new Promise((_, reject) => {
@@ -1471,7 +1600,7 @@ describe('mountApp', () => {
   it('reports saved data that could not be read', () => {
     document.body.innerHTML = '';
     const storage = createTestStorage({ valid: false }).storage;
-    mountApp(document.body, { source: { search: async () => [] }, storage });
+    mountApp(document.body, { source: { radii: testRadii, search: async () => [] }, storage });
     expect(document.querySelector('.message')!.textContent).toContain('nicht gelesen');
   });
 
@@ -2073,7 +2202,7 @@ describe('mountApp', () => {
     document.body.innerHTML = '';
     const storage = createTestStorage().storage;
     mountApp(document.body, {
-      source: { search: async () => Promise.reject(new Error('KVS nicht erreichbar')) },
+      source: { radii: testRadii, search: async () => Promise.reject(new Error('KVS nicht erreichbar')) },
       storage,
     });
 
@@ -2087,7 +2216,7 @@ describe('mountApp', () => {
     const error =
       'Zu viele Suchergebnisse gefunden: Ihre Suchanfrage lieferte mehr als 100 Treffer. Bitte schränken Sie die Suchkriterien stärker ein.';
     mountApp(document.body, {
-      source: { search: async () => Promise.reject(new Error(error)) },
+      source: { radii: testRadii, search: async () => Promise.reject(new Error(error)) },
       storage,
     });
 
@@ -2107,25 +2236,23 @@ describe('mountApp', () => {
     expect(names()).toEqual(['Herr Leipzig']);
   });
 
-  it('labels the Umkreis select and hides unsupported radii', () => {
+  it('labels the Umkreis select and disables it until a valid PLZ is entered', () => {
     setup({});
     expect(document.querySelector('label[for="umkreis"]')?.textContent).toBe('Umkreis');
-    expect(
-      Array.from(document.querySelectorAll<HTMLOptionElement>('#umkreis option')).map(
-        (option) => option.value,
-      ),
-    ).not.toContain('1');
+    const radius = document.querySelector<HTMLSelectElement>('#umkreis')!;
+    expect(radius.disabled).toBe(true);
+    expect(Array.from(radius.options, (option) => option.value)).toEqual(['-SAXONY-']);
   });
 
   it('passes the selected Umkreis to the source', async () => {
     document.body.innerHTML = '';
     const search = vi.fn(async () => []);
     mountApp(document.body, {
-      source: { search },
+      source: { search, radii: testRadii },
       storage: createTestStorage().storage,
     });
 
-    document.querySelector<HTMLInputElement>('#plz')!.value = '01187';
+    await enterPlzAndLoadRadii('01187');
     document.querySelector<HTMLSelectElement>('#umkreis')!.value = '10';
     document
       .querySelector<HTMLFormElement>('.plz-form')!
